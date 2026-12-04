@@ -1053,6 +1053,18 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   recorrente; Livre "Bônus imediato" + antecipação de até 70%; Início Rápido ganhou a faixa "só com o Green" (Investimento de
   Volta Turbo: 10/20/30 clientes em 10 dias); slide 26 trocou Executor/Top Executor (sem regulamento em dezembro) por
   Turbinado e Presente de Natal. Fonte: `fontes/patch_2026-12-04-campanhas-dezembro.py`.
+- **Quem apresenta (04/12/2026, pedido do Jimmy: "que todos possam usar estes slides para recrutamento")**: na abertura o deck
+  pergunta "Quem vai apresentar?": Jimmy Fenner (ID 1971) ou outro licenciado. Outro digita o ID; o deck consulta
+  `https://sistemaigreen.com.br/api/public/rede/verificar?id=` (rota do imparaveisigreen, lê `rede_licenciados`; CORS para
+  anovaprofissao/querovender/localhost; devolve só ok + nome e sobrenome) e, sendo da rede, troca o ID do link de cadastro
+  (expansao.igreenenergy.com.br/?id=…), o nome no selo e nos cartões do último slide e o "Fale com…". O link da Licença
+  Mob usa o código do consultor (ref UUID, não o ID): o licenciado pode colar o dele; sem isso o cartão abre o site oficial
+  sem indicação. O botão PDF some para outro licenciado (o PDF tem os links do Jimmy). Link para convidados:
+  `/apresentacao?l=ID` (+ `&m=ref`), abre sem a pergunta, conferindo de novo; `?l=1971` = Jimmy. A escolha fica no aparelho
+  (localStorage `apresentador`); o selo com o nome na barra troca. `?static/clean/medir/demo/pop` não perguntam.
+  O botão da home aponta para `/apresentacao?l=1971` e o build troca, em cada espelho, pelo ID do `link_cadastro` do
+  licenciado (`conferirEspelho` barra `apresentacao?l=1971` no espelho). Rede desatualizada = ID novo recusado: atualizar a
+  cópia (memória do sistemaigreen "aprovação pela rede"). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-apresentador.py`.
 - Slides de campanha (14 "Bônus Extra Garantido", 26 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês

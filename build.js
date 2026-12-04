@@ -590,6 +590,9 @@ function homeDoLicenciado(src, lic) {
        .replace(/var LINK_CADASTRO = "[^"]*";/, `var LINK_CADASTRO = "${lic.link_cadastro}";`)
        // quem chama o lead no espelho é o licenciado (ANP_LIC); os números do Jimmy saem
        .replace(/var QUEM_CHAMA_NUMEROS = \[[^\]]*\];/, 'var QUEM_CHAMA_NUMEROS = [];');
+  // a apresentação abre no ID do licenciado (o deck confere na rede e troca o link de cadastro; 04/12/2026)
+  const idLic = (String(lic.link_cadastro || '').match(/[?&]id=(\d+)/) || [])[1];
+  h = trocaExato(h, 'href="/apresentacao?l=1971"', idLic ? `href="/apresentacao?l=${idLic}"` : 'href="/apresentacao"');
   // páginas jurídicas do próprio licenciado
   h = h.replace(/href="\/(privacidade|termos|aviso-legal)"/g, `href="/${lic.slug}/$1"`);
   const dados = { slug: lic.slug, nome: lic.nome, nome_curto: lic.nome_curto, nome_completo: lic.nome_completo,
@@ -603,6 +606,7 @@ function conferirEspelho(html, slug) {
   if (/Jimmy|Fenner/.test(visivel)) restos.push('nome do Jimmy no texto: ' + (visivel.match(/.{0,40}(Jimmy|Fenner).{0,40}/) || [''])[0].trim());
   if (/5548991067007|99106-7007/.test(html)) restos.push('WhatsApp do Jimmy');
   if (/[?&]id=1971\b/.test(html)) restos.push('ID de cadastro do Jimmy');
+  if (/apresentacao\?l=1971\b/.test(html)) restos.push('apresentação no ID do Jimmy');
   if (/jimmyfenner|minerandoosol/.test(html)) restos.push('rede social do Jimmy');
   if (/href="\/agendar"/.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) restos.push('botão da agenda do Jimmy');
   if (restos.length) { console.error(`ERRO: o espelho /${slug} ainda tem coisas do Jimmy: ` + restos.join(' | ')); process.exit(1); }
