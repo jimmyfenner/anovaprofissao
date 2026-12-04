@@ -163,7 +163,7 @@ async function estado(comLinks = false) {
     rest("reunioes_lembretes?select=*&order=quando.asc&limit=2000"),
     rest("reunioes_comentarios?select=*&order=criado_em.desc&limit=2000"),
     rest("reunioes_envios?select=*&order=criado_em.desc&limit=500"),
-    rest("reunioes_shorts?select=*&order=criado_em.desc&limit=60"),
+    shortsDoEstado(),
   ]);
   const porId = new Map(leads.map((l: any) => [l.id, l]));
   // o assistente do Mac usa `lead` dentro da reunião (nome, telefone…)
@@ -171,13 +171,24 @@ async function estado(comLinks = false) {
     const l: any = porId.get(r.lead_id);
     r.lead = l ? { id: l.id, nome: l.nome, telefone: l.telefone, turbo_url: l.turbo_url ?? null, cidade: l.cidade, empresa: l.empresa, situacao: l.situacao, short_ok: l.short_ok ?? null } : null;
   }
-  // prévia dos shorts: link assinado de 2 h só para o painel (o bucket é privado)
+  // prévia dos shorts: link assinado de 2 h só para o painel (o bucket é privado). Todos, numa chamada:
+  // até 04/12/2026 só os 12 mais novos ganhavam link, e o pronto mais velho ficava "Prévia indisponível" para sempre.
   if (comLinks) {
-    await Promise.all(shorts.filter((s: any) => s.video && s.status !== "descartado").slice(0, 12).map(async (s: any) => {
-      s.video_url = await linkVideo(s.video).catch(() => null);
-    }));
+    const comVideo = shorts.filter((s: any) => s.video && s.status !== "descartado");
+    const links = await linksVideos(comVideo.map((s: any) => s.video)).catch(() => new Map<string, string>());
+    for (const s of comVideo) s.video_url = links.get(s.video) ?? null;
   }
   return { leads, reunioes, lembretes, comentarios, envios, shorts };
+}
+// os 60 pedidos mais novos e, além deles, todo pedido ainda aberto: um pronto antigo não pode sair do painel
+async function shortsDoEstado(): Promise<any[]> {
+  const [recentes, abertos] = await Promise.all([
+    rest("reunioes_shorts?select=*&order=criado_em.desc&limit=60"),
+    rest("reunioes_shorts?select=*&status=not.in.(publicado,descartado)&order=criado_em.desc&limit=500"),
+  ]);
+  const vistos = new Set(recentes.map((s: any) => s.id));
+  const todos = recentes.concat(abertos.filter((s: any) => !vistos.has(s.id)));
+  return todos.sort((a: any, b: any) => String(b.criado_em).localeCompare(String(a.criado_em)));
 }
 
 // ── shorts pedidos no painel (migração 29, regras em _shared/shorts.mjs) ──
@@ -195,6 +206,25 @@ async function storage(path: string, init: RequestInit = {}) {
 async function linkVideo(path: string): Promise<string | null> {
   const r = await storage(`object/sign/${BUCKET_SHORTS}/${path}`, { method: "POST", body: JSON.stringify({ expiresIn: 7200 }) });
   return r.ok && r.body?.signedURL ? `${SB_URL}/storage/v1${r.body.signedURL}` : null;
+}
+// vários links numa chamada só (sign em lote do Storage); o que o lote não devolver é assinado um por um
+async function linksVideos(paths: string[]): Promise<Map<string, string>> {
+  const links = new Map<string, string>();
+  const unicos = [...new Set(paths)];
+  if (!unicos.length) return links;
+  const r = await storage(`object/sign/${BUCKET_SHORTS}`, { method: "POST", body: JSON.stringify({ expiresIn: 7200, paths: unicos }) }).catch(() => null);
+  if (r?.ok && Array.isArray(r.body)) {
+    for (const o of r.body) if (o?.path && o?.signedURL && !o.error) links.set(o.path, `${SB_URL}/storage/v1${o.signedURL}`);
+  }
+  const faltam = unicos.filter((p) => !links.has(p));
+  if (faltam.length) {
+    if (r && !r.ok) console.error("reunioes links em lote", r.status, typeof r.body === "string" ? r.body.slice(0, 200) : r.body?.message);
+    await Promise.all(faltam.map(async (p) => {
+      const u = await linkVideo(p).catch(() => null);
+      if (u) links.set(p, u);
+    }));
+  }
+  return links;
 }
 async function videosDo(id: string): Promise<string[]> {
   const r = await storage(`object/list/${BUCKET_SHORTS}`, { method: "POST", body: JSON.stringify({ prefix: id, limit: 100, offset: 0 }) });
