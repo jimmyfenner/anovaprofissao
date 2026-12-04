@@ -1068,6 +1068,12 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   sem a pergunta, já com o licenciado no fim, e confere na rede. O botão do espelho leva para lá (`conferirEspelho` barra
   `apresentacao?l=1971` no espelho). Ficha sem ID no link de cadastro = sem página de apresentação (o botão vai a `/apresentacao`). Rede desatualizada = ID novo recusado: atualizar a
   cópia (memória do sistemaigreen "aprovação pela rede"). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-apresentador.py`.
+- **Simular no slide dos eletropostos** (pedido do Jimmy, 04/12/2026): botão "Simular" em cada modelo do slide 19 (Mob · investidor)
+  e na barra de baixo nos slides 19 a 21 (Conexão Mob; tecla S). Abre `querocarregador.com.br/simulador?embed=1&modelo=…`
+  numa janela (iframe) por cima do slide: o mesmo simulador do querocarregador, só a tela da simulação, sem enquete, envio
+  nem contagem de visita. Mexeu na conta lá (`Conexao Mob/apresentacao-investidor` → `gerar-copia-site.py`), muda aqui.
+  A janela trava o deck; Esc/✕/clique fora fecham; reabrir mantém os números. No `?static`/PDF os botões não existem.
+  Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-simulador-mob.py`.
 - Slides de campanha (14 "Bônus Extra Garantido", 26 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
