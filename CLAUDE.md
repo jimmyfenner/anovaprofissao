@@ -1043,9 +1043,19 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   Tecla G abre/fecha; no painel, setas escolhem, Enter vai, Esc fecha. Com o painel fechado, número + Enter vai direto
   (como no PowerPoint), Esc cancela. Os pontinhos da barra têm o título no hover. Indo por aqui, slide com etapas começa
   do início (`go(i, 1)` força a direção). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-11-23-navegador.py`.
+- **Campanhas de dezembro/2026 (04/12/2026, pedido do Jimmy)**: fonte = regulamentos de dezembro no Academy (Promoções do Mês ›
+  Promoções para licenciados; a API `/api/conteudos/by-path/newsletter-e-promocoes/promocoes-para-licenciados/<slug>` é pública,
+  cópia em `apresentacao-igreen-2026/fontes/academy-promocoes-2026-12/`); a newsletter publicada ainda era a de novembro.
+  Mudou: Cashback "na hora" de Seguros virou "até R$ 300 de um boleto de luz por seguro no link especial" (Cashback Especial);
+  Bônus Extra Green com as mesmas faixas e distribuidoras, só a Copel PR com troca de titularidade (mapa: `BONUS` no
+  `patch_mapa.py`); pílulas Turbinado (R$ 100/cliente em CEMIG, Coelba, Enel CE, Equatorial GO, Energisa MT e Neoenergia PE,
+  até R$ 30 mil), Presente de Natal (300 clientes de 15/11 a 24/12 = +R$ 30 mil em 25/12), Green Friday R$ 50 no Pix e cartão
+  recorrente; Livre "Bônus imediato" + antecipação de até 70%; Início Rápido ganhou a faixa "só com o Green" (Investimento de
+  Volta Turbo: 10/20/30 clientes em 10 dias); slide 26 trocou Executor/Top Executor (sem regulamento em dezembro) por
+  Turbinado e Presente de Natal. Fonte: `fontes/patch_2026-12-04-campanhas-dezembro.py`.
 - Slides de campanha (14 "Bônus Extra Garantido", 26 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
-  vencem em 30/11/2026. Desde 03/11/2026 a fonte é a newsletter do mês
+  vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
   (`~/Downloads/Newsletter_<Mês>-2026.pdf`, a de novembro tem 81 páginas);
   o Academy completa os regulamentos. Os valores de GP são de licenciado PRO
   (regra por vertical). Pendências e histórico do deck: memória
