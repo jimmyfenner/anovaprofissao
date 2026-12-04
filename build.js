@@ -590,15 +590,38 @@ function homeDoLicenciado(src, lic) {
        .replace(/var LINK_CADASTRO = "[^"]*";/, `var LINK_CADASTRO = "${lic.link_cadastro}";`)
        // quem chama o lead no espelho é o licenciado (ANP_LIC); os números do Jimmy saem
        .replace(/var QUEM_CHAMA_NUMEROS = \[[^\]]*\];/, 'var QUEM_CHAMA_NUMEROS = [];');
-  // a apresentação abre no ID do licenciado (o deck confere na rede e troca o link de cadastro; 04/12/2026)
-  const idLic = (String(lic.link_cadastro || '').match(/[?&]id=(\d+)/) || [])[1];
-  h = trocaExato(h, 'href="/apresentacao?l=1971"', idLic ? `href="/apresentacao?l=${idLic}"` : 'href="/apresentacao"');
+  // a apresentação abre na página dele (/<slug>/apresentacao, gerada abaixo), já com o licenciado no fim (04/12/2026)
+  const idLic = idDoLicenciado(lic);
+  h = trocaExato(h, 'href="/apresentacao?l=1971"', idLic ? `href="/${lic.slug}/apresentacao"` : 'href="/apresentacao"');
   // páginas jurídicas do próprio licenciado
   h = h.replace(/href="\/(privacidade|termos|aviso-legal)"/g, `href="/${lic.slug}/$1"`);
   const dados = { slug: lic.slug, nome: lic.nome, nome_curto: lic.nome_curto, nome_completo: lic.nome_completo,
                   whatsapp: lic.whatsapp, link_cadastro: lic.link_cadastro, link_grupo: lic.link_grupo || '', meta_pixel: lic.meta_pixel || '',
                   versao: lic.versao || '' };   // o /admin confere esta versão para saber que a página nova entrou no ar
   return `<script>window.ANP_LIC=${JSON.stringify(dados)};</script>\n` + h;
+}
+// ID iGreen do licenciado, tirado do link de cadastro da ficha (expansao.igreenenergy.com.br/?id=…)
+function idDoLicenciado(lic) { return (String(lic.link_cadastro || '').match(/[?&]id=(\d+)/) || [])[1] || null; }
+// /<slug>/apresentacao: os mesmos slides do /apresentacao, com window.ANP_APRESENTADOR = licenciado. O deck abre sem a
+// pergunta "Quem vai apresentar?", troca o ID do cadastro, o nome no fim e o "Fale com…", e confere na rede do Jimmy.
+function deckDoLicenciado(lic, id) {
+  const deck = path.join(__dirname, 'apresentacao', 'index.html');
+  if (!fs.existsSync(deck)) return false;
+  const url = `${SITE.url}/${lic.slug}/apresentacao`;
+  const cfg = JSON.stringify({ id: +id, nome: lic.nome, url }).replace(/</g, '\\u003c');
+  const html = fs.readFileSync(deck, 'utf8').replace('<head>', `<head>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Plano de Negócios iGreen 2026 — apresentação de ${esc(lic.nome)}">
+<meta property="og:description" content="Energia, telecom, seguros e eletropostos: como funciona o licenciamento iGreen, produto a produto.">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="website">
+<link rel="canonical" href="${url}">
+<script>window.ANP_APRESENTADOR=${cfg};</script>
+${LOUSA}`);
+  if (!html.includes('window.ANP_APRESENTADOR=')) { console.error(`ERRO: não consegui marcar a apresentação de /${lic.slug}`); process.exit(1); }
+  mkdir(out(lic.slug, 'apresentacao'));
+  fs.writeFileSync(out(lic.slug, 'apresentacao', 'index.html'), html);
+  return true;
 }
 function conferirEspelho(html, slug) {
   const visivel = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
@@ -639,6 +662,7 @@ Object.entries(LICS).forEach(([slug, l]) => {
       canonical: SITE.url + '/' + slug + '/' + p.slug, noindex: true, autor: lic.nome_completo,
     }));
   });
+  if (idDoLicenciado(lic)) deckDoLicenciado(lic, idDoLicenciado(lic));
   espelhos.push(slug);
 });
 

@@ -2647,13 +2647,14 @@ body.clean .ui,body.clean .prog{display:none}
   const q = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
   const ov = $('quem');
+  const INJ = window.ANP_APRESENTADOR || null;   // página do licenciado: /<slug>/apresentacao
   try {
     const SEM_PERGUNTA = ['static', 'clean', 'medir', 'demo', 'pop'].some(k => q.has(k));
     const primeiro = n => String(n).split(' ')[0];
     const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch { return null; } };
     const gravar = v => { try { v ? localStorage.setItem(CHAVE, JSON.stringify(v)) : localStorage.removeItem(CHAVE); } catch {} };
     const refMob = t => { const m = String(t || '').match(/[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/i); if (!m) return null; const h = m[0].replace(/-/g, ''); const u = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`.toLowerCase(); return UUID.test(u) ? u : null; };
-    const linkDe = l => { const u = new URL(location.origin && location.origin !== 'null' ? location.origin + '/apresentacao' : 'https://anovaprofissao.com.br/apresentacao'); u.searchParams.set('l', l.id); if (l.mob && l.id !== JIMMY.id) u.searchParams.set('m', l.mob); return u.toString(); };
+    const linkDe = l => { if (INJ && INJ.url && +INJ.id === +l.id) { const v = new URL(INJ.url); if (l.mob) v.searchParams.set('m', l.mob); return v.toString(); } const u = new URL(location.origin && location.origin !== 'null' ? location.origin + '/apresentacao' : 'https://anovaprofissao.com.br/apresentacao'); u.searchParams.set('l', l.id); if (l.mob && l.id !== JIMMY.id) u.searchParams.set('m', l.mob); return u.toString(); };
 
     // troca nome, ID e links do último slide
     function aplica(l) {
@@ -2729,13 +2730,15 @@ body.clean .ui,body.clean .prog{display:none}
     // ---- abertura ----
     aplica(JIMMY);
     if (SEM_PERGUNTA) return;
-    const lParam = (q.get('l') || '').replace(/\D/g, '');
+    const lParam = (q.get('l') || (INJ && String(INJ.id)) || '').replace(/\D/g, '');
     if (lParam) {   // link de convidado: abre no ID de quem mandou, sem pergunta
       if (+lParam === JIMMY.id) return;
-      const mob = refMob(q.get('m'));
+      const mob = refMob(q.get('m')) || (INJ && refMob(INJ.mob));
+      const daFicha = INJ && +INJ.id === +lParam ? INJ.nome : null;
+      if (daFicha) aplica({ id: +lParam, nome: daFicha, mob });   // já entra com o licenciado; a rede confere em seguida
       conferir(lParam).then(j => {
-        if (j.ok) aplica({ id: +j.id, nome: j.nome, mob });
-        else { abre('form'); $('quem-id').value = lParam; msg($('quem-msg'), j.motivo || 'Esse ID não está na rede do Jimmy.', true); }
+        if (j.ok) aplica({ id: +j.id, nome: daFicha || j.nome, mob });
+        else { aplica(JIMMY); abre('form'); $('quem-id').value = lParam; msg($('quem-msg'), j.motivo || 'Esse ID não está na rede do Jimmy.', true); }
       }).catch(() => {});
       return;
     }

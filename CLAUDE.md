@@ -1062,8 +1062,11 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   sem indicação. O botão PDF some para outro licenciado (o PDF tem os links do Jimmy). Link para convidados:
   `/apresentacao?l=ID` (+ `&m=ref`), abre sem a pergunta, conferindo de novo; `?l=1971` = Jimmy. A escolha fica no aparelho
   (localStorage `apresentador`); o selo com o nome na barra troca. `?static/clean/medir/demo/pop` não perguntam.
-  O botão da home aponta para `/apresentacao?l=1971` e o build troca, em cada espelho, pelo ID do `link_cadastro` do
-  licenciado (`conferirEspelho` barra `apresentacao?l=1971` no espelho). Rede desatualizada = ID novo recusado: atualizar a
+  O botão da home aponta para `/apresentacao?l=1971`. **Cada espelho tem a sua apresentação em `/<slug>/apresentacao`**
+  (pedido do Jimmy, 04/12/2026): o build (`deckDoLicenciado`) grava a cópia do deck em `dist/<slug>/apresentacao/` com
+  `window.ANP_APRESENTADOR={id, nome, url}` no `<head>` (ID tirado do `link_cadastro` da ficha, nome da ficha); o deck abre
+  sem a pergunta, já com o licenciado no fim, e confere na rede. O botão do espelho leva para lá (`conferirEspelho` barra
+  `apresentacao?l=1971` no espelho). Ficha sem ID no link de cadastro = sem página de apresentação (o botão vai a `/apresentacao`). Rede desatualizada = ID novo recusado: atualizar a
   cópia (memória do sistemaigreen "aprovação pela rede"). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-apresentador.py`.
 - Slides de campanha (14 "Bônus Extra Garantido", 26 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
