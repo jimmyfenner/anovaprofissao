@@ -96,6 +96,14 @@ leigo e a função exigia passos demais. A segurança não mudou:
   Email: e-mail recebido em @anovaprofissao.com.br segue as regras de
   encaminhamento de lá. Um destinatário pode ter numero, email ou os dois
   (tabela notificacao_destinatarios).
+- **E-mail de todo lead para o Jimmy** (pedido de 04/12/2026: "receba email a cada
+  novo lead pra ter mais controle"). Os leads dele já iam para o contato@jimmyfenner.com.br
+  (destinatário da aba Notificações). Os das páginas de licenciado iam só para o
+  licenciado; agora levam uma cópia só por e-mail para o contato@ (assunto
+  "[Página de Fulano] ...", primeira linha diz de quem é a página e que quem chama é o
+  licenciado). Os e-mails do Jimmy terminam com "No painel:" e o /admin do site de onde
+  o lead veio. Regras em `supabase/functions/_shared/aviso.mjs`, testes em
+  `tests/aviso.test.mjs`. O teste do painel não leva cópia.
 - `notificacoes_log` registra TODA tentativa, com o erro quando falha, e o
   painel mostra as 40 últimas na aba Notificações. Foi criada depois de um
   lead (Moacir) não gerar aviso e não haver como descobrir o motivo — sem o

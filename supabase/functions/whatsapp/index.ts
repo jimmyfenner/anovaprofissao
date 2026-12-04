@@ -3,6 +3,8 @@
 // informa o estado e avisa os destinatários quando entra um lead.
 // A chave da Evolution vive nos Secrets do Supabase, nunca no site.
 
+import { destinosDoAviso, emailDoAviso } from "../_shared/aviso.mjs";
+
 const EVO_URL = (Deno.env.get("EVOLUTION_URL") ?? "").replace(/\/+$/, "");
 const EVO_KEY = Deno.env.get("EVOLUTION_APIKEY") ?? "";
 const SB_URL  = Deno.env.get("SUPABASE_URL") ?? "";
@@ -200,25 +202,25 @@ Deno.serve(async (req) => {
         const achadoLic = await db(`licenciados?slug=eq.${encodeURIComponent(L.licenciado)}&ativo=eq.true&select=slug,nome,whatsapp,email`);
         lic = achadoLic?.[0] ?? null;
       }
-      const dest = lic
-        ? [{ numero: lic.whatsapp, email: lic.email, nome: lic.nome }].filter((d) => d.numero || d.email)
-        : await db("notificacao_destinatarios?ativo=eq.true&select=numero,email,nome");
-      if (!dest?.length) return json({ error: "Nenhum destinatário ativo" }, 400);
-
       const ehTeste = acao === "teste";
+      // reunião marcada pela função "agenda" (migração 17): vem antes do ehInteg,
+      // porque a reunião da página de integradores também cita a página no texto
+      const ehAgenda = L.tipo === "agendamento";
+      // quem recebe: regras em _shared/aviso.mjs (o e-mail de reunião marcada vai sempre
+      // para o contato@, pedido de nov/2026; lead de licenciado manda cópia por e-mail
+      // para o contato@, pedido de 04/12/2026)
+      const dest: any[] = destinosDoAviso({
+        lic, ehAgenda, ehTeste,
+        destinatarios: lic ? [] : await db("notificacao_destinatarios?ativo=eq.true&select=numero,email,nome"),
+      });
+      if (!dest.length) return json({ error: "Nenhum destinatário ativo" }, 400);
+
       // quem veio pelo botão de cadastro direto já decidiu: o aviso é outro
       const ehDireto = L.tipo === "direto";
       // página de integradores (querovendercarregador.com.br); o segundo teste
       // cobre leads gravados antes da migração 10, que chegam sem o tipo
       const ehInteg = L.tipo === "integrador" || /página de integradores/.test(L.solucao ?? "");
-      // reunião marcada pela função "agenda" (migração 17): vem antes do ehInteg,
-      // porque a reunião da página de integradores também cita a página no texto
-      const ehAgenda = L.tipo === "agendamento";
       const onde = `${L.cidade ?? "?"}/${L.uf ?? "?"}`;
-      // o e-mail de reunião marcada vai sempre para o contato@ (pedido do Jimmy, nov/2026)
-      if (ehAgenda && !dest.some((d: any) => d.email === "contato@jimmyfenner.com.br")) {
-        dest.push({ numero: null, email: "contato@jimmyfenner.com.br", nome: "Jimmy" });
-      }
       const quando = L.agenda_inicio
         ? new Date(L.agenda_inicio).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })
         : "?";
@@ -347,7 +349,8 @@ Deno.serve(async (req) => {
 
         if (d.email) {
           tarefas.push((async () => {
-            const r = await enviarEmail(d.email, assunto, texto.replace(/\*/g, ""),
+            const m = emailDoAviso(d, { lic, corpo, texto, assunto, assuntoBase, ehInteg, ehTeste });
+            const r = await enviarEmail(d.email, m.assunto, m.texto.replace(/\*/g, ""),
                                         ehInteg ? FE_REMETENTES.integ : FE_REMETENTES.home);
             if (r.ok) mail++;
             log.push({ lead_id: L.id ?? null, lead_nome: L.nome ?? null, canal: "email",

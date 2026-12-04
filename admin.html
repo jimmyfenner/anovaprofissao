@@ -1588,7 +1588,7 @@ function detalhe(l){
                                 linha("Confirmou", l.agenda_aceite) +
                                 linha("Veio por", ehInteg(l) ? "Agendamento da página de integradores (querovendercarregador.com.br/agendar)" : "Agendamento de apresentação (anovaprofissao.com.br/agendar)") : "")+
       (ehInteg(l) && l.tipo !== "direto" ? linha("Veio por", "Página de integradores (querovendercarregador.com.br) — Atuação, Perfil e Objetivo abaixo são as respostas de lá") : "")+
-      (l.licenciado ? linha("Espelho", (LICS[l.licenciado] || l.licenciado) + " — anovaprofissao.com.br/" + l.licenciado + ". O aviso deste lead foi para ele.") : "")+
+      (l.licenciado ? linha("Espelho", (LICS[l.licenciado] || l.licenciado) + " — anovaprofissao.com.br/" + l.licenciado + ". O aviso deste lead foi para ele" + (String(l.criado_em) >= "2026-12-04" ? ", com cópia por e-mail para você." : ".")) : "")+
       campo(l.id, "nome", "Nome", l.nome)+
       campo(l.id, "whatsapp", "WhatsApp", l.whatsapp)+
       campo(l.id, "email", "E-mail", l.email)+
