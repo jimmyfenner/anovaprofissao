@@ -1076,13 +1076,21 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   sem a pergunta, já com o licenciado no fim, e confere na rede. O botão do espelho leva para lá (`conferirEspelho` barra
   `apresentacao?l=1971` no espelho). Ficha sem ID no link de cadastro = sem página de apresentação (o botão vai a `/apresentacao`). Rede desatualizada = ID novo recusado: atualizar a
   cópia (memória do sistemaigreen "aprovação pela rede"). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-apresentador.py`.
-- **Simular no slide dos eletropostos** (pedido do Jimmy, 04/12/2026): botão "Simular" em cada modelo do slide 19 (Mob · investidor)
-  e na barra de baixo nos slides 19 a 21 (Conexão Mob; tecla S). Abre `querocarregador.com.br/simulador?embed=1&modelo=…`
+- **Simular no slide dos eletropostos** (pedido do Jimmy, 04/12/2026): botão "Simular" em cada modelo do slide 25 (Mob · investidor)
+  e na barra de baixo nos slides 25 a 28 (Conexão Mob; tecla S). Abre `querocarregador.com.br/simulador?embed=1&modelo=…`
   numa janela (iframe) por cima do slide: o mesmo simulador do querocarregador, só a tela da simulação, sem enquete, envio
   nem contagem de visita. Mexeu na conta lá (`Conexao Mob/apresentacao-investidor` → `gerar-copia-site.py`), muda aqui.
   A janela trava o deck; Esc/✕/clique fora fecham; reabrir mantém os números. No `?static`/PDF os botões não existem.
   Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-04-simulador-mob.py`.
-- Slides de campanha (14 "Bônus Extra Garantido", 26 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
+- **"Quanto fica com você?" depois de cada produto** (pedido do Jimmy, 05/12/2026: "ser mais lúdicos... a lógica de exibir o
+  valor de comissão em todas as soluções"): 7 slides `section.cx` (13 Green, 17 Telecom, 19 Seguros, 21 Livre, 23 Placas,
+  24 Solar, 27 Mob), 36 no total. À esquerda o documento do produto com o logo iGreen (conta de R$ 1.000, fatura START,
+  boleto R$ 350, boleto iGreen do Livre, proposta R$ 20 mil, mensalidade Solar R$ 1.000, pedido Mob Fast); à direita GP · GI ·
+  Royalties com % e R$, um por passo (carimbo, moedas voando, contagem; no GP os meses acendem: recorrente). Telecom, Seguros,
+  Livre e Mob têm passos extras com a campanha de dezembro (voucher 30 dias e escada até 300% no Telecom, escada 300% no
+  Seguros, bônus imediato no Livre, recargas no Mob). Selo "Energia por assinatura" também no slide 12. Fonte:
+  `apresentacao-igreen-2026/fontes/patch_2026-12-05-comissao-etapas.py` (dados no próprio arquivo; os da campanha vencem 31/12).
+- Slides de campanha (15 "Bônus Extra Garantido", 33 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
   (`~/Downloads/Newsletter_<Mês>-2026.pdf`, a de novembro tem 81 páginas);
