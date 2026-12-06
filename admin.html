@@ -1267,8 +1267,8 @@ var ETAPAS = {
 };
 // o que não é etapa, mas vale saber
 var A_PARTE = {
-  home: [["whatsapp_click","Clicaram no WhatsApp"],["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_click","Foram ao cadastro oficial"],["video_start","Deram play em um vídeo"]],
-  integradores: [["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Foram ao cadastro oficial"],["whatsapp_click","Clicaram no WhatsApp"],["momento_somar","Cartão: somar ao que já vende"],["momento_vendas","Cartão: as vendas caíram"],["momento_mudar","Cartão: mudar de ramo"],["video_fundador_abgd","Viram o corte do Carlos"]],
+  home: [["whatsapp_click","Clicaram no WhatsApp"],["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["cadastro_click","Clicaram em quero me cadastrar"],["video_start","Deram play em um vídeo"]],
+  integradores: [["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["whatsapp_click","Clicaram no WhatsApp"],["momento_somar","Cartão: somar ao que já vende"],["momento_vendas","Cartão: as vendas caíram"],["momento_mudar","Cartão: mudar de ramo"],["video_fundador_abgd","Viram o corte do Carlos"]],
   transicao: [["whatsapp_click","Clicaram no WhatsApp"],["orbita_integradores","Foram para integradores"],["orbita_querocarregador","Foram para o QueroCarregador"]]
 };
 A_PARTE.licenciados = A_PARTE.home;
@@ -1554,6 +1554,18 @@ function render(){
       excluirLead(b.getAttribute("data-excluir"), b);
     });
   });
+  // cadastro direto do querovendercarregador (06/12/2026): tudo o que o cadastro de
+  // licenciado da iGreen pede, num bloco só, para o pré-cadastro
+  $$("[data-copiacad]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var l = leads.find(function(x){ return x.id === b.getAttribute("data-copiacad"); }); if(!l) return;
+      var txt = textoCadastro(l), rot = b.textContent;
+      var ok = function(){ b.textContent = "Copiado"; setTimeout(function(){ b.textContent = rot; }, 2500); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(ok, function(){ prompt("Copie os dados:", txt); });
+      } else { prompt("Copie os dados:", txt); }
+    });
+  });
   $$("[data-reenv]").forEach(function(b){
     b.addEventListener("click", function(){
       var rot = b.textContent; b.disabled = true; b.textContent = "Enviando…";
@@ -1583,7 +1595,14 @@ function detalhe(l){
       (selo ? '<div class="dl__r"><dt>Mensagem</dt><dd class="dl__msg">'+esc(selo.titulo)+'.'+
         (selo.turbo ? '<button class="dl__lnk" type="button" data-conv="'+esc(l.id)+'">Ver na conversa</button>'
                     : '<button class="dl__lnk" type="button" data-verdisp="'+esc(selo.disparo_id)+'">Ver em Disparos</button>')+'</dd></div>' : "")+
-      (l.tipo==="direto" ? linha("Veio por", ehInteg(l) ? "Botão de cadastro direto da página de integradores (querovendercarregador.com.br) — foi para o cadastro oficial sem preencher o formulário" : "Botão de cadastro direto — não fez o quiz") : "")+
+      (l.tipo==="direto" ? linha("Veio por", l.cpf
+          ? (ehInteg(l) ? "Cadastro direto da página de integradores (querovendercarregador.com.br)"
+             : l.licenciado ? "Cadastro direto da página de " + (LICS[l.licenciado] || l.licenciado)
+             : "Cadastro direto da página principal (anovaprofissao.com.br)") +
+            " — deixou os dados do cadastro de licenciado da iGreen. " +
+            (l.licenciado ? "A página disse que quem chama é o licenciado; se a pessoa não concluir, ele faz o pré-cadastro com os dados abaixo"
+                          : "A página disse que você chama pelo (48) 99106-7007; se a pessoa não concluir, faça o pré-cadastro com os dados abaixo")
+        : ehInteg(l) ? "Botão de cadastro direto da página de integradores (querovendercarregador.com.br) — foi para o cadastro oficial sem preencher o formulário" : "Botão de cadastro direto — não fez o quiz") : "")+
       (l.tipo==="agendamento" ? linha("Reunião", dataReuniao(l.agenda_inicio) + " (30 min, Google Meet)" + (new Date(l.agenda_fim) < new Date() ? " — já passou" : "")) +
                                 linha("Confirmou", l.agenda_aceite) +
                                 linha("Veio por", ehInteg(l) ? "Agendamento da página de integradores (querovendercarregador.com.br/agendar)" : "Agendamento de apresentação (anovaprofissao.com.br/agendar)") : "")+
@@ -1592,6 +1611,9 @@ function detalhe(l){
       campo(l.id, "nome", "Nome", l.nome)+
       campo(l.id, "whatsapp", "WhatsApp", l.whatsapp)+
       campo(l.id, "email", "E-mail", l.email)+
+      (l.cpf ? linha("CPF", fmtCpf(l.cpf)) : "")+
+      (l.endereco ? linha("Endereço", l.endereco) : "")+
+      (l.cep ? linha("CEP", fmtCep(l.cep)) : "")+
       campo(l.id, "cidade", "Cidade", l.cidade)+
       campo(l.id, "uf", "Estado", l.uf)+
       linha("Objetivo", l.objetivo)+
@@ -1622,6 +1644,7 @@ function detalhe(l){
         '<button class="btn btn--sm" type="button" data-msg="'+l.id+'"'+(semMsg ? ' disabled title="'+esc(semMsg)+'"' : '')+'>Enviar mensagem</button>'+
         (l.agenda_meet ? '<a class="btn btn--sm" target="_blank" rel="noopener" href="'+esc(l.agenda_meet)+'">Abrir o Meet</a>' : '')+
         '<button class="btn btn--sm" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(l.whatsapp||"")+')">Copiar telefone</button>'+
+        (l.cpf ? '<button class="btn btn--sm" type="button" data-copiacad="'+l.id+'">Copiar dados do cadastro</button>' : '')+
         '<button class="btn btn--sm" type="button" data-reenv="'+l.id+'">Reenviar aviso</button>'+
         '<button class="btn btn--sm btn--perigo" type="button" data-excluir="'+l.id+'">Excluir</button>'+
       '</div>'+
@@ -1637,6 +1660,13 @@ function textoVideo(p){
   return "Não assistiu";
 }
 function linha(k,v){ return '<div class="dl__r"><dt>'+k+'</dt><dd>'+esc(v||"—")+'</dd></div>'; }
+// dados do cadastro direto do querovendercarregador (db/33): guardados só com os dígitos
+function fmtCpf(c){ return String(c||"").replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"); }
+function fmtCep(c){ return String(c||"").replace(/^(\d{5})(\d{3})$/, "$1-$2"); }
+function textoCadastro(l){
+  return ["Nome: " + (l.nome||""), "CPF: " + fmtCpf(l.cpf), "E-mail: " + (l.email||""), "WhatsApp: " + (l.whatsapp||""),
+          "CEP: " + fmtCep(l.cep), "Endereço: " + (l.endereco||""), "Cidade: " + (l.cidade||"") + (l.uf ? "/" + l.uf : "")].join("\n");
+}
 
 /* Identificação é corrigível — nome trocado pelo corretor, DDD faltando, e-mail
    com typo. As respostas do quiz não: são a declaração da pessoa, não sua. */
@@ -1734,7 +1764,7 @@ function salvarNota(id, texto){
 
 /* ---------- CSV ---------- */
 $("#btn-csv").addEventListener("click", function(){
-  var cols = ["criado_em","nome","whatsapp","cidade","uf","status","objetivo","tempo","experiencia","solucao","perfil","momento","video_pct","contatado_em","utm_source","utm_medium","utm_campaign","utm_term","utm_content","referrer","device","anotacoes"];
+  var cols = ["criado_em","nome","whatsapp","email","cpf","cep","endereco","cidade","uf","status","objetivo","tempo","experiencia","solucao","perfil","momento","video_pct","contatado_em","utm_source","utm_medium","utm_campaign","utm_term","utm_content","referrer","device","anotacoes"];
   var linhas = [cols.join(";")].concat(filtrados().map(function(l){
     return cols.map(function(c){ return '"'+String(l[c]==null?"":l[c]).replace(/"/g,'""')+'"'; }).join(";");
   }));

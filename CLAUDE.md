@@ -200,20 +200,19 @@ que mudar junto — é ela que descreve o tratamento real.
 
 ## Cadastro direto
 
-Quem já chega decidido não passa pelo quiz: clica em "quero me cadastrar",
-deixa **nome, e-mail e WhatsApp** num modal (`#cdmodal`) e é redirecionado
-para `LINK_CADASTRO`. O lead entra com `tipo = 'direto'` e recebe aviso com
-cabeçalho próprio no WhatsApp e no e-mail, além de selo no painel.
+Quem já chega decidido não passa pelo quiz: clica em "quero me cadastrar" e deixa
+os dados do cadastro de licenciado da iGreen num modal (`#cdmodal`). O lead entra com
+`tipo = 'direto'` e recebe aviso com cabeçalho próprio no WhatsApp e no e-mail, além de
+selo no painel.
 
-**CPF não é coletado, de propósito.** O link de cadastro não aceita CPF como
-parâmetro, a iGreen pede o dado no próprio checkout, e guardar CPF aqui só
-aumentaria a exposição sem nenhum ganho. Não reintroduza.
+**Desde 06/12/2026 o CPF é coletado, por decisão do Jimmy** ("quem se recusar a mandar
+todos esses dados não me interessa"): ele quer poder fazer o pré-cadastro na iGreen de
+todo mundo que se interessar. A regra antiga ("CPF não é coletado, de propósito") caiu.
+O modal **não leva mais ao `LINK_CADASTRO`**: só mostra "Pronto…", quem vai chamar e o
+botão "Quero chamar primeiro", e só depois que o banco gravou. Ver "Dados do cadastro em
+todos os pontos de captação" mais abaixo.
 
-A ida para o cadastro nunca espera o banco: há um timeout de 2,5s que segue
-mesmo se a gravação falhar. Perder o lead é ruim; perder a pessoa decidida
-na porta do checkout é pior.
-
-Migração necessária: `db/02-cadastro-direto.sql` (colunas `email` e `tipo`).
+Migração necessária: `db/02-cadastro-direto.sql` (colunas `email` e `tipo`) e `db/33`.
 
 ## Exclusão de lead
 
@@ -549,8 +548,8 @@ Verificar antes de qualquer coisa:
 
 | Caminho | Grava em `leads`? | Mensagem que chega no WhatsApp |
 |---|---|---|
-| Quiz completo | sim | com nome, objetivo, tempo, experiência, investimento, momento |
-| Cadastro direto | sim | com nome, e-mail e WhatsApp |
+| Quiz completo | sim | com nome, objetivo, tempo, experiência, investimento, momento e, desde 06/12/2026, e-mail, CPF, CEP e endereço |
+| Cadastro direto | sim | com nome, e-mail, WhatsApp, CPF, CEP e endereço (desde 06/12/2026; antes só nome, e-mail e WhatsApp) |
 | Botão flutuante `#float-wa` | **não** | genérica + rastro de origem |
 
 O botão flutuante é um link `wa.me` puro: não passa por formulário e por
@@ -801,6 +800,65 @@ integradores: o painel mostra "Cadastro direto" e "Integrador", conta na página
 `whatsapp` diz "integrador decidido". A ida para a iGreen não espera o banco (2,5 s no máximo).
 Dispara a conversão do Google Ads "Lead integrador" (depois que o banco grava) e o "Lead" do pixel; a API de Conversões da
 Meta continua só para `tipo` "integrador".
+
+**Cadastro direto com os dados da iGreen (06/12/2026).** Primeiro pedido do Jimmy (no mesmo dia
+estendido a todos os pontos de captação, ver "Dados do cadastro em todos os pontos de
+captação"): a janela do querovendercarregador pede tudo o que o cadastro de licenciado da iGreen pede (nome completo,
+CPF, e-mail, WhatsApp, CEP e endereço: rua, número, complemento, bairro, cidade, UF), para ele
+fazer o pré-cadastro se a pessoa não fizer. **Não leva mais à iGreen** (o `LINK_CADASTRO` saiu
+desta página; a home e os espelhos seguiram no mesmo dia): depois que o banco grava, a janela mostra "Pronto…", quem
+vai chamar (Jimmy, (48) 99106-7007, o (47) como alternativo e o alerta de golpe) e o botão
+"Quero chamar primeiro" (wa.me com mensagem pronta, evento `cadastro_direto_whatsapp`). Se o
+banco recusar, a pessoa vê o erro e tenta de novo; nada vai para o localStorage.
+- **Banco (db/33):** colunas `cpf` (11 dígitos), `cep` (8 dígitos) e `endereco` ("rua, número,
+  complemento, bairro"); cidade e UF vão em `cidade`/`uf`. O anon só grava; quem lê é o /admin.
+  O painel dos licenciados passou a ver essas colunas no mesmo dia, só nos leads da página dele.
+- **CEP:** a página consulta o ViaCEP (só o CEP vai para lá) e preenche rua, bairro, cidade e
+  UF; se falhar, a pessoa digita. CPF validado pelos dígitos verificadores.
+- **Aviso (função `whatsapp`):** quando o lead "direto" tem `cpf`, o aviso é `corpoPreCadastro`,
+  com CPF, endereço, cidade/UF e CEP, e o assunto diz "deixou os dados para o cadastro".
+- **/admin:** o detalhe mostra CPF, Endereço e CEP e o botão "Copiar dados do cadastro" (bloco
+  pronto para colar no cadastro da iGreen); o CSV ganhou e-mail, CPF, CEP e endereço. Em
+  Resultados, "Enviaram os dados do cadastro" e "Chamaram você depois do cadastro".
+- **Política de privacidade:** cita o CPF, o endereço e o ViaCEP em todos os pontos de coleta
+  (`ATUALIZADO` foi para 6/12/2026).
+
+## Dados do cadastro em todos os pontos de captação (06/12/2026)
+
+Pedido do Jimmy: "os outros sistemas lá no anovaprofissão.com.br também [...] que eu consigo
+fazer o pré-cadastro de todo mundo que se interessar na iGreen. E quem se recusar a mandar
+todos esses dados não me interessa." Todo lugar que grava lead pede **nome completo, WhatsApp,
+e-mail, CPF, CEP e endereço** (rua, número, complemento opcional, bairro, cidade, UF), sem
+campo opcional além do complemento:
+
+| Ponto | Onde | Observação |
+|---|---|---|
+| Quiz (avaliação) | home e espelhos, última etapa | o resultado só aparece depois que o banco grava; se falhar, erro e "tente de novo" |
+| Cadastro direto | home, espelhos e querovendercarregador | não vai mais à iGreen; sucesso com `avisoQuemChama` + "Quero chamar primeiro" |
+| Formulário de integradores | querovendercarregador | e-mail virou obrigatório |
+| /agendar | os dois domínios | a função `agenda` confere de novo e grava os dados no lead; **nunca** na descrição do evento (o convidado vê) |
+
+- **Regras numa fonte só**: `supabase/functions/_shared/cadastro.mjs` (ES5: `cpfValido`, máscaras,
+  `nomeCompleto`, `conferirCadastro`, `UFS`) + `parciais/cadastro-campos.js` (`ligar`: máscaras e
+  ViaCEP; `ler`). O build cola os dois como `var DadosCadastro` no lugar de `/*@@CADASTRO@@*/` em
+  home.html, integradores.html e agendar.html (`colarCadastro`, exige exatamente um marcador). A
+  função `agenda` importa o mesmo `.mjs`. Testes: `tests/cadastro.test.mjs`.
+- **Nada no navegador**: o quiz deixou de gravar `anp_ultimo_lead` no localStorage (levaria o CPF).
+- **Avisos** (função `whatsapp`): `linhasCadastro` (CPF, endereço, cidade/UF — CEP) entram no aviso
+  do quiz, de integrador, de reunião e do cadastro direto (`corpoPreCadastro`, que diz quem a página
+  disse que chama: o Jimmy pelo (48) 99106-7007 ou o licenciado). Lead antigo sem CPF: linhas somem.
+- **Painéis**: /admin mostra CPF, Endereço, CEP e "Copiar dados do cadastro" em qualquer lead com CPF;
+  o painel dos licenciados (`painel`, `COLUNAS_LEAD` com cpf/cep/endereco) também, só para os leads
+  da página do licenciado. Resultados da home: "Enviaram os dados do cadastro" e "Chamaram você
+  depois do cadastro".
+- **Botão do vídeo** (`cta_video_*`): sem `cta_video_url` própria no painel, ele fecha o vídeo e abre
+  a janela do cadastro direto (`abrirCadastroDireto`) em vez de levar à iGreen. O link "Já entendi o
+  modelo — quero fazer meu cadastro" do resultado do quiz continua indo à iGreen: a pessoa já deixou
+  os dados.
+- **Meta e Google**: nada muda. A API de Conversões continua só para `tipo = 'integrador'` e nunca
+  manda CPF nem endereço.
+- **Política de Privacidade** reescrita no item 2 (todos os pontos pedem os dados; ViaCEP; o evento
+  da agenda não leva CPF nem endereço), 3 e 5; `ATUALIZADO` = 6/12/2026.
 
 ## API de Conversões da Meta — lead de integrador (30/out/2026)
 

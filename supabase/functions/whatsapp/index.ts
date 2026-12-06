@@ -225,11 +225,21 @@ Deno.serve(async (req) => {
         ? new Date(L.agenda_inicio).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })
         : "?";
 
+      // desde 06/12/2026 todo ponto de captação pede os dados do cadastro de licenciado da
+      // iGreen (db/33): o aviso traz CPF, endereço e CEP para o Jimmy (ou o licenciado)
+      // fazer o pré-cadastro se a pessoa não fizer. Lead antigo, sem CPF: as linhas somem.
+      const cpfFmt = (c: string) => String(c).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+      const cepFmt = (c: string) => String(c).replace(/^(\d{5})(\d{3})$/, "$1-$2");
+      const linhasCadastro = L.cpf
+        ? [`CPF: ${cpfFmt(L.cpf)}`, `Endereço: ${L.endereco ?? "—"}`, `${onde} — CEP ${L.cep ? cepFmt(L.cep) : "?"}`]
+        : [null];
+
       const corpoAgenda = [
         ehInteg ? "📅 *Reunião agendada — Conexão Mob (integrador)*" : "📅 *Reunião agendada — Apresentação iGreen Energy*", "",
         `*${L.nome ?? "?"}*`,
         `WhatsApp: ${L.whatsapp ?? "?"}`,
-        L.email ? `E-mail: ${L.email}` : null, "",
+        L.email ? `E-mail: ${L.email}` : null,
+        ...linhasCadastro, "",
         `Quando: ${quando} (30 min)`,
         L.agenda_meet ? `Google Meet: ${L.agenda_meet}` : null,
         L.agenda_aceite ? `Confirmou: ${L.agenda_aceite}` : null,
@@ -240,8 +250,34 @@ Deno.serve(async (req) => {
         L.whatsapp_e164 ? `Abrir conversa: https://wa.me/${L.whatsapp_e164}` : null,
       ];
 
-      // desde 20/11/2026 a página de integradores também tem o botão (solucao cita a página)
-      const corpoDireto = [
+      // cadastro direto com os dados (06/12/2026, home, espelhos e querovendercarregador):
+      // a pessoa não vai mais ao site da iGreen; a página diz quem vai chamar, e quem chama
+      // faz o pré-cadastro se ela não fizer
+      const preCadastro = ehDireto && !!L.cpf;
+      const corpoPreCadastro = [
+        ehInteg ? "🔴 *CADASTRO DIRETO — integrador decidido (Conexão Mob)*" : "🔴 *CADASTRO DIRETO — pessoa decidida*", "",
+        `*${L.nome ?? "?"}*`,
+        `WhatsApp: ${L.whatsapp ?? "?"}`,
+        `E-mail: ${L.email ?? "—"}`,
+        ...linhasCadastro, "",
+        ehInteg
+          ? "Veio do querovendercarregador.com.br e deixou os dados para o cadastro de licenciado."
+          : lic
+            ? "Veio da sua página e deixou os dados para o cadastro de licenciado."
+            : "Veio do anovaprofissao.com.br e deixou os dados para o cadastro de licenciado.",
+        lic
+          ? "A página disse que você vai chamar a pessoa pelo seu WhatsApp."
+          : "A página disse que você vai chamar pelo (48) 99106-7007.",
+        "Se a pessoa não concluir sozinha, faça o pré-cadastro na iGreen com esses dados.",
+        typeof L.video_pct === "number" ? `Apresentação: ${L.video_pct}% assistido` : null, "",
+        `Origem: ${L.utm_source ?? "direto"}${L.utm_campaign ? " / " + L.utm_campaign : ""}`,
+        L.whatsapp_e164 ? `Abrir conversa: https://wa.me/${L.whatsapp_e164}` : null,
+      ];
+
+      // lead "direto" sem CPF: gravado antes de 06/12/2026, quando a janela pedia só nome,
+      // e-mail e WhatsApp e levava ao cadastro oficial (a página de integradores ganhou o
+      // botão em 20/11/2026; o solucao cita a página)
+      const corpoDireto = preCadastro ? corpoPreCadastro : [
         ehInteg ? "🔴 *CADASTRO DIRETO — integrador decidido (Conexão Mob)*" : "🔴 *CADASTRO DIRETO — pessoa decidida*", "",
         `*${L.nome ?? "?"}*`,
         `WhatsApp: ${L.whatsapp ?? "?"}`,
@@ -264,7 +300,8 @@ Deno.serve(async (req) => {
         "🔌 *Integrador — eletropostos (Conexão Mob)*", "",
         `*${L.nome ?? "?"}* — ${onde}`,
         `WhatsApp: ${L.whatsapp ?? "?"}`,
-        L.email ? `E-mail: ${L.email}` : null, "",
+        L.email ? `E-mail: ${L.email}` : null,
+        ...linhasCadastro, "",
         `Atuação: ${L.experiencia ?? "—"}`,
         `Clientes atendidos: ${L.perfil ?? "—"}`,
         `Interesse: ${L.objetivo ?? "—"}`,
@@ -289,7 +326,9 @@ Deno.serve(async (req) => {
           : "*Lead novo — A Nova Profissao*",
         semInvestir ? "Recebeu a oferta gratuita de economia na conta de luz." : null, "",
         `${L.nome ?? "?"} — ${onde}`,
-        `WhatsApp: ${L.whatsapp ?? "?"}`, "",
+        `WhatsApp: ${L.whatsapp ?? "?"}`,
+        L.email ? `E-mail: ${L.email}` : null,
+        ...linhasCadastro, "",
         `Objetivo: ${L.objetivo ?? "—"}`,
         `Disponibilidade: ${L.tempo ?? "—"}`,
         `Experiencia: ${L.experiencia ?? "—"}`,
@@ -314,6 +353,8 @@ Deno.serve(async (req) => {
         ? "Teste de aviso — A Nova Profissao"
         : ehAgenda
           ? `📅 Reunião agendada: ${L.nome ?? "?"} — ${quando}`
+        : preCadastro
+          ? `🔴 CADASTRO DIRETO: ${L.nome ?? "?"} deixou os dados para o cadastro — ${onde}`
         : ehDireto
           ? `🔴 CADASTRO DIRETO: ${L.nome ?? "?"} foi para o cadastro agora`
           : ehInteg

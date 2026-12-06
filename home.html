@@ -253,12 +253,13 @@ p{margin:0}
   transition:opacity .5s ease,transform .5s ease;text-align:center;
 }
 .vmodal__cta.ativo{opacity:1;transform:none;pointer-events:auto}
-.vmodal__cta a{
+.vmodal__cta a,.vmodal__cta button{
+  font-family:inherit;border:0;cursor:pointer;
   display:inline-flex;align-items:center;gap:.6em;padding:.95em 1.8em;border-radius:8px;
   background:var(--credit);color:#04120B;font-weight:600;font-size:.98rem;text-decoration:none;
   box-shadow:0 8px 30px rgba(52,219,139,.25);transition:background .18s,transform .18s;
 }
-.vmodal__cta a:hover{background:#4BEA9C;transform:translateY(-1px)}
+.vmodal__cta button:hover,.vmodal__cta a:hover{background:#4BEA9C;transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.vmodal__cta{transition:none}}
 .vmodal__x{position:absolute;top:-44px;right:0;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:1.1rem;line-height:1;transition:border-color .16s,background .16s}
 .vmodal__x:hover{border-color:var(--muted-dim);background:var(--surface-2)}
@@ -498,6 +499,8 @@ p{margin:0}
 .opt:hover .opt__k{color:var(--credit);border-color:var(--credit-dim)}
 .fields{display:flex;flex-direction:column;gap:1rem}
 @media(min-width:640px){.fields--2{flex-direction:row}.fields--2>*{flex:1}}
+@media(min-width:640px){.fields--num>*:first-child{flex:0 0 8rem}.fields--uf>*:last-child{flex:0 0 6.5rem}}
+.field .cep-aviso{margin:.15rem 0 0}
 .field{display:flex;flex-direction:column;gap:.4rem}
 .field label{font-family:var(--mono);font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-dim)}
 .field input,.field select{
@@ -579,12 +582,27 @@ details>div{padding:0 2.5rem 1.35rem 0;color:var(--muted);font-size:.94rem;max-w
 /* ---------- cadastro direto ---------- */
 .cdmodal{position:fixed;inset:0;z-index:210;background:rgba(5,8,7,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:clamp(16px,4vw,36px);overflow-y:auto}
 .cdmodal[hidden]{display:none}
-.cdbox{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.5rem,4vw,2.1rem);position:relative}
+.cdbox{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.5rem,4vw,2.1rem);position:relative}
 .cdbox h3{font-size:clamp(1.25rem,3.4vw,1.5rem);margin-bottom:.7rem}
 .cdbox__sub{color:var(--muted);font-size:.93rem;line-height:1.5;margin:0 0 1.6rem}
 .cdbox__x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1}
 .cdbox__x:hover{color:var(--text);border-color:var(--credit-dim)}
-.cdbox .field{margin-bottom:1rem}
+.cdbox .field{margin-bottom:.9rem}
+/* dados do cadastro da iGreen (06/12/2026): pares lado a lado para a janela não crescer demais */
+.cdbox__lin{display:grid;gap:0 .8rem}
+@media(min-width:440px){.cdbox__lin{grid-template-columns:1fr 1fr}}
+.cdbox__lin--num{grid-template-columns:7rem 1fr}
+.cdbox__lin--uf{grid-template-columns:1fr 4.6rem}
+.cdbox__lin--cep{grid-template-columns:9.5rem 1fr;align-items:end}
+.cdbox__lin--cep .cep-aviso{margin:0 0 .9rem;padding-bottom:.55rem}
+.cep-aviso{margin:.1rem 0 0;font-size:.8rem;line-height:1.4;color:var(--muted-dim)}
+.cep-aviso.erro{color:#FBBF24}
+#cd-uf,#f-uf-txt{text-transform:uppercase}
+.cdok{display:flex;flex-direction:column;gap:1rem}
+.cdok h3{margin:0 2rem 0 0}
+.cdok>p{color:var(--muted);margin:0}
+.quiz__erro{color:var(--debit);font-size:.86rem;margin:1rem 0 0;display:none}
+.quiz__erro.on{display:block}
 .cdbox__erro{color:var(--debit);font-size:.85rem;margin:.2rem 0 1rem;display:none}
 .cdbox__erro.on{display:block}
 .cdbox__nota{font-size:.78rem;color:var(--muted-dim);line-height:1.5;margin-top:1.1rem}
@@ -666,7 +684,7 @@ footer{border-top:1px solid var(--line);padding-block:clamp(3rem,6vw,4.5rem) 2.5
 .prod--destaque{border-radius:var(--r);border-color:rgba(33,202,112,.35);background:linear-gradient(180deg,rgba(33,202,112,.08),rgba(255,255,255,.015) 70%);box-shadow:0 30px 80px -40px rgba(33,202,112,.4)}
 .prod--destaque .prod__id{border-radius:999px;padding:.25em .6em;width:auto}
 .quem__alerta,.result__porta{border-radius:14px}
-.vmodal__cta a,.float{border-radius:999px;background:linear-gradient(135deg,#2AD47A,#1DB86B);color:#04140B}
+.vmodal__cta a,.vmodal__cta button,.float{border-radius:999px;background:linear-gradient(135deg,#2AD47A,#1DB86B);color:#04140B}
 .float{box-shadow:0 12px 36px -10px rgba(33,202,112,.6),0 8px 28px rgba(0,0,0,.45)}
 /* separadores entre seções: fio que some nas pontas */
 .rule{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09) 20%,rgba(255,255,255,.09) 80%,transparent)}
@@ -1274,7 +1292,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       <p class="decidido">
         Já conhece o modelo e não precisa de apresentação?
         <button type="button" data-cadastro-direto data-ev="cadastro_click">Quero fazer meu cadastro agora.</button>
-        <small>Leva ao site oficial da iGreen Energy, com a minha indicação.</small>
+        <small>Você deixa os dados do cadastro e eu te chamo no WhatsApp para concluir com você.</small>
       </p>
     </div>
   </div>
@@ -1322,18 +1340,41 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
   </div>
 </footer>
 
-<!-- CADASTRO DIRETO -->
+<!-- CADASTRO DIRETO. Desde 06/12/2026 pede os dados do cadastro de licenciado da iGreen
+     (nome completo, CPF, e-mail, WhatsApp, CEP e endereço) e não leva mais ao site da
+     iGreen: termina em quem vai chamar (QUEM_CHAMA, o licenciado nos espelhos). -->
 <div class="cdmodal" id="cdmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cd-titulo">
   <div class="cdbox">
     <button class="cdbox__x" type="button" id="cd-x" aria-label="Fechar">✕</button>
-    <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
-    <p class="cdbox__sub">Só preciso saber quem você é para te acompanhar de perto no processo. Em seguida você segue para o cadastro oficial da iGreen Energy.</p>
-    <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Seu nome"></div>
-    <div class="field"><label for="cd-email">E-mail</label><input id="cd-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com"></div>
-    <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
-    <p class="cdbox__erro" id="cd-erro"></p>
-    <button class="btn btn--primary btn--block" type="button" id="cd-go">Continuar para o cadastro</button>
-    <p class="cdbox__nota">Ao continuar, você autoriza o contato e o tratamento dos seus dados para essa finalidade, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. O cadastro é feito no site oficial da iGreen Energy, com a minha indicação.</p>
+    <div id="cd-form">
+      <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
+      <p class="cdbox__sub">Deixe aqui os dados que a iGreen Energy pede no cadastro de licenciado. Eu te chamo no WhatsApp para concluir o cadastro com você e te acompanho de perto no processo.</p>
+      <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Como está no seu documento" maxlength="120"></div>
+      <div class="cdbox__lin">
+        <div class="field"><label for="cd-cpf">CPF</label><input id="cd-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"></div>
+        <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="40"></div>
+      </div>
+      <div class="field"><label for="cd-email">E-mail</label><input id="cd-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="160"></div>
+      <div class="cdbox__lin cdbox__lin--cep">
+        <div class="field"><label for="cd-cep">CEP</label><input id="cd-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div>
+        <p class="cep-aviso" id="cd-cep-msg" aria-live="polite">Com o CEP, o endereço se preenche sozinho.</p>
+      </div>
+      <div class="field"><label for="cd-rua">Endereço</label><input id="cd-rua" type="text" autocomplete="address-line1" placeholder="Rua, avenida…" maxlength="160"></div>
+      <div class="cdbox__lin cdbox__lin--num">
+        <div class="field"><label for="cd-num">Número</label><input id="cd-num" type="text" autocomplete="off" placeholder="123" maxlength="12"></div>
+        <div class="field"><label for="cd-compl">Complemento (opcional)</label><input id="cd-compl" type="text" autocomplete="address-line2" placeholder="Apto, bloco, sala" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="cd-bairro">Bairro</label><input id="cd-bairro" type="text" autocomplete="off" placeholder="Seu bairro" maxlength="80"></div>
+      <div class="cdbox__lin cdbox__lin--uf">
+        <div class="field"><label for="cd-cidade">Cidade</label><input id="cd-cidade" type="text" autocomplete="address-level2" placeholder="Sua cidade" maxlength="80"></div>
+        <div class="field"><label for="cd-uf">UF</label><input id="cd-uf" type="text" autocomplete="address-level1" placeholder="UF" maxlength="2"></div>
+      </div>
+      <p class="cdbox__erro" id="cd-erro" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="button" id="cd-go">Enviar meus dados</button>
+      <p class="cdbox__nota">Ao enviar, você autoriza o contato e o uso desses dados para fazer o seu cadastro de licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    </div>
+    <!-- recebido: só aparece quando o lead foi gravado; o miolo vem do script (QUEM_CHAMA) -->
+    <div class="cdok" id="cd-ok" hidden></div>
   </div>
 </div>
 
@@ -1354,6 +1395,9 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
 (function(){
   "use strict";
   document.documentElement.classList.add("js");
+  /* regras do cadastro da iGreen (nome completo, CPF, CEP e endereço): o build cola aqui
+     supabase/functions/_shared/cadastro.mjs e parciais/cadastro-campos.js (06/12/2026) */
+  /*@@CADASTRO@@*/
 
   /* ====== CONFIGURAÇÃO EDITÁVEL ====== */
   var WHATSAPP = "5548991067007";   // <- número que recebe os leads
@@ -1472,7 +1516,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
   var EVENTO_META = {
     quiz_complete: "Lead",                      // terminou a avaliação E tem como investir
     quiz_complete_sem_investimento: null,       // terminou, mas hoje não investe — NÃO vira Lead
-    cadastro_direto_enviou: "CompleteRegistration", // foi para o cadastro oficial
+    cadastro_direto_enviou: "CompleteRegistration", // enviou os dados do cadastro (o banco gravou)
     quiz_start: "ViewContent"
   };
 
@@ -1491,7 +1535,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
 
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_click:1, video_start:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
+  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_click:1, video_start:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
   function marcarFunil(evento){
     try{
       if(/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -1644,12 +1688,15 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     caixa.className = "vmodal__cta";
     caixa.innerHTML = "";
     if(comCta && CTA_VIDEO && CTA_VIDEO.url && CTA_VIDEO.texto){
-      caixa.innerHTML = '<a href="' + CTA_VIDEO.url + '" target="_blank" rel="noopener">' +
-        esc(CTA_VIDEO.texto) +
-        '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-        '<path d="M4 12L12 4M12 4H6M12 4v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
-      caixa.querySelector("a").addEventListener("click", function(){
+      caixa.innerHTML = CTA_VIDEO.direto
+        ? '<button type="button" data-ev="cadastro_video">' + esc(CTA_VIDEO.texto) + '</button>'
+        : '<a href="' + CTA_VIDEO.url + '" target="_blank" rel="noopener">' +
+          esc(CTA_VIDEO.texto) +
+          '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M4 12L12 4M12 4H6M12 4v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+      caixa.firstChild.addEventListener("click", function(e){
         track("cadastro_click", {origem: "video_apresentacao"});
+        if(CTA_VIDEO.direto){ fecharVideo(); abrirCadastroDireto(e); }
       });
       noSegundo(document.getElementById("vplayer"), ehVimeo ? "vimeo" : "youtube",
         CTA_VIDEO.segundos, function(){
@@ -1820,31 +1867,53 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       CTA_VIDEO = {
         texto: m.cta_video_texto || "Quero fazer meu cadastro",
         url: (!LIC && m.cta_video_url) || LINK_CADASTRO,
+        // sem link próprio no painel, o botão abre o cadastro direto (06/12/2026): ninguém
+        // vai ao cadastro da iGreen sem deixar os dados
+        direto: !(!LIC && m.cta_video_url),
         segundos: Math.max(0, parseInt(m.cta_video_segundos, 10) || 60)
       };
     }
     $$("[data-cadastro]").forEach(function(el){ el.href = LINK_CADASTRO; });
 
+    if(!LIC && m.whatsapp_destino && /^[0-9]{12,13}$/.test(m.whatsapp_destino)){
+      WHATSAPP = m.whatsapp_destino;
+      $("#float-wa").href = waLink(msgFlutuante());
+    }
+  });
+
   /* ---- cadastro direto: quem já chegou decidido ----
-     Deixa nome, e-mail e WhatsApp, o lead entra marcado como "direto"
-     e a pessoa segue para o cadastro oficial. A ida para o cadastro nunca
-     depende da gravação dar certo: se o banco demorar, a pessoa vai assim mesmo. */
+     Desde 06/12/2026 (pedido do Jimmy) pede os dados do cadastro de licenciado da iGreen:
+     nome completo, CPF, e-mail, WhatsApp, CEP e endereço (regras no DadosCadastro, as
+     mesmas de todos os pontos de captação). Não leva mais ao site da iGreen: depois que o
+     banco grava, a janela mostra quem vai chamar (QUEM_CHAMA: o Jimmy, ou o licenciado no
+     espelho) e um botão para a pessoa chamar primeiro; quem chama faz o pré-cadastro se
+     ela não fizer. Antes a janela só ligava depois de ler o site_config; agora liga na hora.
+     O botão do vídeo de apresentação também abre esta janela (abrirCadastroDireto). */
+  var abrirCadastroDireto = function(){};
   (function(){
     var modal = $("#cdmodal");
     if(!modal) return;
-    var fNome = $("#cd-nome"), fMail = $("#cd-email"), fZap = $("#cd-zap");
-    var erro = $("#cd-erro"), botao = $("#cd-go");
+    var f = {
+      nome: $("#cd-nome"), cpf: $("#cd-cpf"), zap: $("#cd-zap"), email: $("#cd-email"),
+      cep: $("#cd-cep"), rua: $("#cd-rua"), numero: $("#cd-num"), complemento: $("#cd-compl"),
+      bairro: $("#cd-bairro"), cidade: $("#cd-cidade"), uf: $("#cd-uf"), aviso: $("#cd-cep-msg")
+    };
+    var erro = $("#cd-erro"), botao = $("#cd-go"), caixaForm = $("#cd-form"), caixaOk = $("#cd-ok");
     var focoAnterior = null, enviando = false;
+    DadosCadastro.ligar(f);
 
     function abrir(e){
       focoAnterior = document.activeElement;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
-      setTimeout(function(){ try{ fNome.focus(); }catch(x){} }, 40);
-      var de = e && e.currentTarget ? (e.currentTarget.getAttribute("data-ev") || "") : "";
+      modal.scrollTop = 0;
+      setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : $("#cd-ok-titulo")).focus(); }catch(x){} }, 40);
+      var de = e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute("data-ev") || "") : "";
       track("cadastro_direto_abriu", { botao: de });
     }
+    abrirCadastroDireto = abrir;
     function fechar(){
+      if(enviando) return;
       modal.hidden = true;
       document.body.style.overflow = "";
       if(focoAnterior){ try{ focoAnterior.focus(); }catch(x){} }
@@ -1859,33 +1928,35 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     $("#cd-x").addEventListener("click", fechar);
     modal.addEventListener("click", function(e){ if(e.target === modal) fechar(); });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) fechar(); });
-    [fNome, fMail, fZap].forEach(function(c){
+    $$("input", modal).forEach(function(c){
       c.addEventListener("keydown", function(e){ if(e.key === "Enter") botao.click(); });
     });
 
     botao.addEventListener("click", function(){
       if(enviando) return;
       erro.classList.remove("on");
-
-      var nome = fNome.value.trim();
-      var email = fMail.value.trim();
-      var zap = fZap.value.trim();
-      var d = zap.replace(/[^0-9]/g, "");
-
-      if(nome.length < 2) return falha("Escreva seu nome.", fNome);
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", fMail);
-      if(d.length < 10) return falha("Confira o WhatsApp, com DDD.", fZap);
+      var nome = DadosCadastro.nomeCompleto(f.nome.value), email = f.email.value.trim(), zap = f.zap.value.trim();
+      var d = DadosCadastro.soDigitos(zap);
+      if(!nome) return falha("Escreva o seu nome completo, com sobrenome.", f.nome);
+      if(d.length < 10 || d.length > 13) return falha("Confira o WhatsApp, com DDD.", f.zap);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", f.email);
+      var cad = DadosCadastro.ler(f);
+      if(!cad.ok) return falha(cad.erro, f[cad.campo]);
 
       enviando = true;
       botao.disabled = true;
-      botao.textContent = "Levando você ao cadastro…";
-
+      botao.textContent = "Enviando…";
       var lead = {
         nome: nome,
-        email: email,
-        whatsapp: zap,
-        whatsapp_e164: d.indexOf("55") === 0 ? d : "55" + d,
+        email: email.slice(0, 160),
+        whatsapp: zap.slice(0, 40),
+        whatsapp_e164: d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d,
         tipo: "direto",
+        cpf: cad.dados.cpf,
+        cep: cad.dados.cep,
+        endereco: cad.dados.endereco,
+        cidade: cad.dados.cidade,
+        uf: cad.dados.uf,
         utm_source: origem.utm_source || null,
         utm_medium: origem.utm_medium || null,
         utm_campaign: origem.utm_campaign || null,
@@ -1896,20 +1967,32 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
         device: origem.device || null
       };
       if(LIC) lead.licenciado = LIC.slug;
-      try{ localStorage.setItem("anp_ultimo_lead", JSON.stringify(lead)); }catch(x){}
-      window.__anpLead = lead;
-      track("cadastro_direto_enviou");
 
-      var saiu = false;
-      function seguir(){
-        if(saiu) return;
-        saiu = true;
-        window.location.href = LINK_CADASTRO;
+      function pronto(){
+        enviando = false;
+        track("cadastro_direto_enviou");
+        var principal = QUEM_CHAMA.numeros[0];
+        var msg = "Oi, " + QUEM_CHAMA.curto + "! Sou " + nome + " e acabei de enviar meus dados para o " +
+          "cadastro de licenciado na iGreen Energy, pelo site A Nova Profissão.";
+        caixaOk.innerHTML =
+          '<p class="eyebrow" style="margin:0">Recebido</p>' +
+          '<h3 id="cd-ok-titulo" tabindex="-1">Pronto, ' + esc(nome.split(" ")[0]) + '. Seus dados chegaram.</h3>' +
+          '<p>Você vai receber uma mensagem no WhatsApp para concluir o seu cadastro na iGreen Energy.</p>' +
+          avisoQuemChama("Quem vai te chamar é",
+            '<a class="btn btn--primary btn--block" href="https://wa.me/' + principal + '?text=' + encodeURIComponent(msg) +
+            '" target="_blank" rel="noopener" data-ev="cadastro_direto_whatsapp">Quero chamar primeiro</a>');
+        caixaForm.hidden = true;
+        caixaOk.hidden = false;
+        modal.scrollTop = 0;
+        try{ $("#cd-ok-titulo").focus(); }catch(x){}
+      }
+      function naoGravou(){
+        enviando = false;
+        botao.disabled = false;
+        botao.textContent = "Enviar meus dados";
+        falha("Não consegui enviar agora. Confira a sua internet e toque em Enviar de novo.");
       }
 
-      if(!SUPABASE_URL || !SUPABASE_KEY) return seguir();
-
-      var reserva = setTimeout(seguir, 2500);   // o cadastro não espera o banco
       fetch(SUPABASE_URL + "/rest/v1/leads", {
         method: "POST",
         headers: {
@@ -1921,22 +2004,14 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
         body: JSON.stringify(lead),
         keepalive: true
       }).then(function(r){
-        if(r.ok){ try{ localStorage.removeItem("anp_ultimo_lead"); }catch(x){} }
-        else { r.text().then(function(t){ console.error("cadastro direto nao gravado:", r.status, t); }); }
+        if(r.ok) return true;
+        return r.text().then(function(t){ console.error("cadastro direto nao gravado:", r.status, t); return false; });
       }).catch(function(e){
         console.error("cadastro direto nao gravado:", e);
-      }).then(function(){
-        clearTimeout(reserva);
-        seguir();
-      });
+        return false;
+      }).then(function(ok){ if(ok) pronto(); else naoGravou(); });
     });
   })();
-
-    if(!LIC && m.whatsapp_destino && /^[0-9]{12,13}$/.test(m.whatsapp_destino)){
-      WHATSAPP = m.whatsapp_destino;
-      $("#float-wa").href = waLink(msgFlutuante());
-    }
-  });
 
   api("site_config?select=chave,valor").then(function(cfg){
     (cfg || []).forEach(function(c){
@@ -2048,62 +2123,121 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     });
   }
 
+  /* Desde 06/12/2026 (pedido do Jimmy) o quiz pede os mesmos dados do cadastro de
+     licenciado da iGreen que a janela de cadastro direto: nome completo, WhatsApp,
+     e-mail, CPF, CEP e endereço (regras no DadosCadastro). Quem não manda tudo não
+     vê o resultado. O resultado só aparece depois que o banco grava: se falhar, a
+     pessoa vê o erro e tenta de novo (o CPF não fica guardado no navegador). */
   function renderForm(p){
+    function campo(id, rotulo, extra){
+      return '<div class="field"><label for="'+id+'">'+rotulo+'</label><input id="'+id+'" type="text" '+(extra || "")+'></div>';
+    }
     qbody.innerHTML =
       '<p class="quiz__q">'+p.q+'</p>'+
       '<div class="fields">'+
         '<div class="fields fields--2">'+
-          '<div class="field"><label for="f-nome">Nome</label><input id="f-nome" type="text" autocomplete="name" placeholder="Como você se chama"></div>'+
-          '<div class="field"><label for="f-zap">WhatsApp</label><input id="f-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>'+
+          campo("f-nome", "Nome completo", 'autocomplete="name" placeholder="Nome e sobrenome"')+
+          campo("f-zap", "WhatsApp", 'inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"').replace('type="text"', 'type="tel"')+
         '</div>'+
         '<div class="fields fields--2">'+
-          '<div class="field"><label for="f-cidade">Cidade</label><input id="f-cidade" type="text" placeholder="Sua cidade"></div>'+
-          '<div class="field"><label for="f-uf">Estado</label><select id="f-uf">'+
-            '<option value="">Selecione</option>'+
-            ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"]
-              .map(function(u){return '<option value="'+u+'">'+u+'</option>'}).join("")+
+          campo("f-email", "E-mail", 'inputmode="email" autocomplete="email" placeholder="voce@email.com"').replace('type="text"', 'type="email"')+
+          campo("f-cpf", "CPF", 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"')+
+        '</div>'+
+        '<div class="fields fields--2">'+
+          '<div class="field"><label for="f-cep">CEP</label><input id="f-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">'+
+            '<p class="cep-aviso" id="f-cep-msg" aria-live="polite">Com o CEP, o endereço se preenche sozinho.</p></div>'+
+          campo("f-rua", "Endereço", 'autocomplete="address-line1" placeholder="Rua ou avenida"')+
+        '</div>'+
+        '<div class="fields fields--2 fields--num">'+
+          campo("f-num", "Número", 'inputmode="numeric" placeholder="Nº ou S/N"')+
+          campo("f-compl", "Complemento (opcional)", 'autocomplete="address-line2" placeholder="Apto, bloco, sala"')+
+        '</div>'+
+        '<div class="fields fields--2 fields--uf">'+
+          campo("f-bairro", "Bairro", 'placeholder="Seu bairro"')+
+          campo("f-cidade", "Cidade", 'autocomplete="address-level2" placeholder="Sua cidade"')+
+          '<div class="field"><label for="f-uf">Estado</label><select id="f-uf" autocomplete="address-level1">'+
+            '<option value="">UF</option>'+
+            DadosCadastro.UFS.map(function(u){return '<option value="'+u+'">'+u+'</option>'}).join("")+
           '</select></div>'+
         '</div>'+
       '</div>'+
       '<label class="consent" for="f-ok"><input id="f-ok" type="checkbox">'+
-        '<span>Autorizo o contato por WhatsApp e o tratamento dos meus dados para esta finalidade, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>'+
+        '<span>Autorizo o contato por WhatsApp e o tratamento dos meus dados para esta finalidade, inclusive o meu pré-cadastro como licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>'+
+      '<p class="quiz__erro" id="f-erro" role="alert"></p>'+
       '<div class="quiz__nav"><button class="btn btn--primary btn--block" id="f-go" type="button" disabled>Ver meu resultado</button></div>';
 
-    var nome=$("#f-nome"), zap=$("#f-zap"), cid=$("#f-cidade"), uf=$("#f-uf"), ok=$("#f-ok"), go=$("#f-go");
+    var c = {
+      nome: $("#f-nome"), zap: $("#f-zap"), email: $("#f-email"), cpf: $("#f-cpf"),
+      cep: $("#f-cep"), rua: $("#f-rua"), numero: $("#f-num"), complemento: $("#f-compl"),
+      bairro: $("#f-bairro"), cidade: $("#f-cidade"), uf: $("#f-uf"), aviso: $("#f-cep-msg")
+    };
+    var ok=$("#f-ok"), go=$("#f-go"), erro=$("#f-erro"), enviando=false;
+    DadosCadastro.ligar(c);
 
-    zap.addEventListener("input", function(){
-      var v = zap.value.replace(/\D/g,"").slice(0,11);
-      zap.value = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3")
+    c.zap.addEventListener("input", function(){
+      var v = c.zap.value.replace(/\D/g,"").slice(0,11);
+      c.zap.value = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3")
                 : v.length > 6  ? v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3")
                 : v.length > 2  ? v.replace(/(\d{2})(\d{0,5})/,"($1) $2")
                 : v;
-      valida();
     });
-    function valida(){
-      var d = zap.value.replace(/\D/g,"");
-      go.disabled = !(nome.value.trim().length > 1 && d.length >= 10 && cid.value.trim().length > 1 && uf.value && ok.checked);
+    ok.addEventListener("change", function(){ go.disabled = !ok.checked; });
+    function falha(msg, el){
+      erro.textContent = msg;
+      erro.classList.add("on");
+      if(el){ try{ el.focus(); }catch(x){} }
     }
-    [nome,cid,uf,ok].forEach(function(el){ el.addEventListener("input", valida); el.addEventListener("change", valida); });
 
     go.addEventListener("click", function(){
-      respostas.nome = nome.value.trim();
-      respostas.whatsapp = zap.value.trim();
-      respostas.cidade = cid.value.trim();
-      respostas.uf = uf.value;
-      salvarLead();
-      track(apto() ? "quiz_complete" : "quiz_complete_sem_investimento",
-            {cidade: respostas.cidade, uf: respostas.uf, investimento: respostas.investimento});
-      passo++; resultado();
+      if(enviando) return;
+      erro.classList.remove("on");
+      var nome = DadosCadastro.nomeCompleto(c.nome.value), email = c.email.value.trim();
+      var d = DadosCadastro.soDigitos(c.zap.value);
+      if(!nome) return falha("Escreva o seu nome completo, com sobrenome.", c.nome);
+      if(d.length < 10 || d.length > 13) return falha("Confira o WhatsApp, com DDD.", c.zap);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", c.email);
+      var cad = DadosCadastro.ler(c);
+      if(!cad.ok) return falha(cad.erro, c[cad.campo]);
+      if(!ok.checked) return falha("Marque a autorização para continuar.", ok);
+
+      respostas.nome = nome;
+      respostas.whatsapp = c.zap.value.trim();
+      respostas.email = email.slice(0, 160);
+      respostas.cpf = cad.dados.cpf;
+      respostas.cep = cad.dados.cep;
+      respostas.endereco = cad.dados.endereco;
+      respostas.cidade = cad.dados.cidade;
+      respostas.uf = cad.dados.uf;
+
+      enviando = true;
+      go.disabled = true;
+      go.textContent = "Enviando…";
+      salvarLead().then(function(gravou){
+        enviando = false;
+        if(!gravou){
+          go.disabled = false;
+          go.textContent = "Ver meu resultado";
+          return falha("Não consegui enviar agora. Confira a sua internet e toque em Ver meu resultado de novo.");
+        }
+        track(apto() ? "quiz_complete" : "quiz_complete_sem_investimento",
+              {cidade: respostas.cidade, uf: respostas.uf, investimento: respostas.investimento});
+        passo++; resultado();
+      });
     });
   }
 
+  // devolve uma promessa: true quando o banco gravou o lead
   function salvarLead(){
     var d = String(respostas.whatsapp || "").replace(/\D/g, "");
     // só as colunas que o banco autoriza o site a escrever
     var lead = {
       nome: respostas.nome,
       whatsapp: respostas.whatsapp,
-      whatsapp_e164: d ? (d.indexOf("55") === 0 ? d : "55" + d) : null,
+      whatsapp_e164: d ? (d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d) : null,
+      email: respostas.email,
+      cpf: respostas.cpf,
+      cep: respostas.cep,
+      endereco: respostas.endereco,
       cidade: respostas.cidade,
       uf: respostas.uf,
       objetivo: respostas.objetivo,
@@ -2123,13 +2257,10 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       device: origem.device || null
     };
     if(LIC) lead.licenciado = LIC.slug;
-    // cópia local: se a rede falhar, o lead não se perde de imediato
-    try{ localStorage.setItem("anp_ultimo_lead", JSON.stringify(lead)); }catch(e){}
-    window.__anpLead = lead;
 
-    if(!SUPABASE_URL || !SUPABASE_KEY) return;
+    if(!SUPABASE_URL || !SUPABASE_KEY) return Promise.resolve(false);
     // keepalive: a gravação sobrevive mesmo se a pessoa sair para o WhatsApp em seguida
-    fetch(SUPABASE_URL + "/rest/v1/leads", {
+    return fetch(SUPABASE_URL + "/rest/v1/leads", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2140,9 +2271,9 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       body: JSON.stringify(lead),
       keepalive: true
     }).then(function(r){
-      if(r.ok){ try{ localStorage.removeItem("anp_ultimo_lead"); }catch(e){} }
-      else { r.text().then(function(t){ console.error("lead nao gravado:", r.status, t); }); }
-    }).catch(function(e){ console.error("lead nao gravado:", e); });
+      if(r.ok) return true;
+      return r.text().then(function(t){ console.error("lead nao gravado:", r.status, t); return false; });
+    }).catch(function(e){ console.error("lead nao gravado:", e); return false; });
   }
 
   function mensagem(){
@@ -2178,13 +2309,15 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     return d.length >= 10 ? "(" + d.slice(0, 2) + ") " + d.slice(2, -4) + "-" + d.slice(-4) : n;
   }
 
-  function avisoQuemChama(){
+  // abertura: o começo da primeira frase; botao: html posto logo abaixo do número
+  function avisoQuemChama(abertura, botao){
     var q = QUEM_CHAMA, principal = q.numeros[0], outros = q.numeros.slice(1);
     var escudo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
     return '<div class="quem">'+
-      '<p class="quem__t">Prefere esperar? Quem vai te chamar é <b>'+q.nome+'</b>, por este WhatsApp:</p>'+
+      '<p class="quem__t">'+(abertura || "Prefere esperar? Quem vai te chamar é")+' <b>'+q.nome+'</b>, por este WhatsApp:</p>'+
       '<p class="quem__num"><a href="https://wa.me/'+principal+'" target="_blank" rel="noopener">'+fone(principal)+'</a></p>'+
       '<p class="quem__sub">'+q.nome+' · '+q.papel+'</p>'+
+      (botao || "")+
       (outros.length
         ? '<p class="quem__alt">Em alguns casos o contato pode vir do <b>'+outros.map(fone).join("</b> ou do <b>")+'</b>, também do '+q.curto+'. Salve os números nos seus contatos para reconhecer a mensagem quando ela chegar.</p>'
         : '<p class="quem__alt">Salve o número nos seus contatos para reconhecer a mensagem quando ela chegar.</p>')+

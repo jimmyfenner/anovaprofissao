@@ -30,7 +30,8 @@ const MAX_TENTATIVAS = 5;
 const LIMITE_PEDIDOS = 3;           // códigos por número a cada 15 min
 const STATUS = ["novo", "contatado", "em_conversa", "ganho", "sem_retorno", "descartado"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const COLUNAS_LEAD = "id,criado_em,nome,whatsapp,whatsapp_e164,email,cidade,uf,objetivo,tempo,experiencia," +
+// cpf, cep e endereco (db/33, 06/12/2026): o licenciado faz o pré-cadastro dos leads da página dele
+const COLUNAS_LEAD = "id,criado_em,nome,whatsapp,whatsapp_e164,email,cpf,cep,endereco,cidade,uf,objetivo,tempo,experiencia," +
   "solucao,perfil,investimento,momento,tipo,status,anotacoes,contatado_em,utm_source,utm_campaign,device";
 
 const CORS = {

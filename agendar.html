@@ -116,6 +116,11 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
 .campo input:focus{outline:none;box-shadow:inset 0 0 0 1px rgba(33,202,112,.6),0 0 0 4px rgba(33,202,112,.12)}
 .campo small{font-size:.8rem;color:var(--muted-dim)}
 .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.campos__lin{display:grid;gap:1rem}
+@media(min-width:440px){.campos__lin{grid-template-columns:1fr 1fr}.campos__lin--num{grid-template-columns:7rem 1fr}.campos__lin--uf{grid-template-columns:1fr 5rem}}
+#uf{text-transform:uppercase}
+.cep-aviso{margin:0;font-size:.8rem;line-height:1.4;color:var(--muted-dim)}
+.cep-aviso.erro{color:#FBBF24}
 
 /* horários */
 .dias{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -245,11 +250,28 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
     <div class="etapa" data-etapa="1" hidden>
       <h2 class="q">Seus dados</h2>
       <div class="campos">
-        <div class="campo"><label for="nome">Nome</label><input id="nome" autocomplete="name" maxlength="120" placeholder="Seu nome e sobrenome"></div>
-        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000"></div>
+        <div class="campo"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" maxlength="120" placeholder="Seu nome e sobrenome"></div>
+        <div class="campos__lin">
+          <div class="campo"><label for="zap">WhatsApp</label><input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000"></div>
+          <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div>
+        </div>
         <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" maxlength="200" placeholder="voce@exemplo.com"><small>O convite com o link da reunião vai para este e-mail.</small></div>
+        <div class="campos__lin">
+          <div class="campo"><label for="cep">CEP</label><input id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></div>
+          <p class="cep-aviso" id="cep-msg" aria-live="polite" style="align-self:end;padding-bottom:.9rem">Com o CEP, o endereço se preenche sozinho.</p>
+        </div>
+        <div class="campo"><label for="rua">Endereço</label><input id="rua" autocomplete="address-line1" maxlength="160" placeholder="Rua ou avenida"></div>
+        <div class="campos__lin campos__lin--num">
+          <div class="campo"><label for="num">Número</label><input id="num" maxlength="20" placeholder="Nº ou S/N"></div>
+          <div class="campo"><label for="compl">Complemento (opcional)</label><input id="compl" autocomplete="address-line2" maxlength="80" placeholder="Apto, bloco, sala"></div>
+        </div>
+        <div class="campo"><label for="bairro">Bairro</label><input id="bairro" maxlength="80" placeholder="Seu bairro"></div>
+        <div class="campos__lin campos__lin--uf">
+          <div class="campo"><label for="cidade">Cidade</label><input id="cidade" autocomplete="address-level2" maxlength="80" placeholder="Sua cidade"></div>
+          <div class="campo"><label for="uf">UF</label><input id="uf" autocomplete="address-level1" maxlength="2" placeholder="UF"></div>
+        </div>
         <div class="isca" aria-hidden="true"><label for="site">Site</label><input id="site" tabindex="-1" autocomplete="off"></div>
-        <label class="aceite" style="font-size:.86rem;color:var(--muted)"><input type="checkbox" id="consente"><span>Autorizo o contato pelo WhatsApp e por e-mail sobre esta reunião, nos termos da <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+        <label class="aceite" style="font-size:.86rem;color:var(--muted)"><input type="checkbox" id="consente"><span>Autorizo o contato pelo WhatsApp e por e-mail sobre esta reunião e o meu pré-cadastro como licenciado na iGreen Energy, nos termos da <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
       </div>
       <p class="erro" id="erro-1" hidden></p>
       <div class="acoes"><button class="linkbtn" type="button" data-volta="0">← Voltar</button><button class="btn btn--primary" type="button" id="ir-2" disabled>Ver horários</button></div>
@@ -289,6 +311,9 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
 <script>
 (function(){
   "use strict";
+  /* regras do cadastro da iGreen (nome completo, CPF, CEP e endereço): o build cola aqui
+     supabase/functions/_shared/cadastro.mjs e parciais/cadastro-campos.js (06/12/2026) */
+  /*@@CADASTRO@@*/
   var CFG = window.AGENDA || { origem: "home" };
   var INTEG = CFG.origem === "integradores";
   var SUPABASE_URL = "https://buapklmgdjcoyzrmhhcd.supabase.co";
@@ -477,14 +502,34 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
               : d.length > 6 ? "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6)
               : d.length > 2 ? "(" + d.slice(0,2) + ") " + d.slice(2) : d;
   });
-  function dadosOk(){
-    return $("#nome").value.trim().length >= 2 && zap.value.replace(/\D/g, "").length >= 10 &&
-           /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#email").value.trim()) && $("#consente").checked;
+  /* Desde 06/12/2026 (pedido do Jimmy) a reunião só é marcada com os dados do cadastro de
+     licenciado da iGreen: nome completo, CPF, e-mail, WhatsApp, CEP e endereço. A função
+     agenda confere de novo com as mesmas regras (DadosCadastro). */
+  var cad = {
+    cpf: $("#cpf"), cep: $("#cep"), rua: $("#rua"), numero: $("#num"), complemento: $("#compl"),
+    bairro: $("#bairro"), cidade: $("#cidade"), uf: $("#uf"), aviso: $("#cep-msg")
+  };
+  DadosCadastro.ligar(cad);
+  var cadOk = null;
+  function falhaDados(msg, el){
+    $("#erro-1").hidden = false;
+    $("#erro-1").textContent = msg;
+    if(el){ try{ el.focus(); }catch(x){} }
+    return false;
   }
-  ["#nome", "#zap", "#email", "#consente"].forEach(function(s){
-    $(s).addEventListener("input", function(){ $("#ir-2").disabled = !dadosOk(); });
-    $(s).addEventListener("change", function(){ $("#ir-2").disabled = !dadosOk(); });
-  });
+  function dadosOk(){
+    $("#erro-1").hidden = true;
+    var d = zap.value.replace(/\D/g, "");
+    if(!DadosCadastro.nomeCompleto($("#nome").value)) return falhaDados("Escreva o seu nome completo, com sobrenome.", $("#nome"));
+    if(d.length < 10 || d.length > 11) return falhaDados("Confira o WhatsApp, com DDD.", zap);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("#email").value.trim())) return falhaDados("Confira o e-mail.", $("#email"));
+    var c = DadosCadastro.ler(cad);
+    if(!c.ok) return falhaDados(c.erro, cad[c.campo] || $("#" + c.campo));
+    if(!$("#consente").checked) return falhaDados("Marque a autorização para continuar.", $("#consente"));
+    cadOk = c.dados;
+    return true;
+  }
+  $("#consente").addEventListener("change", function(){ $("#ir-2").disabled = !$("#consente").checked; });
   $("#ir-2").addEventListener("click", function(){ if(dadosOk()){ etapa("agenda_horario"); mostrar(2); if(!slots) carregar(); } });
 
   /* ---- etapa 3: horários (sempre em Brasília, lidos do texto "YYYY-MM-DDTHH:MM:00-03:00") ---- */
@@ -551,7 +596,10 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
     var b = $("#confirmar"); b.disabled = true; b.textContent = "Agendando…";
     var corpo = {
       action: "book", origem: CFG.origem, inicio: slotSel,
-      nome: $("#nome").value.trim(), whatsapp: zap.value.replace(/\D/g, ""), email: $("#email").value.trim(),
+      nome: DadosCadastro.nomeCompleto($("#nome").value) || $("#nome").value.trim(),
+      whatsapp: zap.value.replace(/\D/g, ""), email: $("#email").value.trim(),
+      cpf: cad.cpf.value, cep: cad.cep.value, rua: cad.rua.value, numero: cad.numero.value,
+      complemento: cad.complemento.value, bairro: cad.bairro.value, cidade: cad.cidade.value, uf: cad.uf.value,
       site: $("#site").value,
       ciente_investimento: !INTEG ? $("#ciente").checked : undefined,
       viu_video: INTEG ? video.viu : undefined, video_visto_aqui: INTEG ? video.aqui : undefined,
@@ -560,6 +608,7 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
       utm_content: origem.utm_content, utm_term: origem.utm_term,
       landing: origem.landing, referrer: origem.referrer, device: origem.device
     };
+    if(!REAL) console.info("[prévia] reunião não marcada:", corpo, cadOk);
     var envio = REAL ? chamar(corpo)
       : new Promise(function(ok){ setTimeout(function(){ ok({ _status: 200, ok: true, inicio: slotSel, meetLink: "https://meet.google.com/previa-local" }); }, 700); });
     envio.then(function(j){

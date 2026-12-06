@@ -10,6 +10,12 @@
 // O aviso de reunião nova não sai daqui: o gatilho dos leads chama a função
 // "whatsapp" quando o lead é gravado, e isso só acontece depois que o evento existe.
 // Implantar com --no-verify-jwt: o site chama com a chave anon.
+// Desde 06/12/2026 a reunião só é marcada com os dados do cadastro de licenciado da
+// iGreen (nome completo, CPF, CEP e endereço), conferidos com as mesmas regras da página
+// (_shared/cadastro.mjs). Eles vão para o lead, nunca para a descrição do evento, que o
+// convidado também vê.
+
+import { conferirCadastro, nomeCompleto } from "../_shared/cadastro.mjs";
 
 const TZ = "America/Sao_Paulo";
 const TZ_OFFSET = "-03:00"; // Brasil sem horário de verão desde 2019
@@ -192,16 +198,21 @@ Deno.serve(async (req) => {
     if (body.action === "book") {
       if (body.site) return json({ ok: true }); // campo-isca: robô preenche, gente não vê
       const origem = ORIGENS[body.origem] ? body.origem : null;
-      const nome = curto(body.nome, 120);
+      const nome = nomeCompleto(curto(body.nome, 120));
       const email = (curto(body.email, 200) ?? "").toLowerCase();
       let digitos = String(body.whatsapp ?? "").replace(/\D/g, "");
       if (digitos.length > 11 && digitos.startsWith("55")) digitos = digitos.slice(2);
       const inicio = new Date(String(body.inicio ?? ""));
 
       if (!origem) return json({ error: "Origem inválida." }, 400);
-      if (!nome || nome.length < 2) return json({ error: "Informe o seu nome." }, 400);
+      if (!nome) return json({ error: "Escreva o seu nome completo, com sobrenome." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Informe um e-mail válido: o convite vai para ele." }, 400);
       if (digitos.length < 10 || digitos.length > 11) return json({ error: "Informe o WhatsApp com DDD." }, 400);
+      const cad = conferirCadastro({
+        cpf: body.cpf, cep: body.cep, rua: body.rua, numero: body.numero, complemento: body.complemento,
+        bairro: body.bairro, cidade: body.cidade, uf: body.uf,
+      });
+      if (!cad.ok || !cad.dados) return json({ error: cad.erro, campo: cad.campo }, 400);
       if (isNaN(inicio.getTime())) return json({ error: "Escolha um horário." }, 400);
       if (origem === "home" && body.ciente_investimento !== true) {
         return json({ error: "Para agendar, confirme que sabe do investimento de R$ 1.997 por ano." }, 400);
@@ -271,6 +282,8 @@ Deno.serve(async (req) => {
       const lead = {
         nome, email,
         whatsapp: fone(e164), whatsapp_e164: e164,
+        cpf: cad.dados.cpf, cep: cad.dados.cep, endereco: cad.dados.endereco,
+        cidade: cad.dados.cidade, uf: cad.dados.uf,
         tipo: "agendamento",
         solucao: cfg.solucao,
         experiencia: atuacao,

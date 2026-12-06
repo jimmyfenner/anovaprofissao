@@ -20,7 +20,7 @@ const SITE = {
 
 /* Data de revisão dos textos jurídicos. É fixa de propósito: ela diz quando o
    texto mudou, não quando o site foi publicado. Atualize ao alterar legal/*. */
-const ATUALIZADO = '3 de novembro de 2026';
+const ATUALIZADO = '6 de dezembro de 2026';
 /* Idem para as páginas do Publicador (publicador/*). */
 const ATUALIZADO_PUBLICADOR = '25 de outubro de 2026';
 
@@ -247,7 +247,32 @@ mkdir(out('admin'));
    vercel.json nunca roda e querovendercarregador.com.br mostrava a home.
    Sem arquivo em "/", o vercel.json decide: integradores no domínio deles,
    /home (servida como "/") em todos os outros. /home direto redireciona. */
+/* ---- dados do cadastro da iGreen (06/12/2026) ----
+   Todo ponto de captação (avaliação, cadastro direto, agendamento, formulário de
+   integradores, espelhos incluídos) pede nome completo, CPF, e-mail, WhatsApp, CEP e
+   endereço. As regras moram em supabase/functions/_shared/cadastro.mjs (a função
+   "agenda" importa o mesmo arquivo) e a parte do navegador (máscaras e busca do CEP) em
+   parciais/cadastro-campos.js. O build cola os dois, sem "export", como
+   var DadosCadastro, no lugar do marcador @@CADASTRO@@ de cada página. */
+const CADASTRO_REGRAS = fs.readFileSync(path.join(__dirname, 'supabase', 'functions', '_shared', 'cadastro.mjs'), 'utf8');
+const CADASTRO_NOMES = [...CADASTRO_REGRAS.matchAll(/^export\s+(?:var|function)\s+(\w+)/gm)].map(m => m[1]).concat(['ligar', 'ler']);
+const CADASTRO_JS = 'var DadosCadastro = (function(){\n' + CADASTRO_REGRAS.replace(/^export\s+/gm, '') + '\n' +
+  fs.readFileSync(path.join(__dirname, 'parciais', 'cadastro-campos.js'), 'utf8') +
+  '\nreturn { ' + CADASTRO_NOMES.map(n => n + ': ' + n).join(', ') + ' };\n})();';
+if (/\bexport\s/.test(CADASTRO_JS) || CADASTRO_JS.includes('@@')) {
+  console.error('ERRO: cadastro.mjs ou cadastro-campos.js tem "export" fora do começo da linha ou "@@" (a forma dos marcadores do build).');
+  process.exit(1);
+}
+function colarCadastro(body, arquivo) {
+  if (body.split('/*@@CADASTRO@@*/').length !== 2) {
+    console.error(`ERRO: ${arquivo} precisa ter o marcador /*@@CADASTRO@@*/ uma vez só, dentro do <script> principal (é onde entram as regras do cadastro da iGreen).`);
+    process.exit(1);
+  }
+  return body.replace('/*@@CADASTRO@@*/', () => CADASTRO_JS);
+}
+
 const home = separaCabeca(fs.readFileSync(path.join(__dirname, 'home.html'), 'utf8'));
+home.body = colarCadastro(home.body, 'home.html');
 mkdir(out('home'));
 fs.writeFileSync(out('home', 'index.html'), documento({
   body: home.body, links: home.links,
@@ -294,6 +319,7 @@ fs.writeFileSync(out('admin', 'index.html'), documento({
    que é o endereço canônico, porque é o domínio que vai nos anúncios. */
 const QVC = 'https://querovendercarregador.com.br';
 const integ = separaCabeca(fs.readFileSync(path.join(__dirname, 'integradores.html'), 'utf8'));
+integ.body = colarCadastro(integ.body, 'integradores.html');
 mkdir(out('integradores'));
 fs.writeFileSync(out('integradores', 'index.html'), documento({
   body: integ.body, links: integ.links,
@@ -313,7 +339,7 @@ fs.writeFileSync(out('integradores', 'index.html'), documento({
    faz /agendar virar uma ou outra conforme o domínio. O vídeo e a duração vêm da
    própria página de integradores, para a exigência nunca apontar para um vídeo
    que saiu de lá. */
-const agendarSrc = fs.readFileSync(path.join(__dirname, 'agendar.html'), 'utf8');
+const agendarSrc = colarCadastro(fs.readFileSync(path.join(__dirname, 'agendar.html'), 'utf8'), 'agendar.html');
 const vimeoInteg = (integ.body.match(/data-vimeo="(\d+)"/) || [])[1];
 const duracaoInteg = Number((integ.body.match(/data-duracao="(\d+)"/) || [])[1]) || 0;
 if (!vimeoInteg || !duracaoInteg) { console.error('ERRO: não achei data-vimeo/data-duracao em integradores.html (o agendamento de integradores depende deles).'); process.exit(1); }

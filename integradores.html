@@ -326,6 +326,9 @@ a.card{color:inherit;text-decoration:none}
 .row2{display:grid;gap:1.15rem}
 @media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
 .row2--uf{grid-template-columns:1fr 6.5rem}
+.row2--num{grid-template-columns:7rem 1fr}
+.cep-aviso{margin:.1rem 0 0;font-size:.8rem;line-height:1.4;color:var(--muted-dim)}
+.cep-aviso.erro{color:#FBBF24}
 .field{display:flex;flex-direction:column;gap:.45rem;min-width:0}
 .field label,.field legend{font-size:.86rem;font-weight:600;color:var(--text);padding:0}
 .field label small{font-weight:400;color:var(--muted-dim)}
@@ -429,8 +432,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 /* ---------- cadastro direto (nov/2026): para quem já decidiu ----------
    Pedido do Jimmy em 20/11/2026: a página tinha muito para ler e os botões de destaque eram
    todos de conversa. O botão de cadastro vira o principal (menu, topo, vídeo, preço e
-   fechamento) e abre esta janela curta, igual à da home: nome, e-mail e WhatsApp, e a
-   pessoa segue para o cadastro oficial da iGreen no link do Jimmy. */
+   fechamento) e abre esta janela. Desde 06/12/2026 ela pede os dados do cadastro de
+   licenciado da iGreen (nome completo, CPF, e-mail, WhatsApp, CEP e endereço) e termina
+   na tela de quem vai chamar, sem levar ao site da iGreen. */
 .hero__ou{margin-top:1rem;font-size:.92rem;color:var(--muted)}
 .hero__ou a{color:var(--credit-hi);text-decoration:none;border-bottom:1px solid var(--credit-dim);padding-bottom:1px}
 .hero__ou a:hover{border-bottom-color:var(--credit-hi)}
@@ -441,7 +445,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 .cdmodal{position:fixed;inset:0;z-index:210;background:rgba(4,9,7,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   display:grid;place-items:center;padding:clamp(16px,4vw,36px);overflow-y:auto;overscroll-behavior:contain}
 .cdmodal[hidden]{display:none}
-.cdbox{width:100%;max-width:460px;position:relative;border-radius:22px;padding:clamp(1.5rem,4vw,2.1rem);
+.cdbox{width:100%;max-width:520px;position:relative;border-radius:22px;padding:clamp(1.5rem,4vw,2.1rem);
   background:linear-gradient(180deg,#13241C,#0D1913);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.08),0 40px 120px -40px rgba(33,202,112,.45)}
 .cdbox h3{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,3.6vw,1.6rem);letter-spacing:-.02em;line-height:1.15;margin:0 2rem .7rem 0}
 .cdbox__sub{color:var(--muted);font-size:.95rem;line-height:1.55;margin:0 0 1rem}
@@ -449,7 +453,19 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 .cdbox__preco b{color:var(--text);font-weight:600}
 .cdbox__x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer;font-size:1rem;line-height:1}
 .cdbox__x:hover{color:var(--text);background:rgba(255,255,255,.1)}
-.cdbox .field{margin-bottom:1rem}
+.cdbox .field{margin-bottom:.9rem}
+/* dados do cadastro (06/12/2026): pares lado a lado para a janela não ficar comprida demais */
+.cdbox__lin{display:grid;gap:0 .8rem}
+.cdbox__lin .field{margin-bottom:.9rem}
+@media(min-width:440px){.cdbox__lin{grid-template-columns:1fr 1fr}}
+.cdbox__lin--num{grid-template-columns:7rem 1fr}
+.cdbox__lin--uf{grid-template-columns:1fr 4.6rem}
+.cdbox__lin--cep{grid-template-columns:9.5rem 1fr;align-items:end}
+.cdbox__cep{margin:0 0 .9rem;font-size:.82rem;line-height:1.4;color:var(--muted-dim);padding-bottom:.55rem}
+.cdbox__cep.erro{color:#FBBF24}
+#cd-uf{text-transform:uppercase}
+.cdbox .ok h3{margin-right:2rem}
+.cdbox .quem .btn{margin:.2rem 0}
 .cdbox__erro{color:var(--debit);font-size:.88rem;margin:.1rem 0 1rem;display:none}
 .cdbox__erro.on{display:block}
 .cdbox__nota{font-size:.8rem;color:var(--muted-dim);line-height:1.5;margin:1.1rem 0 0}
@@ -770,7 +786,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     <div class="agendar-pos reveal">
       <button class="btn btn--primary" type="button" data-cadastro-direto data-ev="video_cadastro">Quero me cadastrar</button>
       <a class="btn btn--ghost" href="/integradores/agendar" data-agendar="video" data-ev="agendar_click"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Agendar uma conversa</a>
-      <p class="note">Depois do vídeo, faça o seu cadastro direto ou escolha um horário na agenda do Jimmy.</p>
+      <p class="note">Depois do vídeo, deixe os seus dados para o cadastro ou escolha um horário na agenda do Jimmy.</p>
     </div>
     <div class="agendar-pos reveal" style="margin-top:1.4rem">
       <a class="btn btn--texto" href="https://querovendercarregador.com.br/apresentacao" target="_blank" rel="noopener" data-ev="apresentacao_slides"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 17v3.5M8 20.5h8M10 8.5v5l4-2.5-4-2.5z"/></svg>Ver a apresentação em slides: como vender carregador de carro elétrico</a>
@@ -803,24 +819,39 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       <p class="eyebrow">Próximo passo</p>
       <h2>Vamos ver se faz sentido para você.</h2>
       <div class="prose" style="margin-top:1.3rem">
-        <p>Leva menos de um minuto. Eu recebo as suas respostas e te chamo no WhatsApp com o <strong>material oficial</strong>: modelos, valores e regras vigentes da Conexão Mob.</p>
+        <p>Leva cerca de dois minutos. Eu recebo as suas respostas e os dados do cadastro e te chamo no WhatsApp com o <strong>material oficial</strong>: modelos, valores e regras vigentes da Conexão Mob.</p>
         <p>Se não fizer sentido para o seu momento, eu também te digo.</p>
       </div>
       <p class="note" style="margin-top:1.2rem">Para atuar como licenciado, a licença Connect Full custa R$ 1.997 por ano, ou 12x de R$ 197,41 no cartão. Os valores dos eletropostos vêm no material oficial.</p>
       <div class="decidido">
-        <p>Já decidiu?<small>Vá direto para o cadastro oficial da iGreen Energy, com a minha indicação.</small></p>
+        <p>Já decidiu?<small>Deixe os seus dados e eu te chamo no WhatsApp para fazer o seu cadastro na iGreen Energy.</small></p>
         <button class="btn btn--primary btn--sm" type="button" data-cadastro-direto data-ev="preco_cadastro">Quero me cadastrar</button>
       </div>
     </div>
 
     <form class="form reveal" id="form" novalidate>
       <div id="form-campos" style="display:flex;flex-direction:column;gap:1.15rem">
+        <!-- dados do cadastro de licenciado da iGreen (06/12/2026): todos obrigatórios -->
         <div class="row2">
-          <div class="field"><label for="f-nome">Nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome" required maxlength="120"></div>
+          <div class="field"><label for="f-nome">Nome completo</label><input id="f-nome" name="nome" type="text" autocomplete="name" placeholder="Como está no seu documento" required maxlength="120"></div>
           <div class="field"><label for="f-zap">WhatsApp</label><input id="f-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" required maxlength="40"></div>
         </div>
         <div class="row2">
-          <div class="field"><label for="f-email">E-mail <small>(opcional)</small></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="160"></div>
+          <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="160"></div>
+          <div class="field"><label for="f-cpf">CPF</label><input id="f-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required maxlength="14"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-cep">CEP</label><input id="f-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required maxlength="9"><p class="cep-aviso" id="f-cep-msg" aria-live="polite">Com o CEP, o endereço se preenche sozinho.</p></div>
+          <div class="field"><label for="f-rua">Endereço</label><input id="f-rua" name="rua" type="text" autocomplete="address-line1" placeholder="Rua, avenida…" required maxlength="160"></div>
+        </div>
+        <div class="row2">
+          <div class="row2 row2--num">
+            <div class="field"><label for="f-num">Número</label><input id="f-num" name="numero" type="text" autocomplete="off" placeholder="123" required maxlength="12"></div>
+            <div class="field"><label for="f-compl">Complemento <small>(opcional)</small></label><input id="f-compl" name="complemento" type="text" autocomplete="address-line2" placeholder="Apto, bloco, sala" maxlength="60"></div>
+          </div>
+          <div class="field"><label for="f-bairro">Bairro</label><input id="f-bairro" name="bairro" type="text" autocomplete="off" placeholder="Seu bairro" required maxlength="80"></div>
+        </div>
+        <div>
           <div class="row2 row2--uf">
             <div class="field"><label for="f-cidade">Cidade</label><input id="f-cidade" name="cidade" type="text" autocomplete="address-level2" placeholder="Sua cidade" maxlength="80"></div>
             <div class="field"><label for="f-uf">UF</label>
@@ -928,7 +959,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 <section class="closing">
   <div class="wrap">
     <h2 class="reveal">Você já entende de energia. Falta só a recorrência.</h2>
-    <p class="lede reveal">Já decidiu? O cadastro é feito no site oficial da iGreen Energy, com a minha indicação, e eu te acompanho nos primeiros passos. Ainda tem dúvida? Me conta em um minuto o que você faz hoje.</p>
+    <p class="lede reveal">Já decidiu? Deixe os seus dados, eu te chamo no WhatsApp para fazer o seu cadastro na iGreen Energy e te acompanho nos primeiros passos. Ainda tem dúvida? Me conta o que você faz hoje.</p>
     <div class="btn-row reveal">
       <button class="btn btn--primary" type="button" data-cadastro-direto data-ev="closing_cadastro">Quero me cadastrar</button>
       <a class="btn btn--ghost" href="/integradores/agendar" data-agendar="fechamento" data-ev="agendar_click"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Agendar uma conversa</a>
@@ -978,19 +1009,55 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   </div>
 </footer>
 
-<!-- CADASTRO DIRETO: para quem já decidiu (o mesmo da home) -->
+<!-- CADASTRO DIRETO: para quem já decidiu. Desde 06/12/2026 a janela pede os dados que a
+     iGreen pede no cadastro de licenciado e não leva mais ao site da iGreen: o Jimmy chama
+     a pessoa no WhatsApp e faz o pré-cadastro se ela não fizer. -->
 <div class="cdmodal" id="cdmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cd-titulo">
   <div class="cdbox">
     <button class="cdbox__x" type="button" id="cd-x" aria-label="Fechar">✕</button>
-    <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
-    <p class="cdbox__sub">Só preciso saber quem você é para te acompanhar de perto no cadastro e nos primeiros passos na Conexão Mob. Em seguida você segue para o cadastro oficial da iGreen Energy.</p>
-    <p class="cdbox__preco">Licença Connect Full: <b>R$ 1.997 por ano</b>, ou 12x de R$ 197,41 no cartão.</p>
-    <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Seu nome" maxlength="120"></div>
-    <div class="field"><label for="cd-email">E-mail</label><input id="cd-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="160"></div>
-    <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="40"></div>
-    <p class="cdbox__erro" id="cd-erro" role="alert"></p>
-    <button class="btn btn--primary btn--block" type="button" id="cd-go">Continuar para o cadastro</button>
-    <p class="cdbox__nota">Ao continuar, você autoriza o contato e o tratamento dos seus dados para essa finalidade, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. O cadastro é feito no site oficial da iGreen Energy, com a minha indicação.</p>
+    <div id="cd-form">
+      <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
+      <p class="cdbox__sub">Deixe aqui os dados que a iGreen Energy pede no cadastro de licenciado. Eu te chamo no WhatsApp para concluir o cadastro com você e te acompanho nos primeiros passos na Conexão Mob.</p>
+      <p class="cdbox__preco">Licença Connect Full: <b>R$ 1.997 por ano</b>, ou 12x de R$ 197,41 no cartão.</p>
+      <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Como está no seu documento" maxlength="120"></div>
+      <div class="cdbox__lin">
+        <div class="field"><label for="cd-cpf">CPF</label><input id="cd-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"></div>
+        <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="40"></div>
+      </div>
+      <div class="field"><label for="cd-email">E-mail</label><input id="cd-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="160"></div>
+      <div class="cdbox__lin cdbox__lin--cep">
+        <div class="field"><label for="cd-cep">CEP</label><input id="cd-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div>
+        <p class="cdbox__cep" id="cd-cep-msg" aria-live="polite">Com o CEP, o endereço se preenche sozinho.</p>
+      </div>
+      <div class="field"><label for="cd-rua">Endereço</label><input id="cd-rua" type="text" autocomplete="address-line1" placeholder="Rua, avenida…" maxlength="160"></div>
+      <div class="cdbox__lin cdbox__lin--num">
+        <div class="field"><label for="cd-num">Número</label><input id="cd-num" type="text" inputmode="text" autocomplete="off" placeholder="123" maxlength="12"></div>
+        <div class="field"><label for="cd-compl">Complemento <small>(opcional)</small></label><input id="cd-compl" type="text" autocomplete="address-line2" placeholder="Apto, bloco, sala" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="cd-bairro">Bairro</label><input id="cd-bairro" type="text" autocomplete="off" placeholder="Seu bairro" maxlength="80"></div>
+      <div class="cdbox__lin cdbox__lin--uf">
+        <div class="field"><label for="cd-cidade">Cidade</label><input id="cd-cidade" type="text" autocomplete="address-level2" placeholder="Sua cidade" maxlength="80"></div>
+        <div class="field"><label for="cd-uf">UF</label><input id="cd-uf" type="text" autocomplete="address-level1" placeholder="SC" maxlength="2"></div>
+      </div>
+      <p class="cdbox__erro" id="cd-erro" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="button" id="cd-go">Enviar meus dados</button>
+      <p class="cdbox__nota">Ao enviar, você autoriza o contato e o uso desses dados para fazer o seu cadastro de licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    </div>
+
+    <!-- recebido: só aparece quando o lead foi gravado -->
+    <div class="ok" id="cd-ok" hidden>
+      <p class="eyebrow" style="margin-bottom:0">Recebido</p>
+      <h3 id="cd-ok-titulo" tabindex="-1">Pronto. Seus dados chegaram.</h3>
+      <p>Eu vou te chamar no WhatsApp para concluir o seu cadastro na iGreen Energy.</p>
+      <div class="quem">
+        <p class="quem__t">Quem vai te chamar é <b>Jimmy Fenner</b>, por este WhatsApp:</p>
+        <p class="quem__num"><a href="https://wa.me/5548991067007" target="_blank" rel="noopener">(48) 99106-7007</a></p>
+        <p class="quem__sub">Jimmy Fenner · Licenciado iGreen Energy</p>
+        <a class="btn btn--primary btn--block" id="cd-wa" href="https://wa.me/5548991067007" target="_blank" rel="noopener" data-ev="cadastro_direto_whatsapp">Quero chamar primeiro</a>
+        <p class="quem__alt">Em alguns casos o contato pode vir do <b>(47) 98809-2413</b>, também do Jimmy. Salve os dois números nos seus contatos para reconhecer a mensagem quando ela chegar.</p>
+        <p class="quem__alerta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span><b>Desconsidere qualquer outro número ou contato que não seja do Jimmy.</b> Só estes dois números são dele; não aceite chamadas nem mensagens de nenhum outro.</span></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -998,6 +1065,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 (function(){
   "use strict";
   document.documentElement.classList.add("js");
+  /* regras do cadastro da iGreen (nome completo, CPF, CEP e endereço): o build cola aqui
+     supabase/functions/_shared/cadastro.mjs e parciais/cadastro-campos.js (06/12/2026) */
+  /*@@CADASTRO@@*/
 
   /* ====== CONFIGURAÇÃO ====== */
   var WHATSAPP = "5548991067007";   // mesmo número que recebe os leads da home
@@ -1010,9 +1080,6 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   // Conversão do Google Ads (Ferramentas > Conversões). Vazio = nada da Google carrega.
   var GADS_ID    = "AW-10947392047";
   var GADS_LABEL = "mVgkCO79kKEdEK_kj-Qo";   // ação "Lead integrador (querovendercarregador)"
-  // Cadastro de licenciado no link do Jimmy (o mesmo da home). O painel troca pela chave
-  // link_cadastro do site_config ("Link de cadastro de licenciado", aba Conteúdo).
-  var LINK_CADASTRO = "https://expansao.igreenenergy.com.br/?id=1971&checkout=true&tipolicenca=CONNECT";
   /* ========================== */
 
   var $  = function(s,c){return (c||document).querySelector(s)};
@@ -1113,7 +1180,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   })();
 
   /* ---- medição: Meta Pixel (ID vem do painel) e Google Ads (constante acima) ---- */
-  // quem vai ao cadastro direto também é lead (deixou nome, e-mail e WhatsApp)
+  // quem envia o cadastro direto também é lead (deixou os dados do cadastro)
   var EVENTO_META = { form_inicio: "ViewContent", lead_integrador: "Lead", cadastro_direto_enviou: "Lead" };
 
   function carregarPixel(id){
@@ -1144,7 +1211,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_fundador_abgd:1, form_inicio:1, lead_integrador:1, whatsapp_pos_form:1, momento_somar:1, momento_vendas:1, momento_mudar:1, agendar_click:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1};
+  var ETAPAS_FUNIL = {video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_fundador_abgd:1, form_inicio:1, lead_integrador:1, whatsapp_pos_form:1, momento_somar:1, momento_vendas:1, momento_mudar:1, agendar_click:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1};
   function marcarFunil(evento){
     try{
       if(!REAL || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -1181,7 +1248,6 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     }).then(function(r){ return r.ok ? r.json() : null; }).then(function(cfg){
       (cfg || []).forEach(function(c){
         if(c.chave === "meta_pixel" && c.valor) carregarPixel(String(c.valor).replace(/\D/g, ""));
-        if(c.chave === "link_cadastro" && /^https:\/\//.test(String(c.valor || ""))) LINK_CADASTRO = String(c.valor);
       });
     }).catch(function(){});
   }
@@ -1284,6 +1350,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 
   function radio(nome){ var el = form.querySelector('input[name="'+nome+'"]:checked'); return el ? el.value : null; }
   function txt(id){ return ($(id).value || "").trim(); }
+  // CPF, CEP e endereço: máscaras e busca do CEP (DadosCadastro, 06/12/2026)
+  var camposCad = {
+    cpf: $("#f-cpf"), cep: $("#f-cep"), rua: $("#f-rua"), numero: $("#f-num"), complemento: $("#f-compl"),
+    bairro: $("#f-bairro"), cidade: $("#f-cidade"), uf: $("#f-uf"), aviso: $("#f-cep-msg")
+  };
+  DadosCadastro.ligar(camposCad);
 
   function mensagem(L){
     return "Olá " + NOME + "! Vim pela página Quero Vender Carregador.\n\n" +
@@ -1328,11 +1400,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     e.preventDefault();
     if(txt("#f-site")) return;   // robô preencheu o campo escondido
 
-    var nome = txt("#f-nome"), zap = txt("#f-zap"), d = zap.replace(/\D/g, "");
-    if(nome.length < 2){ erro.textContent = "Me diz o seu nome."; $("#f-nome").focus(); return; }
+    // desde 06/12/2026 todo lead traz os dados do cadastro de licenciado da iGreen
+    var nome = DadosCadastro.nomeCompleto(txt("#f-nome")), zap = txt("#f-zap"), d = zap.replace(/\D/g, "");
+    if(!nome){ erro.textContent = "Escreva o seu nome completo, com sobrenome."; $("#f-nome").focus(); return; }
     if(d.length < 10 || d.length > 13){ erro.textContent = "Confere o WhatsApp com DDD — é por ele que eu te chamo."; $("#f-zap").focus(); return; }
     var email = txt("#f-email");
-    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ erro.textContent = "Esse e-mail parece incompleto. Pode deixar em branco, se preferir."; $("#f-email").focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ erro.textContent = "Confira o e-mail."; $("#f-email").focus(); return; }
+    var cad = DadosCadastro.ler(camposCad);
+    if(!cad.ok){ erro.textContent = cad.erro; try{ camposCad[cad.campo].focus(); }catch(x){} return; }
 
     var L = {
       id: novoId(),
@@ -1342,9 +1417,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       nome: nome.slice(0,120),
       whatsapp: zap.slice(0,40),
       whatsapp_e164: d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d,
-      email: email || null,
-      cidade: txt("#f-cidade") || null,
-      uf: $("#f-uf").value || null,
+      email: email,
+      cpf: cad.dados.cpf,
+      cep: cad.dados.cep,
+      endereco: cad.dados.endereco,
+      cidade: cad.dados.cidade,
+      uf: cad.dados.uf,
       experiencia: radio("atuacao"),
       perfil: radio("carteira"),
       objetivo: radio("interesse"),
@@ -1379,22 +1457,33 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   });
 
   /* ---- cadastro direto: quem já chegou decidido (pedido do Jimmy, 20/11/2026) ----
-     Como na home: nome, e-mail e WhatsApp, o lead entra como "direto" da página de
-     integradores (o solucao cita a página, e o painel e o aviso o tratam como integrador)
-     e a pessoa segue para o cadastro oficial no link do Jimmy. A ida para o cadastro nunca
-     depende da gravação: se o banco demorar, a pessoa vai assim mesmo em 2,5 s. */
+     Desde 06/12/2026 (pedido do Jimmy) a janela pede o que a iGreen pede no cadastro de
+     licenciado: nome completo, CPF, e-mail, WhatsApp, CEP e endereço completo (db/33;
+     regras no DadosCadastro, as mesmas de todos os pontos de captação). O lead entra
+     como "direto" da página de integradores (o solucao cita a página), o aviso chega ao
+     Jimmy com esses dados e ele chama a pessoa pelo (48) 99106-7007, ou faz o
+     pré-cadastro na iGreen se ela não fizer. A pessoa não vai mais ao site da iGreen: a
+     janela mostra quem vai chamar e um botão para ela chamar primeiro, e só depois que o
+     banco gravou. */
   (function(){
     var modal = $("#cdmodal");
     if(!modal) return;
-    var fNome = $("#cd-nome"), fMail = $("#cd-email"), fZap = $("#cd-zap");
+    var f = {
+      nome: $("#cd-nome"), cpf: $("#cd-cpf"), zap: $("#cd-zap"), email: $("#cd-email"),
+      cep: $("#cd-cep"), rua: $("#cd-rua"), numero: $("#cd-num"), complemento: $("#cd-compl"),
+      bairro: $("#cd-bairro"), cidade: $("#cd-cidade"), uf: $("#cd-uf"), aviso: $("#cd-cep-msg")
+    };
     var erroCd = $("#cd-erro"), botao = $("#cd-go");
+    var caixaForm = $("#cd-form"), caixaOk = $("#cd-ok"), tituloOk = $("#cd-ok-titulo");
     var focoAnterior = null, enviando = false;
+    DadosCadastro.ligar(f);
 
     function abrir(e){
       focoAnterior = document.activeElement;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
-      setTimeout(function(){ try{ fNome.focus(); }catch(x){} }, 40);
+      modal.scrollTop = 0;
+      setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : tituloOk).focus(); }catch(x){} }, 40);
       var de = e && e.currentTarget ? (e.currentTarget.getAttribute("data-ev") || "") : "";
       track("cadastro_direto_abriu", { botao: de });
     }
@@ -1411,43 +1500,40 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     }
 
     $$("[data-cadastro-direto]").forEach(function(b){ b.addEventListener("click", abrir); });
-    // voltou do cadastro da iGreen pelo botão Voltar (página restaurada da memória): janela limpa
-    window.addEventListener("pageshow", function(e){
-      if(!e.persisted) return;
-      enviando = false;
-      botao.disabled = false;
-      botao.textContent = "Continuar para o cadastro";
-      modal.hidden = true;
-      document.body.style.overflow = "";
-    });
     $("#cd-x").addEventListener("click", fechar);
     modal.addEventListener("click", function(e){ if(e.target === modal) fechar(); });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) fechar(); });
-    [fNome, fMail, fZap].forEach(function(c){
+    $$("input", modal).forEach(function(c){
       c.addEventListener("keydown", function(e){ if(e.key === "Enter") botao.click(); });
     });
 
     botao.addEventListener("click", function(){
       if(enviando) return;
       erroCd.classList.remove("on");
-      var nome = fNome.value.trim(), email = fMail.value.trim(), zap = fZap.value.trim();
-      var d = zap.replace(/\D/g, "");
-      if(nome.length < 2) return falha("Escreva seu nome.", fNome);
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", fMail);
-      if(d.length < 10 || d.length > 13) return falha("Confira o WhatsApp, com DDD.", fZap);
+      var nome = DadosCadastro.nomeCompleto(f.nome.value), email = f.email.value.trim(), zap = f.zap.value.trim();
+      var d = DadosCadastro.soDigitos(zap);
+      if(!nome) return falha("Escreva o seu nome completo, com sobrenome.", f.nome);
+      if(d.length < 10 || d.length > 13) return falha("Confira o WhatsApp, com DDD.", f.zap);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", f.email);
+      var cad = DadosCadastro.ler(f);
+      if(!cad.ok) return falha(cad.erro, f[cad.campo]);
 
       enviando = true;
       botao.disabled = true;
-      botao.textContent = "Levando você ao cadastro…";
-      var vp = videoPct();
+      botao.textContent = "Enviando…";
       var L = {
         tipo: "direto",
-        nome: nome.slice(0, 120),
+        nome: nome,
         email: email.slice(0, 160),
         whatsapp: zap.slice(0, 40),
         whatsapp_e164: d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d,
+        cpf: cad.dados.cpf,
+        cep: cad.dados.cep,
+        endereco: cad.dados.endereco,
+        cidade: cad.dados.cidade,
+        uf: cad.dados.uf,
         solucao: "Cadastro direto (Conexão Mob) — página de integradores",
-        video_pct: vp,
+        video_pct: videoPct(),
         utm_source: origem.utm_source || null,
         utm_medium: origem.utm_medium || null,
         utm_campaign: origem.utm_campaign || null,
@@ -1457,39 +1543,45 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
         referrer: origem.referrer || null,
         device: origem.device || null
       };
-      try{ localStorage.setItem("qvc_ultimo_lead", JSON.stringify(L)); }catch(x){}
-      track("cadastro_direto_enviou");
 
-      var saiu = false;
-      function seguir(){
-        if(saiu) return;
-        saiu = true;
+      function pronto(){
         enviando = false;
-        window.location.href = LINK_CADASTRO;
+        track("cadastro_direto_enviou");
+        caixaForm.hidden = true;
+        caixaOk.hidden = false;
+        tituloOk.textContent = "Pronto, " + nome.split(" ")[0] + ". Seus dados chegaram.";
+        $("#cd-wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(
+          "Oi, Jimmy! Sou " + nome + " e acabei de enviar meus dados para o cadastro de licenciado " +
+          "na Conexão Mob, pelo querovendercarregador.com.br.");
+        modal.scrollTop = 0;
+        try{ tituloOk.focus(); }catch(x){}
       }
-      if(!REAL){ console.info("[prévia] cadastro direto não gravado:", L); setTimeout(seguir, 400); return; }
+      function naoGravou(){
+        enviando = false;
+        botao.disabled = false;
+        botao.textContent = "Enviar meus dados";
+        falha("Não consegui enviar agora. Confira a sua internet e toque em Enviar de novo. Se não der, me chame no WhatsApp (48) 99106-7007.");
+      }
+      if(!REAL){ console.info("[prévia] cadastro direto não gravado:", L); setTimeout(pronto, 400); return; }
 
-      var reserva = setTimeout(seguir, 2500);   // o cadastro não espera o banco
       post("leads", L).then(function(r){
         if(r.ok) return true;
-        // sem a migração 14 o banco recusa video_pct: o lead vai sem ele
         return r.text().then(function(t){
-          if(/video_pct|permission denied/i.test(t)){ delete L.video_pct; return post("leads", L).then(function(r2){ return r2.ok; }); }
+          // sem a migração 14 o banco recusa video_pct: o lead vai sem ele
+          if(/video_pct/i.test(t)){ delete L.video_pct; return post("leads", L).then(function(r2){ return r2.ok; }); }
           console.error("cadastro direto não gravado:", r.status, t);
           return false;
         });
+      }).catch(function(e){
+        console.error("cadastro direto não gravado:", e);
+        return false;
       }).then(function(ok){
-        if(!ok) return;
-        try{ localStorage.removeItem("qvc_ultimo_lead"); }catch(x){}
+        if(!ok) return naoGravou();
         // como no formulário: a conversão do Google Ads só conta lead que o banco gravou
         if(GADS_ID && GADS_LABEL && typeof window.gtag === "function"){
           window.gtag("event", "conversion", {send_to: GADS_ID + "/" + GADS_LABEL});
         }
-      }).catch(function(e){
-        console.error("cadastro direto não gravado:", e);
-      }).then(function(){
-        clearTimeout(reserva);
-        seguir();
+        pronto();
       });
     });
   })();
