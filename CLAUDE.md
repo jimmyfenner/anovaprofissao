@@ -1055,7 +1055,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (29 slides desde 21/11/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (38 slides desde 08/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1153,7 +1153,18 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   Livre e Mob têm passos extras com a campanha de dezembro (voucher 30 dias e escada até 300% no Telecom, escada 300% no
   Seguros, bônus imediato no Livre, recargas no Mob). Selo "Energia por assinatura" também no slide 12. Fonte:
   `apresentacao-igreen-2026/fontes/patch_2026-12-05-comissao-etapas.py` (dados no próprio arquivo; os da campanha vencem 31/12).
-- Slides de campanha (15 "Bônus Extra Garantido", 33 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
+- **Conexão Aqua (08/12/2026, pedido do Jimmy)**: dois slides logo depois do bloco Green (depois do 15 Bônus Extra):
+  16 "Na conta de água, até o ar é cobrado." (3 etapas: o ar gira o hidrômetro → o iGreen Aqua bloqueia o ar → só a
+  água é cobrada; cano animado com bolhas de ar que estouram no Aqua; foto gerada na Higgsfield com o produto real
+  como referência) e 17 "Quanto fica com você?" do kit (pedido R$ 1.499, GP R$ 500 por kit = R$ 50 por unidade
+  revendida, GI R$ 50, Royalties até R$ 150, EQ R$ 50 por upgrade da rede). Slide de licenças (33) virou "Três formas
+  de entrar": Connect FULL R$ 1.997, **Connect + Aqua R$ 2.997** (FULL + kit 10 iGreen Aqua + hidrômetro de brinde no
+  lote de lançamento) e Licença Mob. Fonte: Academy › Conexões iGreen › Conexão Aqua (só páginas públicas, cópia em
+  `apresentacao-igreen-2026/fontes/aqua/academy-conexao-aqua.txt`); patch `fontes/patch_2026-12-08-aqua.py`, deck
+  anterior em `fontes/deck-antes-do-aqua.html`. **Numeração desde 08/12/2026**: Telecom 18/19, Seguros 20/21, Livre
+  22/23, Placas 24/25, Solar 26, Mob 27–30 (Simular), simulação 31, carreira 32, licenças 33, início rápido 34,
+  campanhas 35, FAQ 36, rota 37, CTA 38. Os slides 5 e 8 ainda falam em "7 conexões" sem o Aqua.
+- Slides de campanha (15 "Bônus Extra Garantido", 35 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
   (`~/Downloads/Newsletter_<Mês>-2026.pdf`, a de novembro tem 81 páginas);
