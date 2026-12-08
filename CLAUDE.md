@@ -975,6 +975,11 @@ Regras específicas:
 - O FAQPage schema continua, mas o Google só mostra FAQ expandido para sites de
   governo e saúde desde 2023: serve para entender a página, não para destaque.
 
+## Links para os outros sites do Jimmy
+
+- Card Mob da home → querovendercarregador.com.br (`eco_integradores`); Frente 4 da transição → querocarregador.com.br/eletroposto (`orbita_querocarregador`).
+- Desde 08/12/2026, a pedido dele (ajudar o descontoporassinatura.com.br no Google): card Conexão Green da home → `descontoporassinatura.com.br/?utm_source=anovaprofissao&utm_medium=site` (`eco_desconto`) e Frente 1 da transição → `descontoporassinatura.com.br/energia-por-assinatura` (`orbita_descontoporassinatura`). Os espelhos herdam o link da home.
+
 ## Espelhos para licenciados — anovaprofissao.com.br/<slug> (out/2026)
 
 Pedido do Jimmy em 23/10/2026: licenciados podem usar o site com os próprios
