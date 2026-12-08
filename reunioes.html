@@ -780,9 +780,11 @@ function cardShort(s){
     h += '<div class="bloco"><h3>Trechos</h3>' + lista + "</div>";
     if(s.status === "pronto") h += formPublicacao(s);
     if(s.status === "publicado" && s.publicado) h += '<div class="linha-acoes" style="margin-top:.6rem">' + (s.publicado.youtube ? '<a class="btn btn--sm" href="' + esc(s.publicado.youtube) + '" target="_blank" rel="noopener">▶ YouTube</a>' : "") + (s.publicado.instagram ? '<a class="btn btn--sm" href="' + esc(s.publicado.instagram) + '" target="_blank" rel="noopener">Reels</a>' : "") + (s.publicado.stories ? '<span class="pill">✓ Stories</span>' : "") + "</div>";
+    if(s.status === "publicado" && s.publicado && s.publicado.colaboradores) h += '<p class="mini mudo" style="margin-top:.4rem">Convite de colaborador: ' + esc(s.publicado.colaboradores.map(function(c){ return "@" + c; }).join(", ")) + " (aparece no Reels depois que aceitarem no Instagram)</p>";
+    if(s.status === "publicado" && s.publicado && s.publicado.colaborador_erro) h += '<p class="mini" style="margin-top:.4rem;color:var(--morno)">O Instagram recusou o convite de colaborador e o Reels saiu sem ele: ' + esc(s.publicado.colaborador_erro) + "</p>";
     if(s.status === "aprovado" || s.status === "publicando"){
       var dd = s.destinos || {};
-      h += '<p class="mini mudo" style="margin-top:.5rem">Vai para: ' + [dd.youtube ? "YouTube Shorts" : "", dd.instagram ? "Reels" : "", dd.stories ? "Stories" : ""].filter(Boolean).join(" · ") + (s.publicacao && s.publicacao.titulo ? " · “" + esc(s.publicacao.titulo) + "”" : "") + "</p>";
+      h += '<p class="mini mudo" style="margin-top:.5rem">Vai para: ' + [dd.youtube ? "YouTube Shorts" : "", dd.instagram ? "Reels" : "", dd.stories ? "Stories" : ""].filter(Boolean).join(" · ") + (s.publicacao && s.publicacao.titulo ? " · “" + esc(s.publicacao.titulo) + "”" : "") + (dd.instagram && s.publicacao && Array.isArray(s.publicacao.colaboradores) ? " · colaboradores: " + (s.publicacao.colaboradores.length ? esc(s.publicacao.colaboradores.map(function(c){ return "@" + c; }).join(" ")) : "ninguém") : "") + "</p>";
     }
     h += "</div></div>";
   }
@@ -800,16 +802,21 @@ function formPublicacao(s){
   (s.trechos || []).forEach(function(t){ if(t.lead_id && quem.indexOf(t.lead_id) < 0) quem.push(t.lead_id); });
   var h = '<form data-form="short-pub" class="bloco" style="margin-top:.9rem"><h3>Quem aparece</h3><div class="linha-acoes">';
   h += quem.map(function(id){ var ok = okDe(id); return '<button class="btn btn--sm" type="button" data-acao="ver-lead" data-lead-id="' + esc(id) + '" title="Abrir o lead">' + (ok === "sim" ? "✓ " : "🎬 ") + esc(nomeCurto((leadDe(id) || {}).nome)) + ' <span class="mudo">· ' + rotuloOk(ok) + "</span></button>"; }).join("") + "</div>";
-  h += '<h3 style="margin-top:.9rem">Onde publicar</h3><div class="checks"><label><input type="checkbox" name="youtube"' + (d.youtube ? " checked" : "") + "> YouTube Shorts (@jimmyfenner)</label><label><input type=\"checkbox\" name=\"instagram\"" + (d.instagram ? " checked" : "") + "> Reels no @minerandoosol, com o @querocarregador</label><label><input type=\"checkbox\" name=\"stories\"" + (d.stories ? " checked" : "") + "> Stories do @minerandoosol (vídeo acima de 60 s vai em partes)</label></div>";
+  h += '<h3 style="margin-top:.9rem">Onde publicar</h3><div class="checks"><label><input type="checkbox" name="youtube"' + (d.youtube ? " checked" : "") + "> YouTube Shorts (@jimmyfenner)</label><label><input type=\"checkbox\" name=\"instagram\"" + (d.instagram ? " checked" : "") + "> Reels no @minerandoosol</label><label><input type=\"checkbox\" name=\"stories\"" + (d.stories ? " checked" : "") + "> Stories do @minerandoosol (vídeo acima de 60 s vai em partes)</label></div>";
   h += '<label class="campo" style="margin-top:.7rem">Título do YouTube<input class="inp" name="titulo" maxlength="100" value="' + esc(p.titulo || "") + '"></label>';
   h += '<label class="campo" style="margin-top:.5rem">Descrição do YouTube<textarea class="inp" name="descricao" maxlength="4500">' + esc(p.descricao || "") + "</textarea></label>";
   h += '<label class="campo" style="margin-top:.5rem">Legenda do Reels<textarea class="inp" name="legenda" maxlength="2100">' + esc(p.legenda || "") + "</textarea></label>";
+  // colaboradores do Reels (08/12/2026): null = padrão do short, que o Mac decide pelo tema; lista = escolhida aqui
+  var cp = Array.isArray(p.colaboradores) ? p.colaboradores : null;
+  h += '<label class="campo" style="margin-top:.5rem">Colaboradores do Reels <span class="mudo">(até 3)</span><input class="inp" name="colaboradores" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="' + (cp ? "Ninguém. Ex.: @querocarregador @fulano" : "Padrão do short: @querocarregador (de licenciado, ninguém)") + '" value="' + esc(cp ? cp.map(function(c){ return "@" + c; }).join(" ") : "") + '"' + (cp ? "" : ' data-padrao="1"') + "></label>";
+  h += '<p class="mini mudo" style="margin:.25rem 0 0">Separe por espaço. Cada um recebe o convite no Instagram e só aparece como colaborador depois de aceitar no app. Conta privada ou @ errado: o Reels sai sem colaborador.</p>';
   if(recusa.length) h += '<p class="aviso" style="margin-top:.6rem">Recusou aparecer em short: ' + esc(recusa.join(", ")) + ". Peça ajuste tirando o trecho dele.</p>";
   h += '<div class="linha-acoes" style="margin-top:.7rem"><button class="btn btn--primary btn--sm" type="submit"' + (recusa.length ? " disabled" : "") + '>✅ Aprovar e publicar</button><button class="btn btn--sm" type="button" data-acao="short-salvar">Salvar texto</button><button class="btn btn--sm" type="button" data-acao="short-ajuste">✏️ Pedir ajuste</button><button class="btn btn--sm btn--perigo" type="button" data-acao="short-descartar">Descartar</button></div></form>';
   return h;
 }
 function dadosPublicacao(f){
-  return {publicacao:{titulo:f.titulo.value, descricao:f.descricao.value, legenda:f.legenda.value}, destinos:{youtube:f.youtube.checked, instagram:f.instagram.checked, stories:f.stories.checked}};
+  var c = f.colaboradores, colab = c.hasAttribute("data-padrao") && !c.value.trim() ? null : c.value;
+  return {publicacao:{titulo:f.titulo.value, descricao:f.descricao.value, legenda:f.legenda.value, colaboradores:colab}, destinos:{youtube:f.youtube.checked, instagram:f.instagram.checked, stories:f.stories.checked}};
 }
 function renderShorts(){
   limparCesta();
@@ -947,6 +954,9 @@ document.addEventListener("click", function(e){
     b.disabled = true;
     chamar("short_salvar", Object.assign({id:sid}, dadosPublicacao(b.closest("form")))).then(function(j){
       var s0 = D.shorts.find(function(x){ return x.id === sid; }); if(s0 && j.short){ s0.publicacao = j.short.publicacao; s0.destinos = j.short.destinos; }
+      // mostra os @ como a função entendeu (sem link, sem @ repetido, minúsculas)
+      var ci = $('input[name="colaboradores"]', cardS0), cl = j.short && j.short.publicacao && j.short.publicacao.colaboradores;
+      if(ci && Array.isArray(cl)){ ci.value = cl.map(function(c){ return "@" + c; }).join(" "); ci.removeAttribute("data-padrao"); ci.placeholder = "Ninguém. Ex.: @querocarregador @fulano"; }
       toast("Texto salvo.");
     }).catch(function(err){ toast(err.message, true); }).finally(function(){ b.disabled = false; });
     return;
@@ -1075,7 +1085,8 @@ document.addEventListener("submit", function(e){
     }).catch(function(err){ toast(err.message, true); }));
   } else if(tipo === "short-pub"){
     var dp = dadosPublicacao(f), sidP = f.closest("[data-short]").getAttribute("data-short");
-    var onde = [dp.destinos.youtube ? "YouTube Shorts" : "", dp.destinos.instagram ? "Reels do @minerandoosol" : "", dp.destinos.stories ? "Stories do @minerandoosol" : ""].filter(Boolean).join(", ");
+    var colabTxt = dp.destinos.instagram && dp.publicacao.colaboradores != null ? String(dp.publicacao.colaboradores).trim() : null;
+    var onde = [dp.destinos.youtube ? "YouTube Shorts" : "", dp.destinos.instagram ? "Reels do @minerandoosol" + (colabTxt === null ? "" : colabTxt ? " (convite de colaborador: " + colabTxt + ")" : " (sem colaborador)") : "", dp.destinos.stories ? "Stories do @minerandoosol" : ""].filter(Boolean).join(", ");
     if(!onde){ toast("Escolha onde publicar.", true); btn.disabled = false; return; }
     if(!confirm("Aprovar e publicar no " + onde + "? O Mac publica na próxima rodada.")){ btn.disabled = false; return; }
     trava(fazer("short_aprovar", Object.assign({id:sidP}, dp), "Aprovado ✅ O Mac publica na próxima rodada.")).catch(function(){});
@@ -1303,6 +1314,12 @@ function demoChamar(acao, d){
     D.shorts.unshift({id:"demo-" + Date.now(), criado_em:agora, status:"fila", status_em:agora, trechos:trechosN, titulo:linhasT.join("\n") || null, pedido:d.pedido || null, versao:0, destinos:{youtube:true, instagram:true}});
     return Promise.resolve({short:D.shorts[0]});
   }
+  // demonstração: a mesma forma que a função grava (lista de @ sem o @, ou null = padrão do short)
+  if(d.publicacao && d.publicacao.colaboradores != null){
+    var cd = String(d.publicacao.colaboradores).split(/[\s,;]+/).map(function(x){ return x.toLowerCase().replace(/^https?:\/\//, "").replace(/^(www\.)?instagram\.com\//, "").replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/^@+/, ""); }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
+    if(cd.length > 3) return Promise.reject(new Error("O Instagram aceita até 3 colaboradores por Reels."));
+    d.publicacao.colaboradores = cd;
+  }
   if(acao === "short_salvar"){ var s1 = S(d.id); s1.publicacao = d.publicacao; s1.destinos = d.destinos; return Promise.resolve({short:s1}); }
   if(acao === "short_aprovar"){
     var s2 = S(d.id), f2 = recusaram(s2.trechos);
@@ -1340,7 +1357,7 @@ function demoDados(){
     {id:"demo-s1", criado_em:h(0,"08:40"), status:"pronto", status_em:h(0,"09:20"), versao:1, duracao:71.4, titulo:"Reuniões reais\ncom quem quer\nter um eletroposto", pedido:null,
       trechos:[{chave:"doc:x1", i:1, data:dia(0), lead_id:"a1", lead:"[exemplo] Carla Menezes", ini:"00:21:10", fim:"00:21:48", tipo:"pergunta", fala:"Isso é franquia?"},
                {chave:"doc:x4", i:1, data:dia(-2), lead_id:"a4", lead:"[exemplo] Marcos Ribeiro", ini:"00:27:30", fim:"00:27:52", tipo:"reacao", fala:"Nossa, então ele se paga antes do que eu imaginava."}],
-      destinos:{youtube:true, instagram:true}, publicacao:{titulo:"É franquia? Reuniões reais com quem quer ter um eletroposto #igreencreaton @igreenenergy", descricao:"Bastidores de reuniões reais pelo Meet apresentando o eletroposto da iGreen.\n\n⚡ Quer o seu eletroposto: https://querocarregador.com.br", legenda:"Bastidores de reuniões reais apresentando o eletroposto da iGreen.\n\n⚡ querocarregador.com.br\n\n#igreencreaton #igreenenergy #eletropostos"}},
+      destinos:{youtube:true, instagram:true}, publicacao:{colaboradores:["querocarregador"], titulo:"É franquia? Reuniões reais com quem quer ter um eletroposto #igreencreaton @igreenenergy", descricao:"Bastidores de reuniões reais pelo Meet apresentando o eletroposto da iGreen.\n\n⚡ Quer o seu eletroposto: https://querocarregador.com.br", legenda:"Bastidores de reuniões reais apresentando o eletroposto da iGreen.\n\n⚡ querocarregador.com.br\n\n#igreencreaton #igreenenergy #eletropostos"}},
     {id:"demo-s2", criado_em:h(-1,"17:10"), status:"erro", status_em:h(-1,"17:40"), versao:0, erro:"Não consegui baixar a gravação de " + dataCurta(dia(-2)) + ": o Chrome abriu o Drive sem a conta contato@. Entre nela no Chrome e clique em Tentar de novo.",
       trechos:[{chave:"doc:x4", i:0, data:dia(-2), lead_id:"a4", lead:"[exemplo] Marcos Ribeiro", ini:"00:08:15", fim:"00:08:42", tipo:"objecao", fala:"Mas e se ninguém usar o carregador?"}]},
     {id:"demo-s4", criado_em:h(-1,"09:00"), status:"orcamento", status_em:h(0,"07:50"), versao:1, duracao:66, ajuste:"Trocar a música por uma mais calma e mostrar um estacionamento de hotel quando a Carla fala do café",

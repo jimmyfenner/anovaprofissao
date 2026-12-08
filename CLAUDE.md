@@ -1595,8 +1595,10 @@ do /admin; mesmo login (Supabase auth, mesma sessão do navegador).
   `macPode`; "pronto" exige o arquivo no bucket; "publicando" confere de novo que nenhum lead dos
   trechos recusou (`short_ok = nao`); "publicado" marca os trechos como `usado: "painel dd/mm"` na reunião)
   e `short_avisado`. No painel, o pronto mostra a prévia (link assinado de 2 h no `estado`, de todos os shorts com vídeo numa chamada só, `linksVideos`; até 04/12/2026 só os 12 mais novos ganhavam link e os prontos mais velhos ficavam "Prévia indisponível"; o `estado` traz os 60 pedidos mais novos e mais todo pedido aberto, `shortsDoEstado`), quem
-  aparece com a autorização, destinos (YouTube Shorts @jimmyfenner; Reels @minerandoosol com o
-  @querocarregador) e o texto proposto pelo Mac (`short_salvar`); **Aprovar e publicar**
+  aparece com a autorização, destinos (YouTube Shorts @jimmyfenner; Reels @minerandoosol com até 3 colaboradores, campo "Colaboradores do
+  Reels" desde 08/12/2026: `publicacao.colaboradores` null = padrão do tema (@querocarregador; licenciado sem ninguém),
+  lista = escolhida, regras em `normalizarColaboradores`; o Mac grava o resultado do convite em `publicado.colaboradores`/
+  `colaborador_erro` e a ação do Mac `short_colaboradores` só preenche a lista vazia) e o texto proposto pelo Mac (`short_salvar`); **Aprovar e publicar**
   (`short_aprovar`) não espera autorização (ordem do Jimmy de 14/11/2026, "produza-os sempre"):
   só quem recusou (`short_ok = nao`) fica de fora, no pedido (`montarTrechos`), na aprovação e na
   publicação (`recusaram`). O "Pedir autorização" continua como cortesia. Aviso no WhatsApp (pronto, erro, publicado): ciclo do

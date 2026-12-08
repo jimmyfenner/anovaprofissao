@@ -83,6 +83,29 @@ export function normalizarPublicacao(v) {
     if (s.length > lim[k]) throw new Error({ titulo: 'O título do YouTube', descricao: 'A descrição', legenda: 'A legenda do Reels' }[k] + ' passa de ' + lim[k] + ' letras.');
     out[k] = s || null;
   });
+  out.colaboradores = normalizarColaboradores(v.colaboradores);
+  return out;
+}
+
+// colaboradores do Reels (08/12/2026, pedido do Jimmy: "coloque os @ no instagram das pessoas com quem quero marcar como
+// colaborador"): null = o padrão do short (@querocarregador; ninguém no tema licenciado); lista (até vazia) = escolhida.
+// Aceita lista ou texto ("@a, @b c"), com @, sem @ ou o link do perfil. Até 3: é o limite do Instagram.
+export var MAX_COLABORADORES = 3;
+export var CONTA_DO_REELS = 'minerandoosol';
+export function normalizarColaboradores(v) {
+  if (v === undefined || v === null) return null;
+  var partes = Array.isArray(v) ? v : String(v).split(/[\s,;]+/);
+  var out = [];
+  partes.forEach(function (p) {
+    var u = String(p == null ? '' : p).trim().toLowerCase()
+      .replace(/^https?:\/\//, '').replace(/^(www\.)?instagram\.com\//, '')
+      .replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^@+/, '');
+    if (!u) return;
+    if (!/^[a-z0-9._]{1,30}$/.test(u) || /^\.|\.$|\.\./.test(u)) throw new Error('"' + String(p).trim() + '" não é um @ válido do Instagram.');
+    if (u === CONTA_DO_REELS) throw new Error('O @' + CONTA_DO_REELS + ' é quem publica o Reels: não entra como colaborador.');
+    if (out.indexOf(u) < 0) out.push(u);
+  });
+  if (out.length > MAX_COLABORADORES) throw new Error('O Instagram aceita até ' + MAX_COLABORADORES + ' colaboradores por Reels.');
   return out;
 }
 

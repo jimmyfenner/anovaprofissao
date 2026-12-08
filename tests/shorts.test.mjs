@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   faltaParaAprovar, macPode, marcarUsados, montarTrechos, normalizarDestinos, normalizarGasto, normalizarOrcamento,
-  normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, segundosDosTrechos, somarGasto,
+  normalizarColaboradores, normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, segundosDosTrechos, somarGasto,
   voltaDoOrcamento,
 } from '../supabase/functions/_shared/shorts.mjs';
 
@@ -61,6 +61,24 @@ test('texto da publicação e destinos', () => {
   assert.equal(p.legenda, null);
   assert.throws(() => normalizarPublicacao({ titulo: 'x'.repeat(101) }), /título do YouTube/);
   assert.deepEqual(normalizarDestinos({ youtube: 1 }), { youtube: true, instagram: false, stories: false });
+});
+
+test('colaboradores do Reels: até 3 @, padrão quando não escolhidos', () => {
+  // sem a chave ou null: fica o padrão do short (o Mac decide pelo tema)
+  assert.equal(normalizarPublicacao({ titulo: 'T' }).colaboradores, null);
+  assert.equal(normalizarColaboradores(null), null);
+  // texto do campo do painel: @, sem @, link do perfil, vírgula, espaço, maiúsculas e repetido
+  assert.deepEqual(normalizarColaboradores('@QueroCarregador, fulano.silva  https://www.instagram.com/maria_2/?hl=pt @fulano.silva'),
+    ['querocarregador', 'fulano.silva', 'maria_2']);
+  assert.deepEqual(normalizarColaboradores(['@a', 'b']), ['a', 'b']);
+  // vazio escolhido = ninguém (diferente de null)
+  assert.deepEqual(normalizarColaboradores(''), []);
+  assert.deepEqual(normalizarPublicacao({ colaboradores: [] }).colaboradores, []);
+  assert.throws(() => normalizarColaboradores('a b c d'), /até 3 colaboradores/);
+  assert.throws(() => normalizarColaboradores('@minerandoosol'), /quem publica o Reels/);
+  assert.throws(() => normalizarColaboradores('joão'), /não é um @ válido/);
+  assert.throws(() => normalizarColaboradores('fim.'), /não é um @ válido/);
+  assert.throws(() => normalizarColaboradores('a'.repeat(31)), /não é um @ válido/);
 });
 
 test('para aprovar: pronto, destino e textos; ninguém que recusou', () => {

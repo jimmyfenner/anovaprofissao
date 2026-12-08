@@ -14,7 +14,7 @@ import { idDrive, normalizarMomentos } from "../_shared/momentos.mjs";
 import { cobertosPelaMensagem, normalizarEncaminhado } from "../_shared/encaminhar.mjs";
 import {
   DESTINOS_PADRAO, faltaParaAprovar, macPode, marcarUsados, montarTrechos, normalizarDestinos, normalizarGasto,
-  normalizarOrcamento, normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, somarGasto,
+  normalizarColaboradores, normalizarOrcamento, normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, somarGasto,
   voltaDoOrcamento,
 } from "../_shared/shorts.mjs";
 
@@ -348,7 +348,13 @@ async function marcarShort(b: any) {
   }
   if (para === "publicado") {
     const link = (v: unknown) => /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com)\/\S{3,300}$/.test(String(v ?? "")) ? String(v) : null;
-    c.publicado = { youtube: link(b.publicado?.youtube), instagram: link(b.publicado?.instagram), stories: b.publicado?.stories ? true : null };
+    const publicado: Record<string, unknown> = { youtube: link(b.publicado?.youtube), instagram: link(b.publicado?.instagram), stories: b.publicado?.stories ? true : null };
+    // convite de colaborador do Reels: quem foi convidado e, se o Instagram recusou, o motivo (o Reels sai sem eles)
+    const colab = (() => { try { return normalizarColaboradores(b.publicado?.colaboradores) ?? []; } catch { return []; } })();
+    if (colab.length) publicado.colaboradores = colab;
+    const colabErro = texto(b.publicado?.colaborador_erro, 300);
+    if (colabErro) publicado.colaborador_erro = colabErro;
+    c.publicado = publicado;
     c.erro = null;
   }
   if (para === "erro") c.erro = texto(b.erro, 1000) ?? "Falhou sem detalhe.";
@@ -991,6 +997,20 @@ Deno.serve(async (req) => {
       if (acao === "shorts_auto") return json(await criarShortsAutomaticos());
       if (acao === "short_upload") return json(await linkDeUpload(idShort(b.id)));
       if (acao === "short_marcar") return json({ short: await marcarShort(b) });
+      if (acao === "short_colaboradores") {
+        // colaboradores do Reels pelo tema, para short pronto antes de 08/12/2026 (sem lista): só preenche o que está
+        // vazio e nunca troca a escolha do Jimmy (a gravação só vale se o short não mudou desde a leitura)
+        const id = idShort(b.id);
+        const s = await lerShort(id);
+        if (!["pronto", "aprovado"].includes(s.status)) throw new Recusa(`O short está "${s.status}".`, 409);
+        if (Array.isArray(s.publicacao?.colaboradores)) return json({ short: s, mantido: true });
+        const colaboradores = pura(() => normalizarColaboradores(b.colaboradores ?? []));
+        const [novo] = await rest(`reunioes_shorts?id=eq.${id}&atualizado_em=eq.${encodeURIComponent(s.atualizado_em)}`, {
+          method: "PATCH", body: JSON.stringify({ publicacao: { ...(s.publicacao || {}), colaboradores }, atualizado_em: new Date().toISOString() }),
+        });
+        if (!novo) throw new Recusa("Este short mudou enquanto isso.", 409);
+        return json({ short: novo });
+      }
       if (acao === "short_avisado") {
         const id = idShort(b.id);
         const [s] = await rest(`reunioes_shorts?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ avisado: texto(b.avisado, 40) }) });
