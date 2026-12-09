@@ -433,7 +433,9 @@ Esta seção é o ponto de retomada. Quem abrir o projeto numa sessão nova
 
 ## Migrações SQL pendentes (o Jimmy cola no SQL Editor)
 
-Nenhuma. 32 (orçamento de geração paga nos shorts do painel) aplicada em 19/nov/2026 com o "Sim, publicar" do
+35 (envio em sequência e listas de grupos) aplicada em 08/12/2026 com o "Sim, publicar" do Jimmy, antes
+da função `grupos` nova (o `estado` lê `grupo_listas`). 34 (modelo de áudio dos grupos) aplicada em 08/12/2026 com o "Sim, publicar".
+32 (orçamento de geração paga nos shorts do painel) aplicada em 19/nov/2026 com o "Sim, publicar" do
 Jimmy, com a função `reunioes` publicada (`--remote=buapklmgdjcoyzrmhhcd --use-api --no-verify-jwt --yes`).
 Conferido: coluna e checagens no banco; a função recusa orçamento vazio (400) antes de gravar.
 27 (tarefas e lembretes repetidos do diário) aplicada em 12/nov/2026 com o "Aplique" do
@@ -1746,7 +1748,11 @@ neste banco por decisão dele ("pra não termos que criar novos bancos de dados"
   `claude-*` vai direto à API da Anthropic (`ANTHROPIC_API_KEY`, SDK oficial), o resto à
   OpenRouter (`OPENROUTER_API_KEY`). O sufixo `@low|medium|high|xhigh|max` escolhe o esforço.
   Triagem e resumo: `claude-haiku-5-5@high` (`modelo_triagem`, `modelo_resumo`). Áudio:
-  `google/gemini-2.5-flash` pela OpenRouter (`modelo_audio`). **Perguntar: `claude-sonnet-5-5@high`**
+  `google/gemini-3.8-flash` pela OpenRouter (`modelo_audio`, constante `MODELO_AUDIO`; o
+  `google/gemini-2.5-flash` saiu da OpenRouter em 01/12/2026 e todo áudio ficou sem texto até 08/12,
+  `db/34`). A transcrição relê os áudios dos últimos 8 dias, até 3 tentativas cada. O pedido vai com
+  `reasoning: {effort: "minimal", exclude: true}`: o 3.8 Flash pensa por padrão e o raciocínio, cobrado
+  como saída, triplicava o custo do áudio. **Perguntar: `claude-sonnet-5-5@high`**
   (constante `MODELO_PERGUNTA`, ou a coluna `modelo_pergunta` se um dia for criada). Em 05/11/2026 o
   Jimmy pediu "uma mais inteligente" que o Haiku e achou caro o Opus (US$ 0,15 na pergunta de teste,
   dois terços disso só de leitura); na mesma pergunta o Sonnet respondeu quase igual ao Opus, e ele
@@ -1755,13 +1761,37 @@ neste banco por decisão dele ("pra não termos que criar novos bancos de dados"
   pergunta. Antes ia tudo do período e o custo cresceria com os dias de resumo guardados (30 dias
   passariam de 100 mil tokens). Com o teto: 17,6 mil tokens, US$ 0,054, 14 s. A resposta diz qual
   modelo respondeu.
-  Teste sem login: ação `teste_pergunta` com a chave de uso único de `teste_hash` (como `comparar`).
+  Teste sem login: ação `teste_pergunta` com a chave de uso único de `teste_hash` (como `comparar`);
+  `teste_audio` aceita `modelo` para provar outro modelo de áudio antes de trocar.
+- **Triagem parada de 14/11 a 08/12/2026**: uma resposta citava um texto que, cortado em 160 caracteres,
+  partiu um emoji ao meio. A metade solta (`\ud83d`) vira JSON inválido e a Anthropic recusava o pedido
+  inteiro (400 "unexpected end of hex escape"); como a triagem andava os grupos em sequência e parava no
+  primeiro erro, nenhum grupo foi triado e 6.708 mensagens ficaram na fila. Hoje: todo corte de texto usa
+  `corta()` (não parte emoji) e o `ia()` tira qualquer metade solta antes de mandar; a fila de cada grupo
+  é lida separada (um grupo com erro não segura os outros, e o erro diz qual grupo); com fila atrasada a
+  triagem roda a cada chamada em vez de a cada 10 min; e o aviso no WhatsApp só sai de item com mensagem
+  das últimas 6 h (fila atrasada entra no painel sem enxurrada de aviso velho).
 - **Imagem ou vídeo nos envios** (`db/26-grupos-midia.sql`): o painel converte a imagem para JPEG
   e só aceita vídeo MP4; sobe direto no bucket público `grupos-midia` (`envios/<uuid>.jpg|mp4`,
   até 10 MB a imagem e 50 MB o vídeo) por link assinado da ação `midia_link`. A mensagem vira
   legenda e o "mencionar todos" vale junto (`/message/sendMedia`). Um vídeo para muitos grupos não
   cabe numa chamada: `pendentes` guarda os grupos que faltam na vez atual e a próxima chamada
   continua dali. Arquivo sem envio há mais de 1 dia é apagado na sincronização diária.
+- **Envio em sequência e listas de grupos** (08/12/2026, `db/35-grupos-envios-sequencia.sql`, pedido do
+  Jimmy: "colocar mais de um item [...] com um botão de +, pra mandar em sequência vídeo e/ou imagem e/ou
+  áudio, como um fluxo" e "lista de grupos, pra reaproveitar"). O envio é uma lista `grupo_envios.itens`
+  (1 a 10: texto, imagem, vídeo ou áudio; imagem e vídeo com legenda opcional; áudio sai como áudio de voz
+  por `/message/sendWhatsAppAudio` com `encoding: true`, sem legenda). Em cada grupo os itens saem na ordem,
+  com 1,5 a 3 s entre eles, e o grupo seguinte só começa depois do último item. `item_pos` guarda onde a vez
+  parou dentro do grupo (sequência de vídeos não cabe numa chamada); o registro tem uma linha por item
+  (`grupo_envios_log.item`) e o painel junta as linhas do mesmo grupo ("3 itens"). "Mencionar todos" vai no
+  primeiro item com texto (o áudio não leva). Envio antigo (texto + `midia_*`) continua valendo: `itensDe()`
+  na função e no painel monta a sequência dele. O bucket aceita áudio (MP3, OGG/Opus, M4A, AAC, WAV, WebM,
+  até 16 MB); `midia_link` recebe `ext` no áudio. Listas: tabela `grupo_listas` (nome único, até 50 grupos),
+  ações `lista_salvar` (mesmo nome troca os grupos) e `lista_remover`; no compositor, pílulas acima da busca
+  ("↺ Últimos grupos" = os do envio mais recente, cada lista, Limpar) e "Salvar estes N grupos como lista"
+  embaixo. Cada envio tem **Enviar de novo** (abre um envio novo com a mesma sequência e os mesmos grupos,
+  "Agora" marcado). Arquivo em uso por qualquer item não é apagado (`pathsEmUso`).
 - **Banco**: `db/23-grupos.sql` (grupos, grupo_mensagens, grupo_itens, grupo_resumos,
   grupo_envios, grupo_envios_log, grupos_config, ai_usage, função `grupos_buscar`, job).
   RLS sem policy; tudo pela função. A lista inicial dos 284 grupos (com papel, movimento e

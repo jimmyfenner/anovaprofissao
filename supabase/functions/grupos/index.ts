@@ -14,8 +14,10 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 //   6. depois da hora do resumo, resume o dia de cada grupo ligado e manda o apanhado
 // Painel (token da sessão do /painel, só o número do Jimmy): estado, grupo_salvar,
 //   grupos_sugeridos, sincronizar, mensagens, item, resumir, perguntar, midia_link (link para o
-//   painel subir a imagem ou o vídeo do envio direto no Storage), envio_salvar, envio_pausar,
-//   envio_remover, envio_teste, config_salvar.
+//   painel subir a imagem, o vídeo ou o áudio do envio direto no Storage), envio_salvar, envio_pausar,
+//   envio_remover, envio_teste, lista_salvar, lista_remover, config_salvar.
+// Envio = sequência de itens (texto, imagem, vídeo, áudio de voz) que sai na ordem em cada grupo
+// (db/35-grupos-envios-sequencia.sql); envio antigo, sem itens, é texto + uma imagem ou vídeo.
 // IA: por configuração (grupos_config.modelo_triagem / modelo_resumo; a aba Perguntar usa
 // grupos_config.modelo_pergunta e, sem essa coluna, MODELO_PERGUNTA). "claude-*" vai direto à API da
 // Anthropic (ANTHROPIC_API_KEY, SDK oficial, JSON validado por schema na triagem); qualquer outro nome
@@ -35,12 +37,19 @@ const BRT_MS = -3 * 3_600_000; // Brasília, sem horário de verão
 const TIPOS_GRUPO = ["instrucoes", "licenciados", "envios"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JID_GRUPO = /^[0-9-]{6,40}@g\.us$/;
-// imagem ou vídeo dos envios (db/26-grupos-midia.sql): bucket público, nome aleatório
+// imagem, vídeo ou áudio dos envios (db/26 e db/35): bucket público, nome aleatório
 const BUCKET = "grupos-midia";
-const MIDIA_PATH = /^envios\/[0-9a-f-]{36}\.(jpg|mp4)$/;
-const MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024 };
+const MIDIA_PATH = /^envios\/[0-9a-f-]{36}\.(jpg|mp4|mp3|ogg|m4a|aac|wav|webm)$/;
+const MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 16 * 1024 * 1024 };
 // quanto a função espera a Evolution baixar e mandar (um vídeo de 50 MB leva ~10 s)
-const MIDIA_ESPERA = { imagem: 30_000, video: 60_000 };
+const MIDIA_ESPERA = { imagem: 30_000, video: 60_000, audio: 30_000 };
+// áudio: extensão no bucket → tipo do arquivo (o Opus do WhatsApp vem em OGG)
+const AUDIO_EXT: Record<string, string> = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", webm: "audio/webm" };
+const tipoDoPath = (p: string): "imagem" | "video" | "audio" => p.endsWith(".jpg") ? "imagem" : p.endsWith(".mp4") ? "video" : "audio";
+const MAX_ITENS = 10;
+type TipoItem = "texto" | "imagem" | "video" | "audio";
+type Item = { tipo: TipoItem; texto?: string; path?: string; nome?: string | null; bytes?: number | null };
+const ROTULO: Record<TipoItem, string> = { texto: "texto", imagem: "imagem", video: "vídeo", audio: "áudio" };
 const publica = (path: string) => `${SB_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 
 const CORS = {
@@ -149,24 +158,62 @@ async function enviarTexto(instancia: string, numero: string, texto: string, men
   }
 }
 
+const deuCerto = (r: { ok: boolean; status: number; body: unknown }) =>
+  r.ok ? { ok: true, erro: "" } : { ok: false, erro: `HTTP ${r.status}: ${JSON.stringify(r.body).slice(0, 200)}` };
+const deuErrado = (e: unknown) => {
+  const msg = e instanceof Error ? e.message : "falha de rede";
+  return { ok: false, erro: /timed? ?out|abort/i.test(msg) ? "sem confirmação da Evolution a tempo (pode ter saído)" : msg.slice(0, 200) };
+};
+
 // Imagem ou vídeo com a mensagem como legenda. A Evolution baixa o arquivo pelo link
 // público e manda ao WhatsApp; com mentionsEveryOne, num grupo ela menciona todos também.
 async function enviarMidia(instancia: string, numero: string, texto: string, midia: { path: string; tipo: string }, mencionar = false) {
   const video = midia.tipo === "video";
   try {
-    const r = await evo(`/message/sendMedia/${encodeURIComponent(instancia)}`, {
+    return deuCerto(await evo(`/message/sendMedia/${encodeURIComponent(instancia)}`, {
       method: "POST",
       body: JSON.stringify({
         number: numero, mediatype: video ? "video" : "image", mimetype: video ? "video/mp4" : "image/jpeg",
         media: publica(midia.path), fileName: video ? "video.mp4" : "imagem.jpg",
         ...(texto ? { caption: texto } : {}), delay: 1200, ...(mencionar ? { mentionsEveryOne: true } : {}),
       }),
-    }, MIDIA_ESPERA[video ? "video" : "imagem"]);
-    return r.ok ? { ok: true, erro: "" } : { ok: false, erro: `HTTP ${r.status}: ${JSON.stringify(r.body).slice(0, 200)}` };
+    }, MIDIA_ESPERA[video ? "video" : "imagem"]));
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "falha de rede";
-    return { ok: false, erro: /timed? ?out|abort/i.test(msg) ? "sem confirmação da Evolution a tempo (pode ter saído)" : msg.slice(0, 200) };
+    return deuErrado(e);
   }
+}
+
+// Áudio de voz (o microfone verde do WhatsApp): a Evolution baixa pelo link e converte.
+async function enviarAudio(instancia: string, numero: string, path: string, mencionar = false) {
+  try {
+    return deuCerto(await evo(`/message/sendWhatsAppAudio/${encodeURIComponent(instancia)}`, {
+      method: "POST",
+      body: JSON.stringify({ number: numero, audio: publica(path), encoding: true, delay: 1200, ...(mencionar ? { mentionsEveryOne: true } : {}) }),
+    }, MIDIA_ESPERA.audio));
+  } catch (e) {
+    return deuErrado(e);
+  }
+}
+
+// A sequência de um envio. Envio antigo (sem itens): o texto, com a imagem ou o vídeo se houver.
+function itensDe(e: any): Item[] {
+  if (Array.isArray(e.itens) && e.itens.length) return e.itens;
+  if (e.midia_path) return [{ tipo: e.midia_tipo, texto: e.texto ?? "", path: e.midia_path, nome: e.midia_nome, bytes: e.midia_bytes }];
+  return [{ tipo: "texto", texto: e.texto ?? "" }];
+}
+const pathsDe = (e: any): string[] =>
+  [e.midia_path, ...(Array.isArray(e.itens) ? e.itens.map((i: Item) => i.path) : [])].filter((p): p is string => typeof p === "string" && !!p);
+// "Mencionar todos" vai num item só: o primeiro com texto (é o que aparece na notificação), senão o primeiro.
+function itemQueMenciona(itens: Item[]) {
+  const i = itens.findIndex((it) => it.tipo !== "audio" && String(it.texto ?? "").trim());
+  return i >= 0 ? i : 0;
+}
+const custoItem = (it: Item) => it.tipo === "texto" ? 20_000 : MIDIA_ESPERA[it.tipo] + 5_000;
+function enviarItem(instancia: string, numero: string, it: Item, mencionar: boolean) {
+  const texto = montarTexto(String(it.texto ?? ""));
+  if (it.tipo === "texto") return enviarTexto(instancia, numero, texto, mencionar);
+  if (it.tipo === "audio") return enviarAudio(instancia, numero, it.path!, mencionar);
+  return enviarMidia(instancia, numero, texto, { path: it.path!, tipo: it.tipo }, mencionar);
 }
 
 /* ---------------- Storage (mídia dos envios) ---------------- */
@@ -186,13 +233,24 @@ async function apagarMidias(paths: string[]) {
   if (!ok.length) return;
   await storage(`object/${BUCKET}`, { method: "DELETE", body: JSON.stringify({ prefixes: ok }) }).catch(() => {});
 }
+// Arquivos de todos os envios ("Enviar de novo" reaproveita o arquivo de outro envio).
+async function pathsEmUso() {
+  const envios = await linhas("grupo_envios?or=(midia_path.not.is.null,itens.not.is.null)&select=midia_path,itens");
+  return new Set(envios.flatMap(pathsDe));
+}
+// Apaga do bucket só o que nenhum envio usa mais.
+async function apagarSemUso(paths: string[]) {
+  if (!paths.length) return;
+  const usados = await pathsEmUso();
+  await apagarMidias(paths.filter((p) => !usados.has(p)));
+}
 // Arquivo que subiu e não virou envio (formulário fechado sem salvar), com mais de um dia.
 async function limparMidias() {
   const r = await storage(`object/list/${BUCKET}`, {
     method: "POST", body: JSON.stringify({ prefix: "envios", limit: 1000, offset: 0, sortBy: { column: "created_at", order: "asc" } }),
   });
   if (!r.ok || !Array.isArray(r.body)) return 0;
-  const usados = new Set((await linhas("grupo_envios?midia_path=not.is.null&select=midia_path")).map((e) => e.midia_path));
+  const usados = await pathsEmUso();
   const velhos = r.body
     .filter((o: any) => o?.name && Date.now() - Date.parse(o.created_at ?? "") > 86_400_000)
     .map((o: any) => `envios/${o.name}`)
@@ -284,13 +342,13 @@ function paraLinha(r: any, meus: Set<string>) {
     jid,
     ts: new Date((ts < 1e12 ? ts * 1000 : ts)).toISOString(),
     autor,
-    autor_nome: deMim ? "Jimmy" : (r.pushName && !/^\d+$/.test(r.pushName) ? String(r.pushName).slice(0, 80) : null),
+    autor_nome: deMim ? "Jimmy" : (r.pushName && !/^\d+$/.test(r.pushName) ? corta(r.pushName, 80) : null),
     de_mim: deMim,
     tipo: tipo || null,
-    texto: texto.slice(0, 6000),
+    texto: corta(texto, 6000),
     cita_id: typeof ctx.stanzaId === "string" ? ctx.stanzaId : null,
     cita_autor: citaAutor,
-    cita_texto: ctx.quotedMessage ? textoDe(ctx.quotedMessage).slice(0, 600) || null : null,
+    cita_texto: ctx.quotedMessage ? corta(textoDe(ctx.quotedMessage), 600) || null : null,
     menciona_jimmy: !deMim && mencionados.some((j) => meus.has(j)),
     responde_jimmy: !deMim && !!citaAutor && meus.has(citaAutor),
     _alt: [k.participant, k.participantAlt].filter((x) => typeof x === "string") as string[],
@@ -298,6 +356,12 @@ function paraLinha(r: any, meus: Set<string>) {
 }
 
 /* ---------------- IA (OpenRouter, com registro em ai_usage) ---------------- */
+
+// Emoji ocupa duas "metades" (par substituto). Cortar no meio deixa uma metade solta, que vira um JSON
+// inválido para a API ("unexpected end of hex escape") e travou a triagem de 14/11 a 08/12/2026.
+const METADE_SOLTA = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const semMetade = (t: string) => String(t).replace(METADE_SOLTA, "");
+const corta = (t: unknown, n: number) => semMetade(String(t ?? "").slice(0, n));
 
 // Preço por milhão de tokens (entrada, saída) da API da Anthropic, para o custo em ai_usage.
 const PRECOS: Record<string, [number, number]> = {
@@ -311,6 +375,8 @@ const ESFORCOS = ["low", "medium", "high", "xhigh", "max"];
 // pergunta o Sonnet @high respondeu quase igual ao Opus pela metade do preço; e o contexto passou a
 // ter teto (ver perguntar), senão cresceria com os dias de resumo guardados.
 const MODELO_PERGUNTA = "claude-sonnet-5-5@high";
+// o google/gemini-2.5-flash saiu da OpenRouter em 01/12/2026
+const MODELO_AUDIO = "google/gemini-3.8-flash";
 const NOMES_MODELO: Record<string, string> = {
   "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",
 };
@@ -326,6 +392,8 @@ async function ia(feature: string, modelo: string, sistema: string, usuario: str
   if (!iaDisponivel(modelo)) {
     throw new Recusa(`A IA ainda não está ligada: falta a chave ${ehClaude(modelo) ? "ANTHROPIC_API_KEY" : "OPENROUTER_API_KEY"}.`, 409);
   }
+  sistema = semMetade(sistema);
+  usuario = semMetade(usuario);
   let ok = false, erro: string | null = null, conteudo = "";
   let tin: number | null = null, tout: number | null = null, custo: number | null = null;
   try {
@@ -426,8 +494,8 @@ const lembrarAutores = (msgs: any[]) => { autoresPorId = new Map(msgs.map((m) =>
 const linhaMsg = (m: any) => {
   const citado = m.cita_id ? autoresPorId.get(m.cita_id) ?? (m.cita_autor && meusIds.has(m.cita_autor) ? "Jimmy" : null) : null;
   return `[${m.id}] ${horaBrt(new Date(m.ts))} ${quem(m)}: ` +
-    (m.cita_texto ? `(em resposta à mensagem de ${citado ?? "outra pessoa"}, que dizia: "${comJimmy(String(m.cita_texto).slice(0, 160))}") ` : "") +
-    comJimmy(String(m.texto).slice(0, 1500));
+    (m.cita_texto ? `(em resposta à mensagem de ${citado ?? "outra pessoa"}, que dizia: "${comJimmy(corta(m.cita_texto, 160))}") ` : "") +
+    comJimmy(corta(m.texto, 1500));
 };
 
 const QUEM = "Você ajuda Jimmy Fenner, líder de licenciados da iGreen Energy (energia por assinatura, " +
@@ -487,8 +555,8 @@ async function triarGrupo(cfg: any, g: any, novas: any[], t: Teste = {}) {
       const primeira = porId.get(ids[0]) ?? novas[novas.length - 1];
       return {
         jid: g.jid, tipo: it.tipo, origem: "ia",
-        titulo: String(it.titulo).trim().slice(0, 140),
-        detalhe: typeof it.detalhe === "string" ? it.detalhe.trim().slice(0, 1200) : null,
+        titulo: corta(String(it.titulo).trim(), 140),
+        detalhe: typeof it.detalhe === "string" ? corta(it.detalhe.trim(), 1200) : null,
         autor_nome: quem(primeira),
         ts: primeira.ts, msg_ids: ids,
       };
@@ -520,7 +588,9 @@ async function transcrever(cfg: any, m: any): Promise<string | null> {
       method: "POST",
       headers: { Authorization: `Bearer ${OR_KEY}`, "Content-Type": "application/json", "HTTP-Referer": PAINEL, "X-Title": "Grupos do Jimmy" },
       body: JSON.stringify({
-        model: cfg.modelo_audio ?? "google/gemini-2.5-flash", max_tokens: 4000, temperature: 0, usage: { include: true },
+        model: cfg.modelo_audio ?? MODELO_AUDIO, max_tokens: 4000, temperature: 0, usage: { include: true },
+        // transcrever não pede raciocínio: sem isso o 3.8 Flash pensava antes e cobrava 3 a 10 vezes a transcrição
+        reasoning: { effort: "minimal", exclude: true },
         messages: [{
           role: "user",
           content: [
@@ -541,16 +611,16 @@ async function transcrever(cfg: any, m: any): Promise<string | null> {
   }
   await rest("ai_usage", {
     method: "POST", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ feature: "grupos_audio", modelo: cfg.modelo_audio, ok, erro, tokens_in: tin, tokens_out: tout, custo_usd: custo }),
+    body: JSON.stringify({ feature: "grupos_audio", modelo: cfg.modelo_audio ?? MODELO_AUDIO, ok, erro, tokens_in: tin, tokens_out: tout, custo_usd: custo }),
   }).catch(() => {});
   if (!ok) throw new Error(`transcrição: ${erro}`);
-  return texto.slice(0, 5000);
+  return corta(texto, 5000);
 }
 
-// Áudios ainda sem texto dos grupos ligados (últimas 26 h). Até 3 tentativas por áudio.
+// Áudios ainda sem texto dos grupos ligados (últimos 8 dias). Até 3 tentativas por áudio.
 async function transcreverPendentes(cfg: any, prazo: number) {
   if (!OR_KEY) return 0;
-  const desde = new Date(Date.now() - 26 * 3_600_000).toISOString();
+  const desde = new Date(Date.now() - 8 * 86_400_000).toISOString();
   const ativos = new Set((await linhas("grupos?ativo=eq.true&tipo=neq.envios&select=jid")).map((g) => g.jid));
   const pend = (await linhas(
     `grupo_mensagens?tipo=eq.audioMessage&texto=in.(${q('"[áudio]"')},${q('"[áudio de voz]"')})&audio_tentativas=lt.3&ts=gte.${q(desde)}&select=id,jid,ts,de_mim,autor,audio_tentativas&order=ts&limit=20`,
@@ -645,7 +715,7 @@ async function sincronizarGrupos(cfg: any) {
   const grupos = r.body
     .filter((g: any) => JID_GRUPO.test(String(g?.id ?? "")) && !g.isCommunity)
     .map((g: any) => ({
-      jid: g.id, nome: String(g.subject ?? "").trim().slice(0, 200), tamanho: Number(g.size) || null,
+      jid: g.id, nome: corta(String(g.subject ?? "").trim(), 200), tamanho: Number(g.size) || null,
       so_admins: !!g.announce, atualizado_em: agora,
     }));
   await inserir("grupos", grupos, "juntar", "jid");
@@ -689,10 +759,11 @@ async function mandarEnvios(cfg: any, limite: number) {
   );
   let feitos = 0;
   for (const e of vencidos) {
-    const midia = e.midia_path ? { path: e.midia_path, tipo: e.midia_tipo } : null;
-    // o pior caso de um envio (a espera pela Evolution e o registro)
-    const custo = midia ? MIDIA_ESPERA[midia.tipo === "video" ? "video" : "imagem"] + 5_000 : 20_000;
-    if (Date.now() + custo > limite) break;
+    const itens = itensDe(e);
+    const menciona = itemQueMenciona(itens);
+    // onde a vez atual parou: grupo (pendentes) e item dentro dele (item_pos)
+    let pos = Array.isArray(e.pendentes) ? Math.min(Math.max(Number(e.item_pos) || 0, 0), itens.length - 1) : 0;
+    if (Date.now() + custoItem(itens[pos]) > limite) break;
     const trava = await rest(
       `grupo_envios?id=eq.${e.id}&or=(enviando_ate.is.null,enviando_ate.lt.${q(new Date().toISOString())})`,
       { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ enviando_ate: new Date(Date.now() + 170_000).toISOString() }) },
@@ -700,18 +771,31 @@ async function mandarEnvios(cfg: any, limite: number) {
     if (!Array.isArray(trava) || !trava.length) continue;
     let pend: string[] = Array.isArray(e.pendentes) ? e.pendentes.filter((j: string) => e.jids.includes(j)) : [...e.jids];
     const vez = e.ocorrencia_em ?? new Date().toISOString();
-    if (!Array.isArray(e.pendentes)) await patch(`grupo_envios?id=eq.${e.id}`, { pendentes: pend, ocorrencia_em: vez });
-    const texto = montarTexto(e.texto ?? "");
-    while (pend.length && Date.now() + custo <= limite) {
+    if (!Array.isArray(e.pendentes)) await patch(`grupo_envios?id=eq.${e.id}`, { pendentes: pend, ocorrencia_em: vez, item_pos: 0 });
+    let parou = false;
+    while (pend.length && !parou) {
       const jid = pend[0];
-      const r = midia ? await enviarMidia(cfg.instancia, jid, texto, midia, e.mencionar) : await enviarTexto(cfg.instancia, jid, texto, e.mencionar);
-      await rest("grupo_envios_log", {
-        method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ envio_id: e.id, jid, ok: r.ok, erro: r.ok ? null : r.erro }),
-      }).catch(() => {});
+      // a sequência inteira num grupo, item por item; se o tempo acaba no meio, a próxima chamada segue do item
+      while (pos < itens.length) {
+        const it = itens[pos];
+        if (Date.now() + custoItem(it) > limite) { parou = true; break; }
+        const r = await enviarItem(cfg.instancia, jid, it, !!e.mencionar && pos === menciona);
+        const varios = itens.length > 1;
+        await rest("grupo_envios_log", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ envio_id: e.id, jid, ok: r.ok, erro: r.ok ? null : `${varios ? `item ${pos + 1} (${ROTULO[it.tipo]}): ` : ""}${r.erro}`, item: varios ? pos + 1 : null }),
+        }).catch(() => {});
+        pos++;
+        if (pos < itens.length) {
+          await patch(`grupo_envios?id=eq.${e.id}`, { item_pos: pos }).catch(() => {});
+          if (Date.now() + 3_000 + custoItem(itens[pos]) <= limite) await espera(1500 + Math.random() * 1500);
+        }
+      }
+      if (parou) break;
       pend = pend.slice(1);
-      await patch(`grupo_envios?id=eq.${e.id}`, { pendentes: pend }).catch(() => {});
-      if (pend.length && Date.now() + 9_000 + custo <= limite) await espera(4000 + Math.random() * 5000);
+      pos = 0;
+      await patch(`grupo_envios?id=eq.${e.id}`, { pendentes: pend, item_pos: 0 }).catch(() => {});
+      if (pend.length && Date.now() + 9_000 + custoItem(itens[0]) <= limite) await espera(4000 + Math.random() * 5000);
     }
     if (pend.length) {
       await patch(`grupo_envios?id=eq.${e.id}`, { enviando_ate: null, atualizado_em: new Date().toISOString() });
@@ -722,7 +806,7 @@ async function mandarEnvios(cfg: any, limite: number) {
     await patch(`grupo_envios?id=eq.${e.id}`, {
       ultimo_em: new Date().toISOString(),
       ultimo_erro: falhas.length ? [...new Set(falhas.map((f) => f.erro))].join(" | ").slice(0, 500) : null,
-      proximo_em: prox ? prox.toISOString() : null, ativo: !!prox, enviando_ate: null, pendentes: null, ocorrencia_em: null,
+      proximo_em: prox ? prox.toISOString() : null, ativo: !!prox, enviando_ate: null, pendentes: null, ocorrencia_em: null, item_pos: null,
       atualizado_em: new Date().toISOString(),
     });
     feitos++;
@@ -740,13 +824,13 @@ async function avisar(cfg: any) {
   if (cfg.aviso_em && Date.now() - Date.parse(cfg.aviso_em) < intervalo * 60_000 - 30_000) return 0;
   const desde = new Date(Date.now() - 6 * 3_600_000).toISOString();
   const itens = await linhas(
-    `grupo_itens?status=eq.novo&avisado_em=is.null&aviso_erro=is.null&criado_em=gte.${q(desde)}&select=id,jid,tipo,titulo,detalhe,autor_nome,ts&order=ts&limit=30`,
+    `grupo_itens?status=eq.novo&avisado_em=is.null&aviso_erro=is.null&criado_em=gte.${q(desde)}&ts=gte.${q(desde)}&select=id,jid,tipo,titulo,detalhe,autor_nome,ts&order=ts&limit=30`,
   );
   if (!itens.length) return 0;
   const nomes = new Map((await linhas(`grupos?jid=in.${lista([...new Set(itens.map((i) => i.jid))])}&select=jid,nome`)).map((g) => [g.jid, g.nome]));
   const blocos = itens.slice(0, 8).map((i) =>
     `${i.tipo === "instrucao" ? "📌 *Instrução nova*" : "🙋 *Precisa de você*"} · ${nomes.get(i.jid) ?? "grupo"}\n` +
-    `${i.titulo}\n` + (i.detalhe ? `${String(i.detalhe).slice(0, 220)}${String(i.detalhe).length > 220 ? "…" : ""}\n` : "") +
+    `${i.titulo}\n` + (i.detalhe ? `${corta(i.detalhe, 220)}${String(i.detalhe).length > 220 ? "…" : ""}\n` : "") +
     `— ${i.autor_nome ?? "alguém"}, ${horaBrt(new Date(i.ts))}`);
   const resto = itens.length > 8 ? `\n\n…e mais ${itens.length - 8}.` : "";
   const texto = `🔔 *Grupos* · ${itens.length} ${itens.length === 1 ? "novidade" : "novidades"}\n\n${blocos.join("\n\n")}${resto}\n\nAbrir: ${PAINEL}`;
@@ -767,7 +851,7 @@ async function resumirGrupo(cfg: any, g: any, dia: string, t: Teste = {}) {
   const foco = g.tipo === "instrucoes"
     ? "Destaque instruções, mudanças, prazos e materiais novos."
     : "Destaque dúvidas que se repetem, quem precisa de ajuda, o que ficou sem resposta e quem se destacou.";
-  const texto = (await ia(t.seco ? "grupos_teste_resumo" : "grupos_resumo", t.modelo ?? cfg.modelo_resumo, QUEM,
+  const texto = corta((await ia(t.seco ? "grupos_teste_resumo" : "grupos_resumo", t.modelo ?? cfg.modelo_resumo, QUEM,
     `Resuma o dia ${dia.split("-").reverse().join("/")} do grupo "${g.nome}" em até 6 tópicos, cada um com no máximo 2 frases curtas ` +
         `(comece cada um com "• "), do mais importante para o menos. ${foco} Só se houver uma ação concreta e ainda ` +
         `pendente para o Jimmy (responder alguém, repassar uma regra, resolver um problema), termine com uma linha ` +
@@ -775,7 +859,7 @@ async function resumirGrupo(cfg: any, g: any, dia: string, t: Teste = {}) {
         `Escreva só o resumo: nada de comentário sobre a conversa, o grupo, a data ou o que você conseguiu confirmar. ` +
         `Cite pessoas pelo nome; sem nome, diga "um participante" (nunca escreva números de telefone nem "@número"). ` +
         `Antes de atribuir um fato a alguém, confira se foi essa pessoa que disse (elogiar o resultado de outro não é ter o resultado).\n\n` +
-        msgs.map(linhaMsg).join("\n"), { max: 24000 })).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000);
+        msgs.map(linhaMsg).join("\n"), { max: 24000 })).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/\n{3,}/g, "\n\n").trim(), 4000);
   if (t.seco) return texto;
   await inserir("grupo_resumos", [{ jid: g.jid, dia, texto, msgs: msgs.length, criado_em: new Date().toISOString() }], "juntar", "jid,dia");
   return texto;
@@ -853,23 +937,31 @@ async function processar() {
     const triarAgora = !cfg.triagem_em || Date.now() - Date.parse(cfg.triagem_em) >= 9.5 * 60_000;
     if (iaDisponivel(cfg.modelo_triagem) && triarAgora) {
       await passo("triagem", async () => {
-        const pendentes = await linhas("grupo_mensagens?triada=eq.false&select=id,jid,ts,autor,autor_nome,de_mim,texto,cita_id,cita_autor,cita_texto,menciona_jimmy,responde_jimmy&order=ts&limit=600");
-        const grupos = new Map((await linhas("grupos?ativo=eq.true&select=jid,nome,tipo")).map((g) => [g.jid, g]));
-        const porJid = new Map<string, any[]>();
-        for (const m of pendentes) {
-          if (!grupos.has(m.jid)) continue;
-          if (!porJid.has(m.jid)) porJid.set(m.jid, []);
-          porJid.get(m.jid)!.push(m);
-        }
+        const grupos = await linhas("grupos?ativo=eq.true&select=jid,nome,tipo");
         // grupos desligados no meio do caminho não precisam de triagem
-        const orfas = pendentes.filter((m) => !grupos.has(m.jid)).map((m) => m.id);
-        if (orfas.length) await patch(`grupo_mensagens?id=in.${lista(orfas.slice(0, 300))}`, { triada: true });
-        let itens = 0;
-        for (const [jid, msgs] of porJid) {
-          if (Date.now() > prazo - 20_000) break;
-          itens += await triarGrupo(cfg, grupos.get(jid), msgs.slice(0, 120));
+        const orfas = (await linhas(`grupo_mensagens?triada=eq.false${grupos.length ? `&jid=not.in.${lista(grupos.map((g) => g.jid))}` : ""}&select=id&limit=300`)).map((m) => m.id);
+        if (orfas.length) await patch(`grupo_mensagens?id=in.${lista(orfas)}`, { triada: true });
+        // a fila de cada grupo vem separada: um grupo atrasado (ou com erro) não esconde as mensagens dos outros
+        const campos = "id,jid,ts,autor,autor_nome,de_mim,texto,cita_id,cita_autor,cita_texto,menciona_jimmy,responde_jimmy";
+        const filas = (await Promise.all(grupos.map(async (g) => ({
+          g, msgs: await linhas(`grupo_mensagens?jid=eq.${q(g.jid)}&triada=eq.false&select=${campos}&order=ts&limit=121`),
+        })))).filter((f) => f.msgs.length)
+          // quem tem pouca coisa vai primeiro: a novidade de um grupo pequeno não espera a fila longa de outro
+          .sort((a, b) => a.msgs.length - b.msgs.length);
+        let itens = 0, sobrou = false;
+        const falhas: string[] = [];
+        for (const { g, msgs } of filas) {
+          if (Date.now() > prazo - 20_000) { sobrou = true; break; }
+          try {
+            itens += await triarGrupo(cfg, g, msgs.slice(0, 120));
+          } catch (e) {
+            falhas.push(`${g.nome}: ${e instanceof Error ? e.message : e}`);
+          }
+          if (msgs.length > 120) sobrou = true;
         }
-        await patch("grupos_config?id=eq.1", { triagem_em: new Date().toISOString() });
+        // com fila atrasada a próxima rodada continua sem esperar 10 min; com erro, volta ao ritmo normal
+        if (!sobrou || falhas.length) await patch("grupos_config?id=eq.1", { triagem_em: new Date().toISOString() });
+        if (falhas.length) throw new Error(falhas.join(" | "));
         return itens;
       });
     }
@@ -890,14 +982,15 @@ async function estado() {
   const cfg = await config();
   const hoje = diaBrt();
   const iniHoje = inicioDia(hoje).toISOString();
-  const [grupos, itens, resumos, envios, log, uso, hojeMsgs] = await Promise.all([
+  const [grupos, itens, resumos, envios, log, uso, hojeMsgs, listas] = await Promise.all([
     linhas("grupos?select=jid,nome,tamanho,papel,so_admins,ativo,tipo,sugestao,msgs_14d,ultima_msg_em&order=ativo.desc,msgs_14d.desc,nome&limit=1000"),
     linhas("grupo_itens?or=(status.in.(novo,visto),criado_em.gte." + q(new Date(Date.now() - 7 * 86_400_000).toISOString()) + ")&select=*&order=ts.desc&limit=300"),
     linhas(`grupo_resumos?dia=gte.${diaBrt(new Date(Date.now() - 7 * 86_400_000))}&select=jid,dia,texto,msgs,criado_em&order=dia.desc&limit=400`),
     linhas("grupo_envios?select=*&order=ativo.desc,proximo_em.asc.nullslast,criado_em.desc&limit=200"),
-    linhas("grupo_envios_log?select=envio_id,jid,enviado_em,ok,erro&order=enviado_em.desc&limit=60"),
+    linhas("grupo_envios_log?select=envio_id,jid,enviado_em,ok,erro,item&order=enviado_em.desc&limit=120"),
     linhas(`ai_usage?criado_em=gte.${q(new Date(Date.now() - 30 * 86_400_000).toISOString())}&select=custo_usd,criado_em`),
     linhas(`grupo_mensagens?ts=gte.${q(iniHoje)}&select=jid&limit=20000`),
+    linhas("grupo_listas?select=id,nome,jids&order=nome"),
   ]);
   const contagem: Record<string, number> = {};
   for (const m of hojeMsgs) contagem[m.jid] = (contagem[m.jid] ?? 0) + 1;
@@ -911,31 +1004,59 @@ async function estado() {
       cursor_em: cfg.cursor_em, lista_em: cfg.lista_em, ultimo_erro: cfg.ultimo_erro,
     },
     custo: { hoje: custo(Date.parse(iniHoje)), mes: custo(Date.now() - 30 * 86_400_000) },
-    grupos, itens, resumos, envios, log, msgs_hoje: contagem,
+    grupos, itens, resumos, envios, log, listas, msgs_hoje: contagem,
   };
 }
 
-// Imagem ou vídeo que o painel subiu pelo link de envio (ação midia_link).
+// Imagem, vídeo ou áudio que o painel subiu pelo link de envio (ação midia_link).
 function lerMidia(m: any) {
   if (!m || !m.path) return null;
   const path = String(m.path);
-  exige(MIDIA_PATH.test(path), "Arquivo inválido. Escolha a imagem ou o vídeo de novo.");
-  const tipo = path.endsWith(".mp4") ? "video" : "imagem";
-  return { path, tipo, nome: String(m.nome ?? "").slice(0, 160) || null };
+  exige(MIDIA_PATH.test(path), "Arquivo inválido. Escolha o arquivo de novo.");
+  return { path, tipo: tipoDoPath(path), nome: corta(m.nome, 160) || null };
+}
+
+// Um item da sequência como o painel manda: {tipo, texto?, midia?: {path, nome}}.
+function lerItem(x: any, n: number): Item {
+  const tipo = String(x?.tipo ?? "") as TipoItem;
+  exige(tipo in ROTULO, `Item ${n}: tipo inválido.`);
+  const texto = String(x?.texto ?? "").trim();
+  exige(texto.length <= 4096, `Item ${n}: o texto passa de 4.096 caracteres.`);
+  if (tipo === "texto") {
+    exige(texto, `Item ${n}: escreva o texto ou tire o item.`);
+    return { tipo, texto };
+  }
+  const m = lerMidia(x?.midia);
+  exige(m, `Item ${n}: escolha o arquivo ou tire o item.`);
+  exige(m!.tipo === tipo, `Item ${n}: o arquivo não é ${ROTULO[tipo]}.`);
+  return { tipo, texto: tipo === "audio" ? "" : texto, path: m!.path, nome: m!.nome, bytes: null };
+}
+// A sequência do envio. Painel antigo: texto + uma imagem ou um vídeo.
+function lerItens(b: any): Item[] {
+  const brutos: any[] = Array.isArray(b.itens) ? b.itens
+    : [b.midia?.path ? { tipo: lerMidia(b.midia)!.tipo, texto: b.texto, midia: b.midia } : { tipo: "texto", texto: b.texto }];
+  exige(brutos.length >= 1, "Escreva a mensagem ou escolha um arquivo.");
+  exige(brutos.length <= MAX_ITENS, `No máximo ${MAX_ITENS} itens por envio.`);
+  return brutos.map((x, i) => lerItem(x, i + 1));
+}
+// Confere que cada arquivo subiu mesmo e guarda o tamanho.
+async function conferirArquivos(itens: Item[]) {
+  await Promise.all(itens.filter((it) => it.path).map(async (it) => {
+    const bytes = await midiaNoAr(it.path!);
+    exige(bytes !== null, `O ${ROTULO[it.tipo]} "${it.nome ?? ""}" não terminou de subir. Escolha de novo.`);
+    it.bytes = bytes || null;
+  }));
 }
 
 function lerEnvio(b: any) {
-  const texto = String(b.texto ?? "").trim();
-  const midia = lerMidia(b.midia);
-  exige(texto.length <= 4096, "A mensagem passa de 4.096 caracteres.");
-  exige(texto.length >= 1 || midia, "Escreva a mensagem ou escolha uma imagem ou um vídeo.");
+  const itens = lerItens(b);
   const jids = [...new Set<string>((Array.isArray(b.jids) ? b.jids : []).map(String))].filter((j) => JID_GRUPO.test(j));
   exige(jids.length >= 1 && jids.length <= 50, "Escolha de 1 a 50 grupos.");
   const repetir = ["nao", "diario", "semanal", "mensal"].includes(b.repetir) ? b.repetir : "nao";
   const e: any = {
-    texto, jids, mencionar: b.mencionar !== false, repetir, dias_semana: null, dia_mes: null, hora: null, ate: null,
-    midia_path: midia?.path ?? null, midia_tipo: midia?.tipo ?? null, midia_nome: midia?.nome ?? null, midia_bytes: null,
-    pendentes: null, ocorrencia_em: null,
+    texto: "", itens, jids, mencionar: b.mencionar !== false, repetir, dias_semana: null, dia_mes: null, hora: null, ate: null,
+    midia_path: null, midia_tipo: null, midia_nome: null, midia_bytes: null,
+    pendentes: null, ocorrencia_em: null, item_pos: null,
   };
   if (repetir === "nao") {
     const em = b.agora ? new Date() : new Date(String(b.em ?? ""));
@@ -967,7 +1088,7 @@ function lerEnvio(b: any) {
 
 async function perguntar(cfg: any, b: any, t: Teste = {}) {
   const modelo = t.modelo ?? cfg.modelo_pergunta ?? MODELO_PERGUNTA;
-  const pergunta = String(b.pergunta ?? "").trim().slice(0, 800);
+  const pergunta = corta(String(b.pergunta ?? "").trim(), 800);
   exige(pergunta.length >= 4, "Escreva a pergunta.");
   const dias = Math.min(Math.max(Number(b.dias) || 30, 1), 180);
   const desde = new Date(Date.now() - dias * 86_400_000);
@@ -1003,11 +1124,11 @@ async function perguntar(cfg: any, b: any, t: Teste = {}) {
     for (const x of lista) { const l = linha(x); if (n + l.length <= max) { out.push({ x, l }); n += l.length; } }
     return out;
   }
-  const msgs = teto(achadas, (m) => `- [${m.grupo}] ${fmt(m.ts)} ${m.autor_nome ?? "alguém"}: ${comJimmy(String(m.texto).slice(0, 800))}`, 24_000)
+  const msgs = teto(achadas, (m) => `- [${m.grupo}] ${fmt(m.ts)} ${m.autor_nome ?? "alguém"}: ${comJimmy(corta(m.texto, 800))}`, 24_000)
     .sort((a, b) => a.x.ts.localeCompare(b.x.ts));
   const its = teto(
     itens.map((i) => ({ i, n: nota(`${i.titulo} ${i.detalhe ?? ""}`) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n),
-    ({ i }) => `- [${nomes.get(i.jid) ?? "grupo"}] ${fmt(i.ts)} ${i.tipo}: ${i.titulo}${i.detalhe ? " — " + String(i.detalhe).slice(0, 300) : ""}`, 8_000);
+    ({ i }) => `- [${nomes.get(i.jid) ?? "grupo"}] ${fmt(i.ts)} ${i.tipo}: ${i.titulo}${i.detalhe ? " — " + corta(i.detalhe, 300) : ""}`, 8_000);
   const trechos = teto(
     resumos.flatMap((r) => String(r.texto).split("\n").map((l) => l.trim()).filter((l) => l.length > 3)
       .map((l) => ({ r, l, n: nota(l) }))).filter((x) => x.n > 0).sort((a, b) => b.n - a.n),
@@ -1039,7 +1160,7 @@ Deno.serve(async (req) => {
       const [m] = await linhas(`grupo_mensagens?id=eq.${q(String(body.id ?? ""))}&select=id,jid,de_mim,autor`);
       exige(m, "Mensagem não encontrada.");
       const t0 = Date.now();
-      return json({ texto: await transcrever(cfg, m), ms: Date.now() - t0 });
+      return json({ texto: await transcrever({ ...cfg, modelo_audio: body.modelo ? String(body.modelo) : cfg.modelo_audio }, m), ms: Date.now() - t0 });
     }
 
     if (acao === "teste_pergunta") {
@@ -1157,32 +1278,31 @@ Deno.serve(async (req) => {
     if (acao === "perguntar") return json(await perguntar(cfg, body));
 
     if (acao === "midia_link") {
-      const tipo = body.tipo === "video" ? "video" : body.tipo === "imagem" ? "imagem" : "";
-      exige(tipo, "Escolha uma imagem ou um vídeo.");
+      const tipo = (["imagem", "video", "audio"].includes(body.tipo) ? body.tipo : "") as "imagem" | "video" | "audio" | "";
+      exige(tipo, "Escolha uma imagem, um vídeo ou um áudio.");
       const bytes = Math.round(Number(body.bytes));
       exige(bytes > 0, "Arquivo vazio.");
-      exige(bytes <= MIDIA_MAX[tipo as "imagem" | "video"], tipo === "video" ? "O vídeo passa de 50 MB." : "A imagem passa de 10 MB.");
-      const path = `envios/${crypto.randomUUID()}.${tipo === "video" ? "mp4" : "jpg"}`;
+      exige(bytes <= MIDIA_MAX[tipo as "imagem"], tipo === "video" ? "O vídeo passa de 50 MB." : tipo === "audio" ? "O áudio passa de 16 MB." : "A imagem passa de 10 MB.");
+      const ext = tipo === "video" ? "mp4" : tipo === "imagem" ? "jpg" : String(body.ext ?? "").toLowerCase();
+      exige(tipo !== "audio" || AUDIO_EXT[ext], "Esse formato de áudio não serve. Use MP3, OGG/Opus, M4A, AAC, WAV ou WebM.");
+      const path = `envios/${crypto.randomUUID()}.${ext}`;
       const r = await storage(`object/upload/sign/${BUCKET}/${path}`, { method: "POST", body: "{}" });
       exige(r.ok && r.body?.url, `Não consegui preparar o envio do arquivo (${r.status}).`);
-      return json({ ok: true, path, upload: `${SB_URL}/storage/v1${r.body.url}`, publica: publica(path) });
+      const mime = tipo === "video" ? "video/mp4" : tipo === "imagem" ? "image/jpeg" : AUDIO_EXT[ext];
+      return json({ ok: true, path, mime, upload: `${SB_URL}/storage/v1${r.body.url}`, publica: publica(path) });
     }
 
     if (acao === "envio_salvar") {
       const e = lerEnvio(body);
-      if (e.midia_path) {
-        const bytes = await midiaNoAr(e.midia_path);
-        exige(bytes !== null, "O arquivo não terminou de subir. Escolha de novo.");
-        e.midia_bytes = bytes || null;
-      }
+      await conferirArquivos(e.itens);
       const id = body.id ? String(body.id) : null;
       if (id) {
         exige(UUID.test(id), "Envio inválido.");
-        const [antes] = await linhas(`grupo_envios?id=eq.${id}&select=midia_path,enviando_ate`);
+        const [antes] = await linhas(`grupo_envios?id=eq.${id}&select=midia_path,itens,enviando_ate`);
         exige(antes, "Envio não encontrado.");
         exige(!antes.enviando_ate || Date.parse(antes.enviando_ate) < Date.now(), "Esse envio está saindo agora. Espere terminar para editar.");
         await patch(`grupo_envios?id=eq.${id}`, { ...e, ativo: true, ultimo_erro: null, atualizado_em: new Date().toISOString() });
-        if (antes.midia_path && antes.midia_path !== e.midia_path) await apagarMidias([antes.midia_path]);
+        await apagarSemUso(pathsDe(antes));
         return json({ ok: true, id });
       }
       const [novo] = await rest("grupo_envios", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(e) });
@@ -1207,26 +1327,51 @@ Deno.serve(async (req) => {
     if (acao === "envio_remover") {
       const id = String(body.id ?? "");
       exige(UUID.test(id), "Envio inválido.");
-      const apagados = await rest(`grupo_envios?id=eq.${id}&select=midia_path`, { method: "DELETE", headers: { Prefer: "return=representation" } });
-      const paths = (Array.isArray(apagados) ? apagados : []).map((e: any) => e.midia_path).filter(Boolean);
-      if (paths.length) await apagarMidias(paths);
+      const apagados = await rest(`grupo_envios?id=eq.${id}&select=midia_path,itens`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+      await apagarSemUso((Array.isArray(apagados) ? apagados : []).flatMap(pathsDe));
       return json({ ok: true });
     }
 
     if (acao === "envio_teste") {
-      const texto = String(body.texto ?? "").trim();
-      const midia = lerMidia(body.midia);
-      exige(texto || midia, "Escreva a mensagem ou escolha uma imagem ou um vídeo.");
+      const itens = lerItens(body);
+      await conferirArquivos(itens);
       const cabeca = `🧪 *Teste de envio* (é assim que chega nos grupos${body.mencionar !== false ? ", com todos mencionados" : ""})`;
-      if (midia) {
-        exige(await midiaNoAr(midia.path) !== null, "O arquivo não terminou de subir. Escolha de novo.");
-        await enviarTexto(cfg.instancia_avisos, cfg.numero_avisos, `${cabeca}: ${midia.tipo === "video" ? "o vídeo" : "a imagem"} logo abaixo${texto ? ", com a legenda" : ""}.`);
-        const r = await enviarMidia(cfg.instancia_avisos, cfg.numero_avisos, montarTexto(texto), midia);
+      if (itens.length === 1 && itens[0].tipo === "texto") {
+        const r = await enviarTexto(cfg.instancia_avisos, cfg.numero_avisos, `${cabeca}:\n\n${montarTexto(itens[0].texto ?? "")}`);
         exige(r.ok, `Não saiu: ${r.erro}`);
         return json({ ok: true });
       }
-      const r = await enviarTexto(cfg.instancia_avisos, cfg.numero_avisos, `${cabeca}:\n\n${montarTexto(texto)}`);
-      exige(r.ok, `Não saiu: ${r.erro}`);
+      const so = itens[0];
+      await enviarTexto(cfg.instancia_avisos, cfg.numero_avisos, `${cabeca}: ` + (itens.length > 1
+        ? `os ${itens.length} itens logo abaixo, nesta ordem.`
+        : `${so.tipo === "imagem" ? "a imagem" : so.tipo === "video" ? "o vídeo" : "o áudio"} logo abaixo${so.texto ? ", com a legenda" : ""}.`));
+      const falhas: string[] = [];
+      for (let i = 0; i < itens.length; i++) {
+        const r = await enviarItem(cfg.instancia_avisos, cfg.numero_avisos, itens[i], false);
+        if (!r.ok) falhas.push(`${itens.length > 1 ? `item ${i + 1} (${ROTULO[itens[i].tipo]}): ` : ""}${r.erro}`);
+        if (i < itens.length - 1) await espera(1500);
+      }
+      exige(!falhas.length, `Não saiu: ${falhas.join(" | ")}`);
+      return json({ ok: true });
+    }
+
+    if (acao === "lista_salvar") {
+      const nome = corta(String(body.nome ?? "").trim().replace(/\s+/g, " "), 60);
+      exige(nome, "Dê um nome à lista.");
+      const jids = [...new Set<string>((Array.isArray(body.jids) ? body.jids : []).map(String))].filter((j) => JID_GRUPO.test(j));
+      exige(jids.length >= 1 && jids.length <= 50, "Escolha de 1 a 50 grupos.");
+      // mesmo nome = atualiza a lista que já existe
+      const [l] = await rest("grupo_listas?on_conflict=nome", {
+        method: "POST", headers: { Prefer: "return=representation,resolution=merge-duplicates" },
+        body: JSON.stringify({ nome, jids, atualizado_em: new Date().toISOString() }),
+      });
+      return json({ ok: true, lista: { id: l?.id, nome, jids } });
+    }
+
+    if (acao === "lista_remover") {
+      const id = String(body.id ?? "");
+      exige(UUID.test(id), "Lista inválida.");
+      await rest(`grupo_listas?id=eq.${id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
       return json({ ok: true });
     }
 
