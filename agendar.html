@@ -252,9 +252,10 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
       <div class="campos">
         <div class="campo"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" maxlength="120" placeholder="Seu nome e sobrenome"></div>
         <div class="campos__lin">
-          <div class="campo"><label for="zap">WhatsApp</label><input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000"></div>
           <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div>
+          <div class="campo"><label for="nasc">Data de nascimento</label><input id="nasc" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa"></div>
         </div>
+        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000"></div>
         <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" maxlength="200" placeholder="voce@exemplo.com"><small>O convite com o link da reunião vai para este e-mail.</small></div>
         <div class="campos__lin">
           <div class="campo"><label for="cep">CEP</label><input id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></div>
@@ -503,10 +504,11 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
               : d.length > 2 ? "(" + d.slice(0,2) + ") " + d.slice(2) : d;
   });
   /* Desde 06/12/2026 (pedido do Jimmy) a reunião só é marcada com os dados do cadastro de
-     licenciado da iGreen: nome completo, CPF, e-mail, WhatsApp, CEP e endereço. A função
+     licenciado da iGreen: nome completo, CPF, data de nascimento (10/12/2026), e-mail, WhatsApp,
+     CEP e endereço. A função
      agenda confere de novo com as mesmas regras (DadosCadastro). */
   var cad = {
-    cpf: $("#cpf"), cep: $("#cep"), rua: $("#rua"), numero: $("#num"), complemento: $("#compl"),
+    cpf: $("#cpf"), nascimento: $("#nasc"), cep: $("#cep"), rua: $("#rua"), numero: $("#num"), complemento: $("#compl"),
     bairro: $("#bairro"), cidade: $("#cidade"), uf: $("#uf"), aviso: $("#cep-msg")
   };
   DadosCadastro.ligar(cad);
@@ -598,7 +600,7 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
       action: "book", origem: CFG.origem, inicio: slotSel,
       nome: DadosCadastro.nomeCompleto($("#nome").value) || $("#nome").value.trim(),
       whatsapp: zap.value.replace(/\D/g, ""), email: $("#email").value.trim(),
-      cpf: cad.cpf.value, cep: cad.cep.value, rua: cad.rua.value, numero: cad.numero.value,
+      cpf: cad.cpf.value, nascimento: cad.nascimento.value, cep: cad.cep.value, rua: cad.rua.value, numero: cad.numero.value,
       complemento: cad.complemento.value, bairro: cad.bairro.value, cidade: cad.cidade.value, uf: cad.uf.value,
       site: $("#site").value,
       ciente_investimento: !INTEG ? $("#ciente").checked : undefined,

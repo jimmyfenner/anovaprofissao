@@ -230,8 +230,11 @@ Deno.serve(async (req) => {
       // fazer o pré-cadastro se a pessoa não fizer. Lead antigo, sem CPF: as linhas somem.
       const cpfFmt = (c: string) => String(c).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
       const cepFmt = (c: string) => String(c).replace(/^(\d{5})(\d{3})$/, "$1-$2");
+      // data de nascimento desde 10/12/2026 (db/36); lead de antes: a linha some
+      const nascFmt = (n: string) => String(n).slice(0, 10).replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
       const linhasCadastro = L.cpf
-        ? [`CPF: ${cpfFmt(L.cpf)}`, `Endereço: ${L.endereco ?? "—"}`, `${onde} — CEP ${L.cep ? cepFmt(L.cep) : "?"}`]
+        ? [`CPF: ${cpfFmt(L.cpf)}`, L.nascimento ? `Nascimento: ${nascFmt(L.nascimento)}` : null,
+          `Endereço: ${L.endereco ?? "—"}`, `${onde} — CEP ${L.cep ? cepFmt(L.cep) : "?"}`]
         : [null];
 
       const corpoAgenda = [
