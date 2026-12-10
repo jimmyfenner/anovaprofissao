@@ -712,8 +712,12 @@ function rmkCampsRender(){
   if(t) t.addEventListener("click", function(){ rmk.campsTodas = !rmk.campsTodas; rmkCampsRender(); });
 }
 function rmkCampCard(c){
-  var k = rmk.campConta[c.id] || { pendente: 0, na_fila: 0, enviado: 0, falhou: 0, pulado: 0 };
-  var total = k.pendente + k.na_fila + k.enviado + k.falhou + k.pulado || c.total || 0;
+  /* Conta pelas pessoas da campanha, mas nunca abaixo do que a campanha registrou: quem é
+     apagado da lista (pedido de exclusão) some das pessoas e continua tendo recebido. */
+  var kk = rmk.campConta[c.id] || { pendente: 0, na_fila: 0, enviado: 0, falhou: 0, pulado: 0 };
+  var k = { pendente: kk.pendente, na_fila: kk.na_fila, enviado: Math.max(kk.enviado, c.enviados || 0),
+            falhou: Math.max(kk.falhou, c.falhas || 0), pulado: Math.max(kk.pulado, c.pulados || 0) };
+  var total = Math.max(k.pendente + k.na_fila + k.enviado + k.falhou + k.pulado, c.total || 0);
   var feitos = k.enviado + k.falhou;
   var st = RK_STATUS[c.status] || [c.status, ""];
   var prep = rmk.prep[c.id];
