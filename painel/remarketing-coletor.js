@@ -18,7 +18,10 @@
 
    Devolve {fonte, mes, gerado_em, rede_total, pessoas:[...]}. "conhecidos" (id -> {situacao,
    validade, cadastro, ativo, wa}) vem do /remarketing: quem já foi lido e continua na mesma
-   situação não é pedido de novo (só os novos inativos custam pedidos ao Escritório).
+   situação não é pedido de novo (só os novos inativos custam pedidos ao Escritório). No
+   navegador do app do Claude o favorito usa o que guardou da última leitura no localStorage do
+   próprio Escritório (__rmk_conhecidos_v1: id, situação e datas, sem nome nem telefone).
+   tools/remarketing-favorito.mjs imprime o código do favorito para rodar sem a barra de favoritos.
    Sem dependências; o build cola este arquivo no favorito e no /remarketing. */
 async function rmColetar(op) {
   op = op || {};

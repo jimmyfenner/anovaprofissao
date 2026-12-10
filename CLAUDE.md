@@ -1754,6 +1754,15 @@ Turbo e observações que também ficam no Turbo.
 - **Favorito "Atualizar remarketing"** (montado na página a partir de `rmColetar.toString()`): clicado no
   Escritório, abre `/remarketing#escritorio`; a página manda `rmk-pronto` com quem já conhece, recebe
   `rmk-dados` por postMessage (só da origem do Escritório e do `window.opener`) e grava pela função.
+- **Navegador do app do Claude** (UA com `Claude/`): lá o `window.open` não abre aba nova, troca a do
+  Escritório e chega sem `window.opener` (a primeira carga, em 10/12/2026, travou nisso). O favorito então
+  lê na própria aba e leva a lista em `window.name` (`{"rmk":"rmk-dados-v1",...}`) para
+  `/remarketing#escritorio-aba`; a página lê e apaga o `window.name` ao abrir e só grava sozinha se
+  `document.referrer` for o Escritório (senão pede "Gravar a lista"). O mesmo caminho vale quando a janela
+  é bloqueada. Para não reler as licenças, o favorito guarda no localStorage do Escritório
+  `__rmk_conhecidos_v1` (id, situação e datas; sem nome nem telefone) e aceita um pedido
+  `rmk-pedido-v1` com os conhecidos em `window.name`. Sem barra de favoritos no app, o Claude roda o
+  código de `node tools/remarketing-favorito.mjs` na aba do Escritório. Testes: `tests/remarketing.test.mjs`.
 - **Função `remarketing`** (verify_jwt; só quem está em `painel_admins`): `importar` (categoria
   calculada aqui: cancelada, vencida, nunca_ativou, inativa; quem aparece ativo vira `renovou`, quem
   some do mapa fica `fora_da_rede`), `status`, `nota` e `notas_turbo`. As observações vão ao Turbo por

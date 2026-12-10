@@ -8,8 +8,9 @@
 
    Os dados chegam pelo favorito "Atualizar remarketing": clicado dentro do Escritório,
    abre esta página (#escritorio) e manda a rede lida lá (rmColetar, de
-   painel/remarketing-coletor.js, colado pelo build antes deste arquivo). O servidor do
-   site nunca fala com o Escritório.
+   painel/remarketing-coletor.js, colado pelo build antes deste arquivo). No navegador do
+   app do Claude (e se a janela for bloqueada) o favorito lê na própria aba e volta para cá
+   com a lista em window.name (#escritorio-aba). O servidor do site nunca fala com o Escritório.
 
    Usa as funções do painel ($, $$, esc, sb, CFG, DEMO, vista, mostrar, fmtNumero, fmtData,
    TEM_CONVERSA, cvAbrir, cvSeloHtml, cvPedirResumos, cvMotivo...). ES5, sem export. */
@@ -20,6 +21,23 @@ var RMK_CAT = { vencida: "Licença vencida", cancelada: "Cancelada", nunca_ativo
 var RMK_PAGINA = 80;
 
 var rmk = { lista: null, notas: {}, ultima: null, erro: null, aberto: null, mostrar: RMK_PAGINA, carregando: false, importando: null, ponte: null };
+
+/* A lista que chega pela mesma aba (navegador do app do Claude, ou janela bloqueada): o favorito
+   guarda a leitura em window.name e troca a aba do Escritório por esta página (#escritorio-aba).
+   O window.name é lido e apagado logo ao abrir. Só grava sozinho quando a página veio do Escritório
+   (document.referrer); vinda de outro lugar, pede confirmação, porque outro site também consegue
+   deixar algo em window.name antes de mandar para cá. */
+function rmkLerChegada(nome, referrer){
+  if(typeof nome !== "string" || nome.indexOf('{"rmk":"rmk-dados-v1"') !== 0) return null;
+  var o;
+  try { o = JSON.parse(nome); } catch (e) { return null; }
+  if(!o || !o.dados || !Array.isArray(o.dados.pessoas) || !o.dados.pessoas.length) return null;
+  return { dados: o.dados, em: typeof o.em === "number" ? o.em : null, confiavel: String(referrer || "").indexOf(RMK_ESCRITORIO + "/") === 0 };
+}
+var rmkChegada = null;
+try {
+  if(String(window.name || "").indexOf('{"rmk":') === 0){ rmkChegada = rmkLerChegada(window.name, document.referrer); window.name = ""; }
+} catch (e) { window.name = ""; }
 
 /* ---------- função "remarketing" com o login ---------- */
 function fnRmk(action, extra){
@@ -103,6 +121,7 @@ function rmkCarregar(){
     rmk.carregando = false;
     rmkRender();
     rmkPonteAvisarPronto();
+    rmkChegadaTratar();
   });
   return rmk.carregando;
 }
@@ -302,11 +321,30 @@ function rmkReenviarNotas(){
 function rmkFavoritoCorpo(){
   /* tudo aqui roda na página do Escritório: nada do painel existe lá */
   var DESTINO = "https://anovaprofissao.com.br";
+  var GUARDA = "__rmk_conhecidos_v1";          /* localStorage do Escritório: id -> situação e datas (sem nome nem telefone) */
   if(location.hostname !== "escritorio.igreenenergy.com.br"){ alert("Abra o Escritório iGreen (escritorio.igreenenergy.com.br), entre na sua conta e clique de novo no favorito."); return; }
   if(window.__rmkRodando){ alert("A atualização do remarketing já está rodando nesta aba."); return; }
-  var w = window.open(DESTINO + "/remarketing#escritorio", "anp_remarketing");
-  if(!w){ alert("O navegador bloqueou a janela do painel. Permita janelas para este site e clique de novo."); return; }
-  window.__rmkRodando = true;
+  /* o painel pode ter deixado nesta aba (window.name) quem já conhece; qualquer sobra "rmk" é apagada */
+  var pedido = null;
+  try {
+    var nm = String(window.name || "");
+    if(nm.indexOf('{"rmk":') === 0){
+      window.name = "";
+      var o = JSON.parse(nm);
+      if(o && o.rmk === "rmk-pedido-v1" && o.conhecidos && Date.now() - (o.em || 0) < 6 * 3600000) pedido = o.conhecidos;
+    }
+  } catch (e0) { window.name = ""; }
+  var conhecidosDaqui = function(){
+    if(pedido) return pedido;
+    try { return JSON.parse(localStorage.getItem(GUARDA) || "{}") || {}; } catch (e) { return {}; }
+  };
+  var guardar = function(dados){
+    try {
+      var g = {};
+      (dados.pessoas || []).forEach(function(p){ g[p.id] = { situacao: p.situacao, lido: true, validade: p.validade, cadastro: p.cadastro, ativo: p.ativo }; });
+      localStorage.setItem(GUARDA, JSON.stringify(g));
+    } catch (e) {}
+  };
   var caixa = document.createElement("div");
   caixa.setAttribute("style", "position:fixed;right:16px;bottom:16px;z-index:2147483647;max-width:320px;background:#0B1A13;color:#E8F2EC;border:1px solid #34DB8B;border-radius:10px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)");
   document.body.appendChild(caixa);
@@ -318,6 +356,31 @@ function rmkFavoritoCorpo(){
     if(fim){ setTimeout(function(){ if(caixa.parentNode) caixa.parentNode.removeChild(caixa); }, 15000); }
   };
   var ETAPAS = { rede: "Lendo a sua rede", licencas: "Lendo a validade das licenças", whatsapp: "Lendo os WhatsApps" };
+  var passo = function(x){ return (ETAPAS[x.etapa] || "Lendo") + (x.total > 1 ? ": " + x.feitos + " de " + x.total : "…") + (x.pausa ? " (o Escritório pediu uma pausa, já volta)" : ""); };
+
+  /* Na mesma aba: lê aqui, guarda a lista em window.name e troca esta aba pelo painel, que lê e apaga
+     o window.name ao abrir. É o caminho do navegador do app do Claude, onde abrir outra aba troca esta
+     (e a ligação entre as duas se perde), e o de reserva quando o navegador bloqueia a janela. */
+  function naMesmaAba(){
+    window.__rmkRodando = true;
+    mostra("Lendo a sua rede…");
+    rmColetar({ conhecidos: conhecidosDaqui(), progresso: function(x){
+      mostra(passo(x) + ". Não feche esta aba: no fim ela vai sozinha para o painel.");
+    } }).then(function(dados){
+      guardar(dados);
+      mostra("Levando a lista para o painel…");
+      window.name = JSON.stringify({ rmk: "rmk-dados-v1", em: Date.now(), dados: dados });
+      location.href = DESTINO + "/remarketing#escritorio-aba";
+    }).catch(function(er){
+      window.__rmkRodando = false;
+      mostra(String(er && er.message || er), true);
+    });
+  }
+  if(pedido || /\bClaude\/\d/.test(navigator.userAgent)){ naMesmaAba(); return; }
+
+  var w = window.open(DESTINO + "/remarketing#escritorio", "anp_remarketing");
+  if(!w){ naMesmaAba(); return; }
+  window.__rmkRodando = true;
   mostra("Esperando o painel abrir (entre lá se ele pedir)…");
   var comecou = false;
   var desiste = setTimeout(function(){ if(!comecou){ window.__rmkRodando = false; mostra("O painel não respondeu. Entre no painel (anovaprofissao.com.br/remarketing) e clique no favorito de novo.", true); } }, 180000);
@@ -327,10 +390,11 @@ function rmkFavoritoCorpo(){
     if(d.tipo === "rmk-pronto" && !comecou){
       comecou = true; clearTimeout(desiste);
       rmColetar({ conhecidos: d.conhecidos || {}, progresso: function(x){
-        var t = (ETAPAS[x.etapa] || "Lendo") + (x.total > 1 ? ": " + x.feitos + " de " + x.total : "…") + (x.pausa ? " (o Escritório pediu uma pausa, já volta)" : "");
+        var t = passo(x);
         mostra(t + ". Deixe esta aba e a do painel abertas.");
         try { w.postMessage({ tipo: "rmk-progresso", texto: t }, DESTINO); } catch (er) {}
       } }).then(function(dados){
+        guardar(dados);
         mostra("Enviando para o painel…");
         w.postMessage({ tipo: "rmk-dados", dados: dados }, DESTINO);
       }).catch(function(er){
@@ -375,29 +439,56 @@ window.addEventListener("message", function(e){
   if(d.tipo === "rmk-dados" && rmk.ponte === "lendo"){
     rmk.ponte = "gravando";
     rmkPonteMostra("Gravando a lista…");
-    fnRmk("importar", { dados: d.dados }).then(function(r){
+    rmkImportar(d.dados).then(function(res){
       var abre = window.opener && !window.opener.closed ? window.opener : null;
-      if(r.error){
-        rmk.ponte = null;
-        rmkPonteMostra("Não gravou: " + r.error, "erro");
-        if(abre) abre.postMessage({ tipo: "rmk-falhou", texto: "O painel não gravou: " + r.error }, RMK_ESCRITORIO);
-        return;
-      }
-      var pc = r.por_categoria || {};
-      var t = "Pronto: " + r.total + " pessoas sem licença ativa (" + (pc.vencida || 0) + " vencidas, " + (pc.cancelada || 0) + " canceladas, " + (pc.nunca_ativou || 0) + " nunca ativaram)" +
-        (r.novos ? ", " + r.novos + " novas" : "") + (r.renovaram ? ", " + r.renovaram + " renovaram" : "") + ".";
-      rmk.ponte = "feito";
-      rmkPonteMostra(t, "ok");
-      if(abre) abre.postMessage({ tipo: "rmk-importado", texto: t }, RMK_ESCRITORIO);
-      history.replaceState(null, "", location.pathname);
-      rmkCarregar();
+      rmk.ponte = res.ok ? "feito" : null;
+      rmkPonteMostra(res.texto, res.ok ? "ok" : "erro");
+      if(abre) abre.postMessage({ tipo: res.ok ? "rmk-importado" : "rmk-falhou", texto: res.ok ? res.texto : "O painel não gravou: " + res.erro }, RMK_ESCRITORIO);
+      if(res.ok){ history.replaceState(null, "", location.pathname); rmkCarregar(); }
     });
   }
 });
+function rmkImportar(dados){
+  return fnRmk("importar", { dados: dados }).then(function(r){
+    if(r.error) return { ok: false, erro: r.error, texto: "Não gravou: " + r.error };
+    var pc = r.por_categoria || {};
+    var t = "Pronto: " + r.total + " pessoas sem licença ativa (" + (pc.vencida || 0) + " vencidas, " + (pc.cancelada || 0) + " canceladas, " + (pc.nunca_ativou || 0) + " nunca ativaram)" +
+      (r.novos ? ", " + r.novos + " novas" : "") + (r.renovaram ? ", " + r.renovaram + " renovaram" : "") + ".";
+    return { ok: true, texto: t };
+  });
+}
+function rmkChegadaGravar(){
+  var c = rmkChegada;
+  if(!c || rmk.ponte === "gravando") return;
+  rmkChegada = null;
+  rmk.ponte = "gravando";
+  rmkPonteMostra("Gravando a lista que veio do Escritório (" + c.dados.pessoas.length.toLocaleString("pt-BR") + " pessoas)…");
+  rmkImportar(c.dados).then(function(res){
+    rmk.ponte = res.ok ? "feito" : null;
+    rmkPonteMostra(res.texto, res.ok ? "ok" : "erro");
+    if(location.hash === "#escritorio-aba") history.replaceState(null, "", location.pathname);
+    if(res.ok) rmkCarregar();
+  });
+}
+function rmkChegadaTratar(){
+  if(!rmkChegada || rmk.ponte === "gravando") return;
+  if(rmkChegada.confiavel){ rmkChegadaGravar(); return; }
+  var c = rmkChegada, el = $("#rmk-ponte");
+  var quando = c.em ? " (lida em " + new Date(c.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ")" : "";
+  el.className = "aviso";
+  el.innerHTML = "";
+  el.appendChild(document.createTextNode("Chegou nesta aba uma lista do Escritório com " + c.dados.pessoas.length.toLocaleString("pt-BR") + " pessoas" + quando +
+    ", mas esta página não foi aberta pelo Escritório. Só grave se foi você quem atualizou agora. "));
+  var g = document.createElement("button"); g.type = "button"; g.className = "btn btn--sm btn--primary"; g.textContent = "Gravar a lista";
+  g.addEventListener("click", rmkChegadaGravar);
+  var x = document.createElement("button"); x.type = "button"; x.className = "btn btn--sm"; x.textContent = "Descartar";
+  x.addEventListener("click", function(){ rmkChegada = null; rmkPonteMostra(""); if(location.hash === "#escritorio-aba") history.replaceState(null, "", location.pathname); });
+  el.appendChild(g); el.appendChild(document.createTextNode(" ")); el.appendChild(x);
+}
 
 /* ---------- abrir a tela ---------- */
 function rmkAbrir(){
-  if(!rmk.lista) rmkCarregar(); else { rmkRender(); rmkPonteAvisarPronto(); }
+  if(!rmk.lista) rmkCarregar(); else { rmkRender(); rmkPonteAvisarPronto(); rmkChegadaTratar(); }
   rmkReenviarNotas();
   var a = $("#rmk-favorito");
   if(a && !a.getAttribute("data-pronto")){ a.setAttribute("href", rmkFavoritoHref()); a.setAttribute("data-pronto", "1"); }
