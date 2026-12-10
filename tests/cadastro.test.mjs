@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import vm from "node:vm";
 import {
-  conferirCadastro, cpfValido, mascaraCep, mascaraCpf, nomeCompleto, soDigitos,
+  conferirCadastro, conferirNascimento, cpfValido, mascaraCep, mascaraCpf, mascaraData, nomeCompleto, soDigitos,
 } from "../supabase/functions/_shared/cadastro.mjs";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -26,7 +26,7 @@ function cpfDe(nove) {
 }
 const CPF = cpfDe("314159265");
 
-const ENDERECO = { cpf: mascaraCpf(CPF), cep: "01310-100", rua: "Avenida  Paulista ", numero: "1000",
+const ENDERECO = { cpf: mascaraCpf(CPF), nascimento: "07/03/1990", cep: "01310-100", rua: "Avenida  Paulista ", numero: "1000",
   complemento: "", bairro: "Bela Vista", cidade: "São Paulo", uf: "sp" };
 
 test("CPF: dígitos verificadores, com ou sem máscara", () => {
@@ -56,10 +56,29 @@ test("nome completo: nome e sobrenome", () => {
   assert.equal(nomeCompleto(""), null);
 });
 
+test("data de nascimento: máscara, data que existe e maior de 18", () => {
+  // 10/12/2026 às 12h de Brasília
+  const HOJE = new Date(Date.UTC(2026, 11, 10, 15));
+  assert.equal(mascaraData("0703"), "07/03");
+  assert.equal(mascaraData("07031990999"), "07/03/1990");
+  assert.deepEqual(conferirNascimento("07/03/1990", HOJE), { iso: "1990-03-07" });
+  assert.deepEqual(conferirNascimento("07031990", HOJE), { iso: "1990-03-07" });
+  assert.deepEqual(conferirNascimento("1990-03-07", HOJE), { iso: "1990-03-07" });
+  assert.ok(conferirNascimento("31/02/1990", HOJE).erro, "31 de fevereiro não existe");
+  assert.ok(conferirNascimento("07/13/1990", HOJE).erro);
+  assert.ok(conferirNascimento("07/03/90", HOJE).erro);
+  assert.ok(conferirNascimento("", HOJE).erro);
+  assert.ok(conferirNascimento("01/01/1900", HOJE).erro, "mais de 110 anos");
+  // 18 anos completos no dia do aniversário, não um dia antes
+  assert.deepEqual(conferirNascimento("10/12/2008", HOJE), { iso: "2008-12-10" });
+  assert.match(conferirNascimento("11/12/2008", HOJE).erro, /maiores de 18/);
+  assert.match(conferirNascimento("01/01/2030", HOJE).erro, /Confira/);
+});
+
 test("conferirCadastro: devolve só dígitos e o endereço montado", () => {
   assert.deepEqual(conferirCadastro(ENDERECO), {
     ok: true,
-    dados: { cpf: CPF, cep: "01310100", endereco: "Avenida Paulista, 1000, Bela Vista", cidade: "São Paulo", uf: "SP" },
+    dados: { cpf: CPF, nascimento: "1990-03-07", cep: "01310100", endereco: "Avenida Paulista, 1000, Bela Vista", cidade: "São Paulo", uf: "SP" },
   });
   const comCompl = conferirCadastro({ ...ENDERECO, complemento: "apto 4" });
   assert.equal(comCompl.dados.endereco, "Avenida Paulista, 1000, apto 4, Bela Vista");
@@ -68,6 +87,7 @@ test("conferirCadastro: devolve só dígitos e o endereço montado", () => {
 test("conferirCadastro: aponta o primeiro campo com problema", () => {
   const campo = (mudanca) => conferirCadastro({ ...ENDERECO, ...mudanca }).campo;
   assert.equal(campo({ cpf: "000.000.000-00" }), "cpf");
+  assert.equal(campo({ nascimento: "" }), "nascimento");
   assert.equal(campo({ cep: "0131" }), "cep");
   assert.equal(campo({ rua: "" }), "rua");
   assert.equal(campo({ numero: " " }), "numero");

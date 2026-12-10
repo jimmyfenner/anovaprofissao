@@ -1,9 +1,9 @@
 /* Parte do navegador do window.DadosCadastro (o build junta este arquivo às regras de
    supabase/functions/_shared/cadastro.mjs, dentro da mesma função; ver build.js).
 
-   ligar(c) põe máscara no CPF e no CEP, deixa a UF em maiúsculas e, com o CEP completo,
+   ligar(c) põe máscara no CPF, na data de nascimento (dd/mm/aaaa) e no CEP, deixa a UF em maiúsculas e, com o CEP completo,
    busca rua, bairro, cidade e UF no ViaCEP (só o CEP vai para lá). Se o serviço falhar,
-   a pessoa digita. c = { cpf, cep, rua, numero, complemento, bairro, cidade, uf, aviso },
+   a pessoa digita. c = { cpf, nascimento, cep, rua, numero, complemento, bairro, cidade, uf, aviso },
    todos elementos; aviso (opcional) é o parágrafo que diz o que aconteceu com o CEP.
 
    ler(c) devolve o resultado de conferirCadastro com o que está nos campos. */
@@ -48,6 +48,12 @@ function ligar(c) {
     var m = mascaraCpf(c.cpf.value);
     if (m !== c.cpf.value) c.cpf.value = m;
   });
+  if (c.nascimento) {
+    c.nascimento.addEventListener("input", function () {
+      var m = mascaraData(c.nascimento.value);
+      if (m !== c.nascimento.value) c.nascimento.value = m;
+    });
+  }
   c.cep.addEventListener("input", function () {
     var m = mascaraCep(c.cep.value);
     if (m !== c.cep.value) c.cep.value = m;
@@ -64,7 +70,7 @@ function ligar(c) {
 
 function ler(c) {
   return conferirCadastro({
-    cpf: c.cpf.value, cep: c.cep.value, rua: c.rua.value, numero: c.numero.value,
+    cpf: c.cpf.value, nascimento: c.nascimento ? c.nascimento.value : "", cep: c.cep.value, rua: c.rua.value, numero: c.numero.value,
     complemento: c.complemento ? c.complemento.value : "", bairro: c.bairro.value,
     cidade: c.cidade.value, uf: c.uf.value,
   });

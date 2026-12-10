@@ -1357,8 +1357,9 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Como está no seu documento" maxlength="120"></div>
       <div class="cdbox__lin">
         <div class="field"><label for="cd-cpf">CPF</label><input id="cd-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"></div>
-        <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="40"></div>
+        <div class="field"><label for="cd-nasc">Data de nascimento</label><input id="cd-nasc" type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" maxlength="10"></div>
       </div>
+      <div class="field"><label for="cd-zap">WhatsApp</label><input id="cd-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="40"></div>
       <div class="field"><label for="cd-email">E-mail</label><input id="cd-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="160"></div>
       <div class="cdbox__lin cdbox__lin--cep">
         <div class="field"><label for="cd-cep">CEP</label><input id="cd-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div>
@@ -1913,7 +1914,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     var modal = $("#cdmodal");
     if(!modal) return;
     var f = {
-      nome: $("#cd-nome"), cpf: $("#cd-cpf"), zap: $("#cd-zap"), email: $("#cd-email"),
+      nome: $("#cd-nome"), cpf: $("#cd-cpf"), nascimento: $("#cd-nasc"), zap: $("#cd-zap"), email: $("#cd-email"),
       cep: $("#cd-cep"), rua: $("#cd-rua"), numero: $("#cd-num"), complemento: $("#cd-compl"),
       bairro: $("#cd-bairro"), cidade: $("#cd-cidade"), uf: $("#cd-uf"), aviso: $("#cd-cep-msg")
     };
@@ -1981,6 +1982,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
         whatsapp_e164: d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d,
         tipo: "direto",
         cpf: cad.dados.cpf,
+        nascimento: cad.dados.nascimento,
         cep: cad.dados.cep,
         endereco: cad.dados.endereco,
         cidade: cad.dados.cidade,
@@ -2167,9 +2169,10 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
           campo("f-nome", "Nome completo", 'autocomplete="name" placeholder="Nome e sobrenome"')+
           campo("f-zap", "WhatsApp", 'inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"').replace('type="text"', 'type="tel"')+
         '</div>'+
+        campo("f-email", "E-mail", 'inputmode="email" autocomplete="email" placeholder="voce@email.com"').replace('type="text"', 'type="email"')+
         '<div class="fields fields--2">'+
-          campo("f-email", "E-mail", 'inputmode="email" autocomplete="email" placeholder="voce@email.com"').replace('type="text"', 'type="email"')+
           campo("f-cpf", "CPF", 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"')+
+          campo("f-nasc", "Data de nascimento", 'inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" maxlength="10"')+
         '</div>'+
         '<div class="fields fields--2">'+
           '<div class="field"><label for="f-cep">CEP</label><input id="f-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">'+
@@ -2195,7 +2198,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       '<div class="quiz__nav"><button class="btn btn--primary btn--block" id="f-go" type="button" disabled>Ver meu resultado</button></div>';
 
     var c = {
-      nome: $("#f-nome"), zap: $("#f-zap"), email: $("#f-email"), cpf: $("#f-cpf"),
+      nome: $("#f-nome"), zap: $("#f-zap"), email: $("#f-email"), cpf: $("#f-cpf"), nascimento: $("#f-nasc"),
       cep: $("#f-cep"), rua: $("#f-rua"), numero: $("#f-num"), complemento: $("#f-compl"),
       bairro: $("#f-bairro"), cidade: $("#f-cidade"), uf: $("#f-uf"), aviso: $("#f-cep-msg")
     };
@@ -2232,6 +2235,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       respostas.whatsapp = c.zap.value.trim();
       respostas.email = email.slice(0, 160);
       respostas.cpf = cad.dados.cpf;
+      respostas.nascimento = cad.dados.nascimento;
       respostas.cep = cad.dados.cep;
       respostas.endereco = cad.dados.endereco;
       respostas.cidade = cad.dados.cidade;
@@ -2264,6 +2268,7 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       whatsapp_e164: d ? (d.indexOf("55") === 0 && d.length >= 12 ? d : "55" + d) : null,
       email: respostas.email,
       cpf: respostas.cpf,
+      nascimento: respostas.nascimento,
       cep: respostas.cep,
       endereco: respostas.endereco,
       cidade: respostas.cidade,

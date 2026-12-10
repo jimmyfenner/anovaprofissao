@@ -11,7 +11,7 @@
 // "whatsapp" quando o lead é gravado, e isso só acontece depois que o evento existe.
 // Implantar com --no-verify-jwt: o site chama com a chave anon.
 // Desde 06/12/2026 a reunião só é marcada com os dados do cadastro de licenciado da
-// iGreen (nome completo, CPF, CEP e endereço), conferidos com as mesmas regras da página
+// iGreen (nome completo, CPF, data de nascimento desde 10/12/2026, CEP e endereço), conferidos com as mesmas regras da página
 // (_shared/cadastro.mjs). Eles vão para o lead, nunca para a descrição do evento, que o
 // convidado também vê.
 
@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Informe um e-mail válido: o convite vai para ele." }, 400);
       if (digitos.length < 10 || digitos.length > 11) return json({ error: "Informe o WhatsApp com DDD." }, 400);
       const cad = conferirCadastro({
-        cpf: body.cpf, cep: body.cep, rua: body.rua, numero: body.numero, complemento: body.complemento,
+        cpf: body.cpf, nascimento: body.nascimento, cep: body.cep, rua: body.rua, numero: body.numero, complemento: body.complemento,
         bairro: body.bairro, cidade: body.cidade, uf: body.uf,
       });
       if (!cad.ok || !cad.dados) return json({ error: cad.erro, campo: cad.campo }, 400);
@@ -282,7 +282,7 @@ Deno.serve(async (req) => {
       const lead = {
         nome, email,
         whatsapp: fone(e164), whatsapp_e164: e164,
-        cpf: cad.dados.cpf, cep: cad.dados.cep, endereco: cad.dados.endereco,
+        cpf: cad.dados.cpf, nascimento: cad.dados.nascimento, cep: cad.dados.cep, endereco: cad.dados.endereco,
         cidade: cad.dados.cidade, uf: cad.dados.uf,
         tipo: "agendamento",
         solucao: cfg.solucao,

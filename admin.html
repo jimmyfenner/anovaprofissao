@@ -1612,6 +1612,7 @@ function detalhe(l){
       campo(l.id, "whatsapp", "WhatsApp", l.whatsapp)+
       campo(l.id, "email", "E-mail", l.email)+
       (l.cpf ? linha("CPF", fmtCpf(l.cpf)) : "")+
+      (l.nascimento ? linha("Nascimento", fmtData(l.nascimento)) : "")+
       (l.endereco ? linha("Endereço", l.endereco) : "")+
       (l.cep ? linha("CEP", fmtCep(l.cep)) : "")+
       campo(l.id, "cidade", "Cidade", l.cidade)+
@@ -1663,9 +1664,11 @@ function linha(k,v){ return '<div class="dl__r"><dt>'+k+'</dt><dd>'+esc(v||"—"
 // dados do cadastro direto do querovendercarregador (db/33): guardados só com os dígitos
 function fmtCpf(c){ return String(c||"").replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"); }
 function fmtCep(c){ return String(c||"").replace(/^(\d{5})(\d{3})$/, "$1-$2"); }
+// data de nascimento (db/36, 10/12/2026): "aaaa-mm-dd" no banco
+function fmtData(n){ return String(n||"").slice(0,10).replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1"); }
 function textoCadastro(l){
-  return ["Nome: " + (l.nome||""), "CPF: " + fmtCpf(l.cpf), "E-mail: " + (l.email||""), "WhatsApp: " + (l.whatsapp||""),
-          "CEP: " + fmtCep(l.cep), "Endereço: " + (l.endereco||""), "Cidade: " + (l.cidade||"") + (l.uf ? "/" + l.uf : "")].join("\n");
+  return ["Nome: " + (l.nome||""), "CPF: " + fmtCpf(l.cpf)].concat(l.nascimento ? ["Data de nascimento: " + fmtData(l.nascimento)] : []).concat(["E-mail: " + (l.email||""), "WhatsApp: " + (l.whatsapp||""),
+          "CEP: " + fmtCep(l.cep), "Endereço: " + (l.endereco||""), "Cidade: " + (l.cidade||"") + (l.uf ? "/" + l.uf : "")]).join("\n");
 }
 
 /* Identificação é corrigível — nome trocado pelo corretor, DDD faltando, e-mail
@@ -1764,7 +1767,7 @@ function salvarNota(id, texto){
 
 /* ---------- CSV ---------- */
 $("#btn-csv").addEventListener("click", function(){
-  var cols = ["criado_em","nome","whatsapp","email","cpf","cep","endereco","cidade","uf","status","objetivo","tempo","experiencia","solucao","perfil","momento","video_pct","contatado_em","utm_source","utm_medium","utm_campaign","utm_term","utm_content","referrer","device","anotacoes"];
+  var cols = ["criado_em","nome","whatsapp","email","cpf","nascimento","cep","endereco","cidade","uf","status","objetivo","tempo","experiencia","solucao","perfil","momento","video_pct","contatado_em","utm_source","utm_medium","utm_campaign","utm_term","utm_content","referrer","device","anotacoes"];
   var linhas = [cols.join(";")].concat(filtrados().map(function(l){
     return cols.map(function(c){ return '"'+String(l[c]==null?"":l[c]).replace(/"/g,'""')+'"'; }).join(";");
   }));
