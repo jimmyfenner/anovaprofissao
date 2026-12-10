@@ -170,6 +170,26 @@ p{margin:0}
 .rmk-notas small{display:block;margin-top:.35rem;font-family:var(--mono);font-size:.68rem;color:var(--muted-dim)}
 .rmk-pend{color:#E0A83C}
 .rmk-mais{display:block;margin:1rem auto}
+/* fluxos em massa (db/38) */
+.rmk-camps{margin-top:1rem}
+.rmk-camps .dsp__info b{color:var(--muted);font-weight:500}
+.rmk-camps__quem{list-style:none;margin:.6rem 0 0;padding:0;font-size:.8rem;color:var(--muted);line-height:1.6}
+.rmk-camps__quem span{color:var(--muted-dim)}
+.pill--msg.is-falhou{color:var(--st-perdido);border-color:rgba(196,120,90,.4);background:rgba(196,120,90,.08)}
+.rk-dias{display:flex;flex-wrap:wrap;gap:.35rem}
+.rk-dias .chip{min-width:3.1em;text-align:center}
+.rk-horas{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.88rem;color:var(--muted)}
+.rk-horas .inp{width:auto}
+.rk-prog{margin-top:1rem}
+.rk-prog .dsp__barra{margin-top:.5rem}
+body.tem-rmksel main{padding-bottom:4.5rem}
+/* olho: ocultado fica esmaecido e vai para o fim da lista */
+.rmk-olho{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:.4rem;padding:0;border:0;border-radius:8px;background:none;color:var(--muted-dim);cursor:pointer;transition:color .15s,background .15s}
+.rmk-olho:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.rmk-olho[aria-pressed="true"]{color:#E0A83C}
+.lead.is-oculto .lead__linha{opacity:.38;transition:opacity .15s}
+.lead.is-oculto .lead__linha:hover,.lead.is-oculto.is-open .lead__linha{opacity:.8}
+.lead.is-oculto.is-novo .lead__linha{box-shadow:none}
 .src{font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:.28em .55em;white-space:nowrap}
 @media(max-width:700px){.lead__when,.src{display:none}}
 
@@ -972,6 +992,12 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
         <div class="stat"><dt>Já contatados</dt><dd id="rmk-n-cont">—</dd></div>
         <div class="stat"><dt>Renovaram</dt><dd id="rmk-n-renov">—</dd></div>
       </dl>
+      <div class="box rmk-camps hidden" id="rmk-camps">
+        <div class="dsp-cab"><h2>Fluxos em massa</h2>
+          <button class="btn btn--sm" type="button" id="rmk-camps-atualizar">Atualizar</button></div>
+        <p class="sub">Cada campanha anda no iGreen Turbo: uma pessoa por vez, com espera sorteada entre uma e a próxima, só nos dias e horários marcados. Também aparece na tela Campanhas do Turbo.</p>
+        <div id="rmk-camps-lista"></div>
+      </div>
       <div class="filters rmk-fil">
         <input class="inp" id="rmk-busca" type="search" placeholder="Buscar por nome, cidade, telefone ou patrocinador">
         <select class="inp" id="rmk-cat" aria-label="Situação da licença">
@@ -1002,6 +1028,11 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
           <option value="com">Com WhatsApp</option>
           <option value="sem">Sem WhatsApp</option>
         </select>
+        <select class="inp" id="rmk-ver" aria-label="Ocultados">
+          <option value="">Exibidos e ocultados</option>
+          <option value="exibidos">Só os exibidos</option>
+          <option value="ocultados">Só os ocultados</option>
+        </select>
         <select class="inp" id="rmk-ordem" aria-label="Ordem">
           <option value="recentes">Venceu há menos tempo</option>
           <option value="antigas">Venceu há mais tempo</option>
@@ -1009,6 +1040,10 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
           <option value="clientes">Mais clientes ativos</option>
           <option value="nome">Nome</option>
         </select>
+        <span class="selacts">
+          <button class="btn btn--sm" type="button" id="rmk-sel-todos">Selecionar os 0 da lista</button>
+          <button class="btn btn--sm hidden" type="button" id="rmk-sel-limpar">Limpar seleção</button>
+        </span>
         <span class="count" id="rmk-contador"></span>
       </div>
       <div class="list" id="rmk-lista"></div>
@@ -1023,6 +1058,54 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
     <span class="selbar__n" id="selbar-n"></span>
     <button class="btn btn--primary btn--sm" type="button" id="selbar-ir">Escrever mensagem</button>
     <button class="btn btn--sm selbar__x" type="button" id="selbar-x" aria-label="Limpar seleção" title="Limpar seleção">✕</button>
+  </div>
+
+  <div class="selbar hidden" id="rmk-selbar" role="region" aria-label="Pessoas selecionadas no remarketing">
+    <span class="selbar__n" id="rmk-selbar-n"></span>
+    <button class="btn btn--sm" type="button" id="rmk-selbar-ocultar">Ocultar</button>
+    <button class="btn btn--primary btn--sm" type="button" id="rmk-selbar-ir">Disparar fluxo</button>
+    <button class="btn btn--sm selbar__x" type="button" id="rmk-selbar-x" aria-label="Limpar seleção" title="Limpar seleção">✕</button>
+  </div>
+
+  <!-- Fluxo em massa no remarketing (db/38, painel/remarketing-ui.js) -->
+  <div class="anp-modal hidden" id="rk-comp">
+    <div class="box modal__box" role="dialog" aria-modal="true" aria-labelledby="rk-tit">
+      <div class="modal__top">
+        <div><h2 id="rk-tit">Fluxo em massa</h2><p class="sub" id="rk-sub"></p></div>
+        <button class="btn btn--sm" type="button" id="rk-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <div class="campo"><label for="rk-fluxo">Fluxo do iGreen Turbo</label>
+        <select class="inp" id="rk-fluxo"><option value="">Carregando…</option></select>
+        <span class="dica" id="rk-fluxo-dica"></span></div>
+      <div class="campo"><label for="rk-inst">Sai pelo número</label>
+        <select class="inp" id="rk-inst"></select>
+        <span class="dica" id="rk-inst-dica"></span></div>
+      <div class="campo"><label for="rk-nome">Nome da campanha</label>
+        <input class="inp" id="rk-nome" maxlength="200" autocomplete="off"></div>
+      <div class="campo"><label>Espera entre uma pessoa e a próxima</label>
+        <p class="cp-linha">Sorteada entre <input class="inp cp-num" id="rk-min" type="number" min="0.5" max="120" step="0.5" inputmode="decimal" aria-label="Espera mínima em minutos"> e <input class="inp cp-num" id="rk-max" type="number" min="0.5" max="120" step="0.5" inputmode="decimal" aria-label="Espera máxima em minutos"> minutos, de novo para cada pessoa.</p></div>
+      <div class="campo"><label>Dias e horário de envio</label>
+        <div class="rk-dias" id="rk-dias" role="group" aria-label="Dias da semana"></div>
+        <div class="rk-horas">das <select class="inp" id="rk-hi" aria-label="Começa às"></select> às <select class="inp" id="rk-hf" aria-label="Termina às"></select> <small>horário de Brasília</small></div></div>
+      <div class="campo"><label>Começar</label>
+        <div class="cp-quando">
+          <label class="cp-chk"><input type="radio" name="rk-quando" id="rk-agora" checked><span>Assim que estiver pronta</span></label>
+          <label class="cp-chk"><input type="radio" name="rk-quando" id="rk-depois"><span>Agendar</span></label>
+          <span class="cp-ag hidden" id="rk-ag">
+            <input class="inp" type="date" id="rk-data" aria-label="Dia">
+            <input class="inp" type="time" id="rk-hora" aria-label="Hora">
+            <small>horário de Brasília</small>
+          </span>
+        </div></div>
+      <p class="dica" id="rk-est"></p>
+      <p class="dica">Quem está como Novo passa para Contatado quando o fluxo sair. Quem não tem WhatsApp, renovou ou já espera outra campanha fica de fora.</p>
+      <div class="rk-prog hidden" id="rk-prog"><p class="dica" id="rk-prog-t"></p><div class="dsp__barra" aria-hidden="true"><i id="rk-prog-b" style="width:0"></i></div></div>
+      <div class="acts modal__acts" id="rk-acts">
+        <button class="btn btn--sm" type="button" id="rk-cancelar">Cancelar</button>
+        <button class="btn btn--primary" type="button" id="rk-enviar">Disparar</button>
+      </div>
+      <div id="rk-msg"></div>
+    </div>
   </div>
 
   <div class="anp-modal hidden" id="lf">
@@ -1899,6 +1982,7 @@ function mostrar(v){
   if(v === "remarketing" && typeof rmkAbrir === "function"){ rmkAbrir(); }
   if(v === "leads"){ render(); carregarSelos(); }   // a fila andou enquanto a lista estava escondida
   else atualizaSelecao();   // a barra de seleção só aparece na lista
+  if(typeof rmkSelAtualiza === "function") rmkSelAtualiza();
 }
 $("#btn-disp").addEventListener("click", function(){ mostrar(vista === "disp" ? "leads" : "disp"); });
 $("#btn-lic").addEventListener("click",  function(){ mostrar(vista === "lic" ? "leads" : "lic"); });
@@ -3564,6 +3648,7 @@ function demoDisp(acao, x){
 /* Remarketing de licenciados (painel/remarketing-coletor.js e painel/remarketing-ui.js), colado
    pelo build.js: o leitor do Escritório entra no favorito "Atualizar remarketing". */
 /*@@RMK_COLETOR@@*/
+/*@@CAMPANHA@@*/
 /*@@REMARKETING_UI@@*/
 
 /* ---------- utilidades ---------- */

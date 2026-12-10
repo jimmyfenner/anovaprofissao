@@ -20,7 +20,8 @@ var RMK_STATUS = { novo: "Novo", contatado: "Contatado", em_conversa: "Em conver
 var RMK_CAT = { vencida: "Licença vencida", cancelada: "Cancelada", nunca_ativou: "Nunca ativou", inativa: "Inativa", renovou: "Renovou" };
 var RMK_PAGINA = 80;
 
-var rmk = { lista: null, notas: {}, ultima: null, erro: null, aberto: null, mostrar: RMK_PAGINA, carregando: false, importando: null, ponte: null };
+var rmk = { lista: null, notas: {}, ultima: null, erro: null, aberto: null, mostrar: RMK_PAGINA, carregando: false, importando: null, ponte: null,
+            sel: {}, camps: null, campPorId: {}, campPessoas: {}, campConta: {}, campsErro: null, campsTodas: false, prep: {}, sincronizando: false, campTimer: null };
 
 /* A lista que chega pela mesma aba (navegador do app do Claude, ou janela bloqueada): o favorito
    guarda a leitura em window.name e troca a aba do Escritório por esta página (#escritorio-aba).
@@ -104,7 +105,8 @@ function rmkCarregar(){
   rmk.carregando = Promise.all([
     pagina(0),
     sb.from("remarketing_notas").select("*").order("criado_em", {ascending: false}).limit(5000),
-    sb.from("remarketing_importacoes").select("*").order("feito_em", {ascending: false}).limit(1)
+    sb.from("remarketing_importacoes").select("*").order("feito_em", {ascending: false}).limit(1),
+    rmkCarregarCamps()
   ]).then(function(rs){
     rmk.lista = rs[0];
     if(rs[1].error) throw rs[1].error;
@@ -112,6 +114,7 @@ function rmkCarregar(){
     (rs[1].data || []).forEach(function(n){ (rmk.notas[n.idconsultor] = rmk.notas[n.idconsultor] || []).push(n); });
     rmk.ultima = (rs[2].data || [])[0] || null;
     rmk.erro = null;
+    rmkCampsAplicar();
   }).catch(function(e){
     console.error(e);
     rmk.lista = rmk.lista || [];
@@ -122,6 +125,7 @@ function rmkCarregar(){
     rmkRender();
     rmkPonteAvisarPronto();
     rmkChegadaTratar();
+    rmkCampsSync();
   });
   return rmk.carregando;
 }
@@ -129,7 +133,7 @@ function rmkCarregar(){
 /* ---------- filtros ---------- */
 function rmkFiltrados(){
   var q = $("#rmk-busca").value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-  var cat = $("#rmk-cat").value, quem = $("#rmk-quem").value, st = $("#rmk-status").value, zap = $("#rmk-zap").value;
+  var cat = $("#rmk-cat").value, quem = $("#rmk-quem").value, st = $("#rmk-status").value, zap = $("#rmk-zap").value, ver = $("#rmk-ver").value;
   var fs = (rmk.lista || []).filter(function(p){
     if(cat === "abertas" ? (p.categoria === "renovou" || p.fora_da_rede) : cat && p.categoria !== cat) return false;
     if(quem === "diretos" && !p.direto) return false;
@@ -138,6 +142,8 @@ function rmkFiltrados(){
     if(st && p.status !== st) return false;
     if(zap === "com" && !p.whatsapp_e164) return false;
     if(zap === "sem" && p.whatsapp_e164) return false;
+    if(ver === "exibidos" && p.oculto) return false;
+    if(ver === "ocultados" && !p.oculto) return false;
     if(q){
       var alvo = [p.nome, p.cidade, p.uf, p.patrocinador_nome, String(p.idconsultor)].concat((p.linha || []).map(function(x){ return x.nome; })).join(" ").toLowerCase();
       if(alvo.indexOf(q) < 0 && !(qd.length >= 4 && String(p.whatsapp_e164 || "").indexOf(qd) >= 0)) return false;
@@ -146,11 +152,13 @@ function rmkFiltrados(){
   });
   var ordem = $("#rmk-ordem").value;
   var porValidade = function(a, b){ return String(b.validade || "") < String(a.validade || "") ? -1 : String(b.validade || "") > String(a.validade || "") ? 1 : 0; };
-  fs.sort(ordem === "antigas" ? function(a, b){ return -porValidade(a, b); }
+  var base = ordem === "antigas" ? function(a, b){ return -porValidade(a, b); }
     : ordem === "nivel" ? function(a, b){ return (a.nivel || 99) - (b.nivel || 99) || porValidade(a, b); }
     : ordem === "nome" ? function(a, b){ return rmkNome(a.nome).localeCompare(rmkNome(b.nome), "pt-BR"); }
     : ordem === "clientes" ? function(a, b){ return (b.clientes_ativos || 0) - (a.clientes_ativos || 0) || porValidade(a, b); }
-    : porValidade);
+    : porValidade;
+  // quem foi ocultado (olho) vai para o fim, em qualquer ordem
+  fs.sort(function(a, b){ return (a.oculto ? 1 : 0) - (b.oculto ? 1 : 0) || base(a, b); });
   return fs;
 }
 
@@ -173,8 +181,11 @@ function rmkRender(){
     " (" + (u.rede_total || "?") + " pessoas na rede" + (u.novos ? ", " + u.novos + " novas na lista" : "") + (u.renovaram ? ", " + u.renovaram + " renovaram" : "") + ")."
     : "A lista ainda não foi atualizada pelo Escritório.";
 
+  rmkCampsRender();
   var fs = rmkFiltrados();
-  $("#rmk-contador").textContent = fs.length + (fs.length === 1 ? " pessoa" : " pessoas");
+  var nOc = fs.filter(function(p){ return p.oculto; }).length;
+  $("#rmk-contador").textContent = fs.length + (fs.length === 1 ? " pessoa" : " pessoas") + (nOc && nOc < fs.length ? " · " + nOc + (nOc === 1 ? " ocultada" : " ocultadas") : "");
+  rmkSelAtualiza(fs);
   if(!fs.length){
     $("#rmk-lista").innerHTML = '<div class="empty"><p>Ninguém por aqui</p><p>' + (lista.length ? "Tente afrouxar os filtros." : "Atualize pelo Escritório (passo a passo acima).") + "</p></div>";
     return;
@@ -209,6 +220,22 @@ function rmkRender(){
       if(navigator.clipboard) navigator.clipboard.writeText(fmtNumero(n)).then(function(){ b.textContent = "Copiado"; setTimeout(function(){ b.textContent = "Copiar telefone"; }, 1500); });
     });
   });
+  $$("#rmk-lista [data-rmk-sel]").forEach(function(c){
+    c.addEventListener("change", function(){
+      var id = Number(c.getAttribute("data-rmk-sel"));
+      if(c.checked) rmk.sel[id] = true; else delete rmk.sel[id];
+      var lead = c.closest(".lead");
+      if(lead) lead.classList.toggle("is-sel", c.checked);
+      rmkSelAtualiza();
+    });
+  });
+  $$("#rmk-lista [data-rmk-olho]").forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var p = rmkAchar(Number(b.getAttribute("data-rmk-olho")));
+      if(p) rmkOcultar([p.idconsultor], !p.oculto);
+    });
+  });
   var mais = $("#rmk-mais");
   if(mais) mais.addEventListener("click", function(){ rmk.mostrar += RMK_PAGINA; rmkRender(); });
 }
@@ -217,18 +244,22 @@ function rmkLinha(p){
   var aberta = rmk.aberto === p.idconsultor, l = rmkComoLead(p);
   var conv = TEM_CONVERSA && !cvMotivo(l);
   var notas = rmk.notas[p.idconsultor] || [];
-  return '<div class="lead ' + (p.status === "novo" && p.categoria !== "renovou" ? "is-novo " : "") + (aberta ? "is-open" : "") + '" data-rmk="' + p.idconsultor + '">' +
+  var pode = rmkPodeFluxo(p);
+  return '<div class="lead ' + (p.status === "novo" && p.categoria !== "renovou" ? "is-novo " : "") + (aberta ? "is-open " : "") + (p.oculto ? "is-oculto " : "") + (rmk.sel[p.idconsultor] ? "is-sel" : "") + '" data-rmk="' + p.idconsultor + '">' +
     '<div class="lead__linha">' +
+    '<label class="lead__sel' + (pode ? "" : " is-off") + '" title="' + esc(pode ? "Selecionar para o fluxo em massa" : rmkPorQueNao(p)) + '">' +
+      '<input type="checkbox" data-rmk-sel="' + p.idconsultor + '"' + (rmk.sel[p.idconsultor] ? " checked" : "") + (pode ? "" : " disabled") + ' aria-label="Selecionar ' + esc(rmkNome(p.nome)) + '"></label>' +
     '<button class="lead__head" type="button" aria-expanded="' + aberta + '">' +
       '<svg class="lead__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 2.5L8 6l-4 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span class="lead__who"><strong>' + esc(rmkNome(p.nome)) + "</strong><span>" + esc(p.cidade || "—") + (p.uf ? " / " + esc(p.uf) : "") + " · " + esc(rmkQuemTrouxe(p)) + "</span>" +
-        (TEM_CONVERSA ? cvSeloHtml(l) : "") +
+        (TEM_CONVERSA ? cvSeloHtml(l) : "") + rmkSeloCamp(p) +
       "</span>" +
       rmkSeloCat(p) +
       (p.direto ? '<span class="pill pill--direto">Direto</span>' : '<span class="src">Nível ' + esc(p.nivel || "?") + "</span>") +
       (notas.length ? '<span class="src" title="Observações">' + notas.length + (notas.length === 1 ? " obs." : " obs.") + "</span>" : "") +
       '<span class="pill pill--' + (p.status === "voltou" ? "ganho" : p.status) + '">' + esc(RMK_STATUS[p.status] || p.status) + "</span>" +
     "</button>" +
+    '<button class="rmk-olho" type="button" data-rmk-olho="' + p.idconsultor + '" aria-pressed="' + !!p.oculto + '" title="' + (p.oculto ? "Ocultado: toque para mostrar de novo" : "Ocultar (fica esmaecido e vai para o fim da lista)") + '" aria-label="' + (p.oculto ? "Mostrar " : "Ocultar ") + esc(rmkNome(p.nome)) + '">' + (p.oculto ? RMK_OLHO_FECHADO : RMK_OLHO) + "</button>" +
     (conv ? '<button class="btn btn--primary btn--sm lead__chamar" type="button" data-rmk-conv="' + p.idconsultor + '">Conversa</button>' : "") +
     "</div>" +
     (aberta ? rmkDetalhe(p) : "") +
@@ -488,16 +519,474 @@ function rmkChegadaTratar(){
 
 /* ---------- abrir a tela ---------- */
 function rmkAbrir(){
-  if(!rmk.lista) rmkCarregar(); else { rmkRender(); rmkPonteAvisarPronto(); rmkChegadaTratar(); }
+  if(!rmk.lista) rmkCarregar(); else { rmkRender(); rmkPonteAvisarPronto(); rmkChegadaTratar(); rmkCampsSync(); }
+  rmkCampsAgendar();
   rmkReenviarNotas();
   var a = $("#rmk-favorito");
   if(a && !a.getAttribute("data-pronto")){ a.setAttribute("href", rmkFavoritoHref()); a.setAttribute("data-pronto", "1"); }
 }
-["#rmk-busca", "#rmk-cat", "#rmk-quem", "#rmk-status", "#rmk-zap", "#rmk-ordem"].forEach(function(s){
+try { if(lerLocal("anp_rmk_ver") != null) $("#rmk-ver").value = lerLocal("anp_rmk_ver"); } catch (e) {}
+$("#rmk-ver").addEventListener("change", function(){ gravarLocal("anp_rmk_ver", $("#rmk-ver").value); });
+["#rmk-busca", "#rmk-cat", "#rmk-quem", "#rmk-status", "#rmk-zap", "#rmk-ver", "#rmk-ordem"].forEach(function(s){
   $(s).addEventListener(s === "#rmk-busca" ? "input" : "change", function(){ rmk.mostrar = RMK_PAGINA; rmkRender(); });
 });
 $("#rmk-recarregar").addEventListener("click", function(){ rmkCarregar(); });
 $("#rmk-favorito").addEventListener("click", function(e){
   e.preventDefault();
   alert('Este botão funciona na barra de favoritos: arraste-o até lá, entre no Escritório iGreen e clique nele por lá.');
+});
+
+/* ================= OCULTAR E FLUXOS EM MASSA (10/12/2026) =================
+   Pedidos do Jimmy no mesmo dia:
+   - "selecionar contatos em massa para disparar fluxos agendados, com intervalo de disparo entre
+     um e outro aleatório pra não dar problemas com a Meta". Quem manda é o iGreen Turbo: a função
+     "remarketing" cria lá uma campanha de fluxo (a da tela Campanhas do Turbo: uma pessoa por vez,
+     espera sorteada entre o mínimo e o máximo, só nos dias e horas marcados), põe as pessoas na
+     fila em lotes de 50 e dá a partida. O espelho fica em db/38; as regras em
+     supabase/functions/_shared/campanha.mjs (camp*), coladas pelo build logo antes deste arquivo.
+   - o olho: "não vai esconder, mas vai esmaecer", quem foi ocultado vai para o fim em todas as
+     ordens, e o filtro Exibidos / Ocultados / Os dois. */
+
+var TEM_CAMPANHA = typeof campConferir === "function";
+var RMK_OLHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/></svg>';
+var RMK_OLHO_FECHADO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var RK_NUMEROS = { pessoal: "Pessoal · (48) 99106-7007", carregador: "Carregador · (47) 98809-2413" };
+var RK_STATUS = { preparando: ["Em preparo", "is-fila"], rodando: ["Rodando", "is-enviando"], pausada: ["Pausada", "is-pausado"],
+                  concluida: ["Concluída", ""], cancelada: ["Cancelada", "is-falhou"] };
+
+/* ---------- quem pode entrar ---------- */
+function rmkPodeFluxo(p){ return !!(p && p.whatsapp_e164 && p.categoria !== "renovou"); }
+function rmkPorQueNao(p){ return !p.whatsapp_e164 ? "Sem WhatsApp no Escritório" : p.categoria === "renovou" ? "Renovou a licença" : ""; }
+/* espera o fluxo de uma campanha que ainda não acabou */
+function rmkEmCampanha(id){
+  return (rmk.campPessoas[id] || []).some(function(l){
+    var c = rmk.campPorId[l.campanha_id];
+    return c && campAtiva(c.status) && (l.status === "pendente" || l.status === "na_fila");
+  });
+}
+function rmkSeloCamp(p){
+  if(!TEM_CAMPANHA) return "";
+  var s = campSelo(rmk.campPessoas[p.idconsultor], rmk.campPorId, Date.now());
+  if(!s) return "";
+  var cls = { fila: "is-fila", agendada: "", pausada: "is-pausado", enviado: "is-enviando", falhou: "is-falhou" }[s.tipo] || "";
+  return '<span class="pill pill--msg ' + cls + '" title="' + esc(s.titulo) + '">' + esc(s.curto) + "</span>";
+}
+
+/* ---------- ocultar ---------- */
+function rmkOcultar(ids, oculto){
+  var ps = ids.map(rmkAchar).filter(Boolean);
+  if(!ps.length) return Promise.resolve({});
+  var antes = ps.map(function(p){ return !!p.oculto; });
+  ps.forEach(function(p){ p.oculto = oculto; });
+  if(vista === "remarketing") rmkRender();
+  return fnRmk("ocultar", { ids: ps.map(function(p){ return p.idconsultor; }), oculto: oculto }).then(function(r){
+    if(r.error){
+      ps.forEach(function(p, i){ p.oculto = antes[i]; });
+      alert(/coluna|column|oculto/i.test(r.error) ? "Falta preparar o banco para ocultar (db/38)." : r.error);
+      if(vista === "remarketing") rmkRender();
+    }
+    return r;
+  });
+}
+
+/* ---------- seleção ---------- */
+function rmkSelIds(){ return Object.keys(rmk.sel).map(Number); }
+function rmkSelAtualiza(fs){
+  if(!$("#rmk-selbar")) return;
+  Object.keys(rmk.sel).forEach(function(k){ if(!rmkPodeFluxo(rmkAchar(Number(k)))) delete rmk.sel[k]; });
+  var n = rmkSelIds().length;
+  var lista = fs || (rmk.lista ? rmkFiltrados() : []);
+  var soOcultos = $("#rmk-ver").value === "ocultados";
+  var podem = lista.filter(function(p){ return rmkPodeFluxo(p) && (soOcultos || !p.oculto); });
+  var temOcultos = !soOcultos && lista.some(function(p){ return p.oculto && rmkPodeFluxo(p); });
+  var bt = $("#rmk-sel-todos");
+  bt.textContent = "Selecionar " + (podem.length === 1 ? "o 1" : "os " + podem.length) + (temOcultos ? (podem.length === 1 ? " exibido" : " exibidos") : " da lista");
+  bt.title = temOcultos ? "Os ocultados ficam de fora; marque um por um se quiser algum deles." : "";
+  bt.disabled = !podem.some(function(p){ return !rmk.sel[p.idconsultor]; });
+  $("#rmk-sel-limpar").classList.toggle("hidden", !n);
+  var mostra = n > 0 && vista === "remarketing" && !rk;
+  $("#rmk-selbar").classList.toggle("hidden", !mostra);
+  document.body.classList.toggle("tem-rmksel", mostra);
+  $("#rmk-selbar-n").innerHTML = "<b>" + n + "</b> " + (n === 1 ? "selecionado" : "selecionados");
+  var todosOcultos = n > 0 && rmkSelIds().every(function(id){ var p = rmkAchar(id); return p && p.oculto; });
+  $("#rmk-selbar-ocultar").textContent = todosOcultos ? "Mostrar" : "Ocultar";
+  $("#rmk-selbar-ir").classList.toggle("hidden", !TEM_CAMPANHA);
+}
+function rmkSelLimpar(){ rmk.sel = {}; rmkRender(); }
+$("#rmk-sel-todos").addEventListener("click", function(){
+  var soOcultos = $("#rmk-ver").value === "ocultados";
+  rmkFiltrados().forEach(function(p){ if(rmkPodeFluxo(p) && (soOcultos || !p.oculto)) rmk.sel[p.idconsultor] = true; });
+  rmkRender();
+});
+$("#rmk-sel-limpar").addEventListener("click", rmkSelLimpar);
+$("#rmk-selbar-x").addEventListener("click", rmkSelLimpar);
+$("#rmk-selbar-ir").addEventListener("click", function(){ rkAbrir(); });
+$("#rmk-selbar-ocultar").addEventListener("click", function(){
+  var ids = rmkSelIds();
+  var todos = ids.every(function(id){ var p = rmkAchar(id); return p && p.oculto; });
+  rmk.sel = {};
+  rmkOcultar(ids, !todos);
+});
+
+/* ---------- campanhas: leitura ---------- */
+function rmkCarregarCamps(){
+  if(DEMO || !TEM_CAMPANHA) return Promise.resolve();
+  var acc = [];
+  var pagina = function(de){
+    return sb.from("remarketing_campanha_pessoas").select("campanha_id,idconsultor,status,enviado_em,erro")
+      .order("campanha_id").order("idconsultor").range(de, de + 999).then(function(r){
+        if(r.error) throw r.error;
+        acc = acc.concat(r.data || []);
+        return (r.data || []).length === 1000 && de < 200000 ? pagina(de + 1000) : acc;
+      });
+  };
+  return Promise.all([
+    sb.from("remarketing_campanhas").select("*").order("criado_em", {ascending: false}).limit(30),
+    pagina(0)
+  ]).then(function(rs){
+    if(rs[0].error) throw rs[0].error;
+    rmk.campsNovas = { camps: rs[0].data || [], pessoas: rs[1] };
+    rmk.campsErro = null;
+  }).catch(function(e){
+    // sem db/38 a tela segue igual, só sem os fluxos em massa
+    if(e && (e.code === "PGRST205" || e.code === "42P01")) rmk.campsSemBanco = true;
+    else { console.error(e); rmk.campsErro = "Não consegui ler as campanhas agora."; }
+  });
+}
+/* passa o que rmkCarregarCamps leu para o estado (depois que a lista de pessoas existe) */
+function rmkCampsAplicar(){
+  var n = rmk.campsNovas;
+  if(!n) return;
+  rmk.campsNovas = null;
+  rmk.camps = n.camps;
+  rmk.campPorId = {}; rmk.campPessoas = {}; rmk.campConta = {};
+  n.camps.forEach(function(c){ rmk.campPorId[c.id] = c; rmk.campConta[c.id] = { pendente: 0, na_fila: 0, enviado: 0, falhou: 0, pulado: 0 }; });
+  n.pessoas.forEach(function(l){
+    (rmk.campPessoas[l.idconsultor] = rmk.campPessoas[l.idconsultor] || []).push(l);
+    var k = rmk.campConta[l.campanha_id];
+    if(k && k[l.status] != null) k[l.status]++;
+    // a função passa de "novo" para "contatado" quem recebeu: aqui também, sem esperar recarregar
+    if(l.status === "enviado"){ var p = rmkAchar(l.idconsultor); if(p && p.status === "novo") p.status = "contatado"; }
+  });
+}
+function rmkCampsRecarregar(){
+  return rmkCarregarCamps().then(function(){ rmkCampsAplicar(); if(vista === "remarketing") rmkRender(); });
+}
+/* lê no Turbo o andamento das que estão rodando ou pausadas (a função grava aqui) */
+function rmkCampsSync(){
+  if(!TEM_CAMPANHA || DEMO || rmk.sincronizando || document.hidden) return;
+  if(!(rmk.camps || []).some(function(c){ return c.status === "rodando" || c.status === "pausada"; })) return;
+  rmk.sincronizando = true;
+  fnRmk("campanhas").then(function(r){
+    if(r.error){ rmk.campsErro = r.error; rmk.sincronizando = false; rmkCampsRender(); return; }
+    return rmkCampsRecarregar().then(function(){ rmk.sincronizando = false; });
+  });
+}
+function rmkCampsAgendar(){
+  clearTimeout(rmk.campTimer);
+  rmk.campTimer = setTimeout(function(){
+    if(vista !== "remarketing") return;   // volta a contar quando a tela abrir de novo
+    rmkCampsSync();
+    rmkCampsAgendar();
+  }, 60e3);
+}
+
+/* ---------- campanhas: caixa "Fluxos em massa" ---------- */
+function rmkCampsRender(){
+  var box = $("#rmk-camps");
+  if(!box) return;
+  var cs = rmk.camps || [];
+  box.classList.toggle("hidden", !TEM_CAMPANHA || (!cs.length && !rmk.campsErro));
+  if(!cs.length && !rmk.campsErro){ $("#rmk-camps-lista").innerHTML = ""; return; }
+  var ativas = cs.filter(function(c){ return campAtiva(c.status); });
+  var outras = cs.filter(function(c){ return !campAtiva(c.status); });
+  var mostrar = ativas.concat(rmk.campsTodas ? outras : outras.slice(0, ativas.length ? 2 : 3));
+  $("#rmk-camps-lista").innerHTML = (rmk.campsErro ? '<p class="aviso aviso--erro">' + esc(rmk.campsErro) + "</p>" : "") +
+    mostrar.map(rmkCampCard).join("") +
+    (outras.length > mostrar.length - ativas.length || rmk.campsTodas
+      ? '<button class="btn btn--sm rmk-mais" type="button" id="rmk-camps-todas">' + (rmk.campsTodas ? "Mostrar menos" : "Ver as anteriores (" + outras.length + ")") + "</button>" : "");
+  $$("#rmk-camps-lista [data-camp]").forEach(function(b){
+    b.addEventListener("click", function(){ rmkCampAcao(b.getAttribute("data-camp"), b.getAttribute("data-acao"), b); });
+  });
+  var t = $("#rmk-camps-todas");
+  if(t) t.addEventListener("click", function(){ rmk.campsTodas = !rmk.campsTodas; rmkCampsRender(); });
+}
+function rmkCampCard(c){
+  var k = rmk.campConta[c.id] || { pendente: 0, na_fila: 0, enviado: 0, falhou: 0, pulado: 0 };
+  var total = k.pendente + k.na_fila + k.enviado + k.falhou + k.pulado || c.total || 0;
+  var feitos = k.enviado + k.falhou;
+  var st = RK_STATUS[c.status] || [c.status, ""];
+  var prep = rmk.prep[c.id];
+  var linhas = [];
+  linhas.push(k.enviado + " de " + (total - k.pulado) + " receberam" + (k.na_fila ? " · " + k.na_fila + " na fila" : "") +
+    (k.falhou ? " · " + k.falhou + (k.falhou === 1 ? " não saiu" : " não saíram") : "") + (k.pulado ? " · " + k.pulado + " ficaram de fora" : ""));
+  linhas.push("Sai pelo " + (RK_NUMEROS[c.instancia] || c.instancia) + " · espera de " + campEspera(c.intervalo_min) + " a " + campEspera(c.intervalo_max) +
+    " · " + campJanela(c.dias || [], c.hora_inicio, c.hora_fim));
+  var quando = [];
+  if(c.status === "rodando" && c.proximo_envio) quando.push("próximo envio por volta de " + campDiaHora(Date.parse(c.proximo_envio)));
+  if(c.status === "rodando" && !c.proximo_envio && c.inicio_em && Date.parse(c.inicio_em) > Date.now()) quando.push("começa " + campDiaHora(Date.parse(c.inicio_em)));
+  if(c.status === "preparando" && c.inicio_em) quando.push("marcada para " + campDiaHora(Date.parse(c.inicio_em)));
+  quando.push("criada " + campDiaHora(Date.parse(c.criado_em)));
+  if(c.concluida_em) quando.push((c.status === "cancelada" ? "cancelada " : "terminou ") + campDiaHora(Date.parse(c.concluida_em)));
+  linhas.push(quando.join(" · "));
+  var bts = [];
+  if(c.status === "preparando" && !prep) bts.push(["preparar", "Continuar a preparação", true]);
+  if(c.status === "rodando") bts.push(["pausada", "Pausar", false]);
+  if(c.status === "pausada") bts.push(["rodando", "Retomar", true]);
+  if(campAtiva(c.status) && !prep) bts.push(["cancelada", "Cancelar", false]);
+  return '<div class="dsp">' +
+    '<div class="dsp__top"><strong>' + esc(c.nome) + '</strong><span class="pill pill--msg ' + st[1] + '">' + esc(st[0]) + "</span>" +
+      (c.fluxo_nome ? '<span class="src">Fluxo: ' + esc(c.fluxo_nome) + "</span>" : "") + "</div>" +
+    '<div class="dsp__barra" aria-hidden="true"><i style="width:' + (total ? Math.round(100 * feitos / total) : 0) + '%"></i></div>' +
+    '<div class="dsp__info">' + linhas.map(esc).join("<br>") + "</div>" +
+    (c.status === "preparando" && !prep ? '<p class="aviso aviso--alerta">A preparação parou no meio: ' + k.pendente + (k.pendente === 1 ? " pessoa ainda não entrou" : " pessoas ainda não entraram") + " na fila do iGreen Turbo, e nada sai até ela terminar.</p>" : "") +
+    (prep ? '<p class="dsp__info">' + esc(prep.texto) + "</p>" : "") +
+    (c.erro && !prep ? '<p class="dsp__err">' + esc(c.erro) + "</p>" : "") +
+    (bts.length ? '<div class="acts">' + bts.map(function(b){
+      return '<button class="btn btn--sm' + (b[2] ? " btn--primary" : "") + '" type="button" data-camp="' + esc(c.id) + '" data-acao="' + b[0] + '">' + b[1] + "</button>";
+    }).join("") + "</div>" : "") +
+  "</div>";
+}
+function rmkCampAcao(id, acao, b){
+  var c = rmk.campPorId[id];
+  if(!c) return;
+  if(acao === "preparar"){ rkPreparar(c); return; }
+  if(acao === "cancelada" && !confirm('Cancelar a campanha "' + c.nome + '"? Quem ainda não recebeu fica sem o fluxo, e não dá para desfazer.')) return;
+  b.disabled = true;
+  fnRmk("campanha_status", { id: id, status: acao }).then(function(r){
+    if(r.error){ b.disabled = false; alert(r.error); return; }
+    rmkCampsRecarregar();
+  });
+}
+
+/* ---------- preparar: põe as pessoas na fila do Turbo (50 por vez) e dá a partida ---------- */
+function rkPreparar(c){
+  if(rmk.prep[c.id]) return Promise.resolve();
+  var k = rmk.campConta[c.id] || {};
+  var total = (k.pendente || 0) + (k.na_fila || 0) + (k.pulado || 0) || c.total || 0;
+  var prep = rmk.prep[c.id] = { texto: "Colocando na fila do iGreen Turbo…" };
+  var mostra = function(feito){
+    prep.texto = "Colocando na fila do iGreen Turbo: " + Math.min(feito, total) + " de " + total + "…";
+    if(rk && rk.camp === c.id){
+      $("#rk-prog").classList.remove("hidden");
+      $("#rk-prog-t").textContent = prep.texto;
+      $("#rk-prog-b").style.width = (total ? Math.round(100 * feito / total) : 0) + "%";
+    }
+    rmkCampsRender();
+  };
+  mostra(total - (k.pendente || total));
+  var lote = function(){
+    return fnRmk("campanha_lote", { id: c.id }).then(function(r){
+      if(r.error) throw r.error;
+      mostra(total - r.restam);
+      return r.restam > 0 ? lote() : fnRmk("campanha_iniciar", { id: c.id });
+    });
+  };
+  return lote().then(function(r){
+    if(r && r.error) throw r.error;
+    delete rmk.prep[c.id];
+    var camp = r.campanha || {};
+    var inicio = camp.inicio_em && Date.parse(camp.inicio_em) > Date.now() ? "começa " + campDiaHora(Date.parse(camp.inicio_em)) : "começa no próximo minuto dentro do horário marcado";
+    var t = "Pronto: o fluxo " + inicio + ". " + (camp.na_fila || 0) + " na fila" + (camp.pulados ? ", " + camp.pulados + " ficaram de fora (sem WhatsApp ou recusados pelo Turbo)" : "") + ".";
+    rkFim(c.id, t, "ok");
+    return rmkCampsRecarregar();
+  }).catch(function(e){
+    delete rmk.prep[c.id];
+    var msg = typeof e === "string" ? e : (e && e.message) || "Algo deu errado.";
+    rkFim(c.id, "Parou no meio: " + msg + " O que já entrou fica guardado; toque em \"Continuar a preparação\" na caixa Fluxos em massa.", "erro");
+    return rmkCampsRecarregar();
+  });
+}
+function rkFim(id, texto, tipo){
+  if(rk && rk.camp === id){
+    rk.preparando = false;
+    $("#rk-prog").classList.add("hidden");
+    rkMsg(esc(texto), tipo);
+    $("#rk-enviar").classList.add("hidden");
+    $("#rk-cancelar").textContent = "Fechar";
+  } else if(vista === "remarketing"){
+    alert(texto);
+  }
+}
+
+/* ---------- compositor ---------- */
+var rk = null;
+function rkMsg(html, tipo){ $("#rk-msg").innerHTML = html ? '<div class="aviso aviso--' + (tipo || "erro") + '">' + html + "</div>" : ""; }
+function rkPrefs(){
+  var d = {};
+  try { d = JSON.parse(lerLocal("anp_rmk_fluxo") || "{}") || {}; } catch (e) {}
+  return {
+    fluxo_id: d.fluxo_id || "", instancia: CAMP_INSTANCIAS.indexOf(d.instancia) >= 0 ? d.instancia : CAMP_PADRAO.instancia,
+    min: d.min > 0 ? d.min : CAMP_PADRAO.min_minutos, max: d.max > 0 ? d.max : CAMP_PADRAO.max_minutos,
+    dias: Array.isArray(d.dias) && d.dias.length ? d.dias : CAMP_PADRAO.dias,
+    hi: d.hi != null ? d.hi : CAMP_PADRAO.hora_inicio, hf: d.hf != null ? d.hf : CAMP_PADRAO.hora_fim
+  };
+}
+function rkAbrir(){
+  if(rk) return;
+  if(!TEM_CAMPANHA){ alert("Este painel foi aberto sem passar pelo build (node build.js)."); return; }
+  if(rmk.campsSemBanco){ alert("Falta preparar o banco para os fluxos em massa (db/38)."); return; }
+  var ps = rmkSelIds().map(rmkAchar).filter(rmkPodeFluxo);
+  var entram = ps.filter(function(p){ return !rmkEmCampanha(p.idconsultor); });
+  if(!entram.length){ alert(ps.length ? "Todos da seleção já esperam o fluxo de outra campanha." : "Ninguém da seleção tem WhatsApp."); return; }
+  var pr = rkPrefs();
+  rk = { ids: entram.map(function(p){ return p.idconsultor; }), camp: null, preparando: false, nomeAuto: true, volta: document.activeElement, fluxos: [] };
+  var n = rk.ids.length, fora = ps.length - n;
+  $("#rk-tit").textContent = n === 1 ? "Fluxo para " + rmkNome(entram[0].nome) : "Fluxo para " + n + " pessoas";
+  $("#rk-sub").textContent = "Uma pessoa por vez, pelo iGreen Turbo." + (fora ? " " + fora + (fora === 1 ? " da seleção já espera" : " da seleção já esperam") + " o fluxo de outra campanha e " + (fora === 1 ? "fica" : "ficam") + " de fora." : "");
+  $("#rk-fluxo").innerHTML = '<option value="">Carregando os fluxos…</option>';
+  $("#rk-fluxo").disabled = true;
+  $("#rk-fluxo-dica").textContent = "";
+  $("#rk-inst").innerHTML = CAMP_INSTANCIAS.map(function(i){ return '<option value="' + i + '"' + (i === pr.instancia ? " selected" : "") + ">" + esc(RK_NUMEROS[i] || i) + "</option>"; }).join("");
+  $("#rk-nome").value = "Remarketing " + campDiaHora(Date.now()).split(" ")[0];
+  $("#rk-min").value = pr.min; $("#rk-max").value = pr.max;
+  $("#rk-dias").innerHTML = CAMP_DIAS.map(function(d, i){
+    return '<button class="chip' + (pr.dias.indexOf(i) >= 0 ? " is-on" : "") + '" type="button" data-dia="' + i + '" aria-pressed="' + (pr.dias.indexOf(i) >= 0) + '">' + esc(d) + "</button>";
+  }).join("");
+  var horas = function(de, ate, sel){ var h = ""; for(var x = de; x <= ate; x++) h += '<option value="' + x + '"' + (x === sel ? " selected" : "") + ">" + x + "h</option>"; return h; };
+  $("#rk-hi").innerHTML = horas(0, 23, pr.hi);
+  $("#rk-hf").innerHTML = horas(1, 24, pr.hf);
+  $("#rk-agora").checked = true;
+  $("#rk-ag").classList.add("hidden");
+  var amanha = Date.parse(diaBR(Date.now() + 864e5) + "T" + (pr.hi < 10 ? "0" : "") + pr.hi + ":00:00-03:00");
+  $("#rk-data").value = diaBR(amanha);
+  $("#rk-hora").value = horaBR(amanha);
+  $("#rk-prog").classList.add("hidden");
+  $("#rk-enviar").classList.remove("hidden");
+  $("#rk-enviar").disabled = false;
+  $("#rk-enviar").textContent = n === 1 ? "Disparar" : "Disparar para " + n + " pessoas";
+  $("#rk-cancelar").textContent = "Cancelar";
+  rkMsg("");
+  $("#rk-comp").classList.remove("hidden");
+  document.body.classList.add("modal-aberto");
+  rmkSelAtualiza();
+  rkAtualiza();
+  fnConv("fluxos").then(function(r){
+    if(!rk) return;
+    var s = $("#rk-fluxo");
+    if(r.error){ s.innerHTML = '<option value="">Sem fluxos</option>'; $("#rk-fluxo-dica").textContent = r.error; return; }
+    var grupos = convGruposDeFluxos({ flows: r.flows || [], folders: r.folders || [] });
+    rk.fluxos = [];
+    grupos.forEach(function(g){ g.fluxos.forEach(function(f){ rk.fluxos.push(f); }); });
+    if(!rk.fluxos.length){ s.innerHTML = '<option value="">Nenhum fluxo ativo no Turbo</option>'; return; }
+    var tem = rk.fluxos.some(function(f){ return f.id === pr.fluxo_id; });
+    s.innerHTML = (tem ? "" : '<option value="" selected>Escolha o fluxo</option>') + grupos.map(function(g){
+      var ops = g.fluxos.map(function(f){ return '<option value="' + esc(f.id) + '"' + (f.id === pr.fluxo_id ? " selected" : "") + ">" + esc(f.name) + "</option>"; }).join("");
+      return grupos.length > 1 ? '<optgroup label="' + esc(g.pasta ? g.pasta.name : "Sem pasta") + '">' + ops + "</optgroup>" : ops;
+    }).join("");
+    s.disabled = false;
+    rkNomeDoFluxo();
+    rkAtualiza();
+  });
+}
+function rkFluxo(){ var id = $("#rk-fluxo").value; return (rk && rk.fluxos || []).find(function(f){ return f.id === id; }) || null; }
+function rkNomeDoFluxo(){
+  var f = rkFluxo();
+  if(rk && rk.nomeAuto && f) $("#rk-nome").value = f.name + " · " + campDiaHora(Date.now()).split(" ")[0];
+}
+function rkLer(){
+  var dias = $$("#rk-dias .chip.is-on").map(function(b){ return Number(b.getAttribute("data-dia")); });
+  var min = parseFloat(String($("#rk-min").value).replace(",", ".")), max = parseFloat(String($("#rk-max").value).replace(",", "."));
+  var f = rkFluxo();
+  return {
+    nome: $("#rk-nome").value, fluxo_id: $("#rk-fluxo").value, fluxo_nome: f ? f.name : null, instancia: $("#rk-inst").value,
+    intervalo_min: isFinite(min) ? Math.round(min * 60) : null, intervalo_max: isFinite(max) ? Math.round(max * 60) : null,
+    dias: dias, hora_inicio: Number($("#rk-hi").value), hora_fim: Number($("#rk-hf").value),
+    inicio_em: $("#rk-depois").checked ? campInicioBR($("#rk-data").value, $("#rk-hora").value) : null,
+    _min: min, _max: max
+  };
+}
+function rkAtualiza(){
+  if(!rk) return;
+  var c = rkLer(), n = rk.ids.length;
+  $("#rk-ag").classList.toggle("hidden", !$("#rk-depois").checked);
+  // outra campanha andando pelo mesmo número: as duas saem ao mesmo tempo
+  var outra = (rmk.camps || []).filter(function(x){ return x.instancia === c.instancia && (x.status === "rodando" || x.status === "preparando"); })[0];
+  $("#rk-inst-dica").textContent = outra ? 'A campanha "' + outra.nome + '" também está andando por este número: as duas saem ao mesmo tempo, cada uma com a sua espera.' : "";
+  $("#rk-inst-dica").classList.toggle("is-erro", !!outra);
+  var avisos = [];
+  var conf = campConferir(c, Date.now());
+  if(conf.ok && n){
+    var inicio = conf.dados.inicio_em ? Date.parse(conf.dados.inicio_em) : Date.now();
+    var e = campEstimar(n, conf.dados.intervalo_min, conf.dados.intervalo_max, conf.dados.dias, conf.dados.hora_inicio, conf.dados.hora_fim, inicio);
+    if(e) avisos.push(n === 1 ? "Sai " + campDiaHora(e.primeiro) + "." :
+      (n > e.por_dia ? "Cerca de " + e.por_dia + " por dia. " : "") + "A primeira sai " + campDiaHora(e.primeiro) + " e a última por volta de " + campDiaHora(e.ultimo) + ".");
+    if(conf.dados.intervalo_min < 60 && n > 20) avisos.push("Espera curta para tanta gente: de 2 a 5 minutos é o mais seguro com a Meta.");
+  } else if(!conf.ok && c.fluxo_id){
+    avisos.push(conf.erro);
+  }
+  if($("#rk-depois").checked && c.inicio_em && Date.parse(c.inicio_em) < Date.now() + 60e3) avisos.push("Esse horário já passou: escolha um daqui para a frente.");
+  $("#rk-est").textContent = avisos.join(" ");
+  $("#rk-enviar").disabled = rk.preparando || !conf.ok;
+}
+function rkFechar(){
+  if(!rk) return;
+  var volta = rk.volta;
+  rk = null;
+  $("#rk-comp").classList.add("hidden");
+  document.body.classList.remove("modal-aberto");
+  rmkSelAtualiza();
+  if(volta && volta.focus) volta.focus();
+}
+function rkEnviar(){
+  if(!rk || rk.preparando) return;
+  var c = rkLer();
+  var conf = campConferir(c, Date.now());
+  if(!conf.ok){ rkMsg(esc(conf.erro)); return; }
+  if($("#rk-depois").checked && !conf.dados.inicio_em){ rkMsg("Esse horário já passou: escolha um daqui para a frente."); return; }
+  var n = rk.ids.length;
+  if(!confirm('Disparar o fluxo "' + (c.fluxo_nome || "") + '" para ' + n + (n === 1 ? " pessoa" : " pessoas") + " pelo " + (RK_NUMEROS[c.instancia] || c.instancia) + "?")) return;
+  gravarLocal("anp_rmk_fluxo", JSON.stringify({ fluxo_id: c.fluxo_id, instancia: c.instancia, min: c._min, max: c._max, dias: conf.dados.dias, hi: conf.dados.hora_inicio, hf: conf.dados.hora_fim }));
+  rk.preparando = true;
+  $("#rk-enviar").disabled = true;
+  rkMsg("");
+  $("#rk-prog").classList.remove("hidden");
+  $("#rk-prog-t").textContent = "Criando a campanha no iGreen Turbo…";
+  $("#rk-prog-b").style.width = "0";
+  var pedido = Object.assign({}, conf.dados, { ids: rk.ids });
+  var meu = rk;
+  fnRmk("campanha_criar", pedido).then(function(r){
+    if(r.error){
+      if(rk === meu){ rk.preparando = false; $("#rk-prog").classList.add("hidden"); rkMsg(esc(r.error)); rkAtualiza(); }
+      else alert(r.error);
+      return;
+    }
+    rmk.sel = {};
+    if(rk === meu) rk.camp = r.campanha.id;
+    var fora = (r.sem_whatsapp || 0) + (r.renovaram || 0) + (r.ja_em_campanha || 0) + (r.nao_achados || 0);
+    if(fora && rk === meu) $("#rk-sub").textContent = r.entram + " entram; " + fora + " ficaram de fora (sem WhatsApp, renovaram ou já estão em outra campanha).";
+    return rmkCampsRecarregar().then(function(){
+      var camp = rmk.campPorId[r.campanha.id] || r.campanha;
+      return rkPreparar(camp);
+    });
+  });
+}
+$("#rk-enviar").addEventListener("click", rkEnviar);
+$("#rk-cancelar").addEventListener("click", rkFechar);
+$("#rk-fechar").addEventListener("click", rkFechar);
+(function(){
+  var noFundo = false;
+  $("#rk-comp").addEventListener("mousedown", function(e){ noFundo = e.target === this; });
+  $("#rk-comp").addEventListener("click", function(e){ if(noFundo && e.target === this) rkFechar(); noFundo = false; });
+})();
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && rk) rkFechar(); });
+$("#rk-dias").addEventListener("click", function(e){
+  var b = e.target.closest("[data-dia]");
+  if(!b) return;
+  b.classList.toggle("is-on");
+  b.setAttribute("aria-pressed", b.classList.contains("is-on"));
+  rkAtualiza();
+});
+$("#rk-fluxo").addEventListener("change", function(){ rkNomeDoFluxo(); rkAtualiza(); });
+$("#rk-nome").addEventListener("input", function(){ if(rk) rk.nomeAuto = false; rkAtualiza(); });
+["#rk-inst", "#rk-min", "#rk-max", "#rk-hi", "#rk-hf", "#rk-agora", "#rk-depois", "#rk-data", "#rk-hora"].forEach(function(s){
+  $(s).addEventListener(/min|max/.test(s) ? "input" : "change", rkAtualiza);
+});
+$("#rmk-camps-atualizar").addEventListener("click", function(){
+  var b = this;
+  b.disabled = true;
+  var fim = function(){ b.disabled = false; };
+  if((rmk.camps || []).some(function(c){ return c.status === "rodando" || c.status === "pausada"; })){
+    fnRmk("campanhas").then(function(r){ if(r.error) alert(r.error); return rmkCampsRecarregar(); }).then(fim, fim);
+  } else rmkCampsRecarregar().then(fim, fim);
 });

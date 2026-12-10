@@ -10,8 +10,20 @@
 //   {action:"nota", id, texto}                                                → {nota}   (e grava no contato do Turbo)
 //   {action:"notas_turbo"}                                                    → {enviadas, pendentes}  (tenta de novo as que não foram)
 //
+// Fluxos em massa (db/38): a campanha de fluxo é do iGreen Turbo (rota extension/campaign), que manda
+// uma pessoa por vez, com a espera sorteada entre o mínimo e o máximo e só nos dias e horas marcados.
+//   {action:"campanha_criar", nome, fluxo_id, fluxo_nome, instancia, intervalo_min, intervalo_max (s),
+//    dias, hora_inicio, hora_fim, inicio_em?, ids:[idconsultor]}            → {campanha, entram, sem_whatsapp, ...}
+//   {action:"campanha_lote", id}      põe os próximos 50 na fila do Turbo     → {restam, na_fila, pulados}
+//   {action:"campanha_iniciar", id}                                           → {campanha}
+//   {action:"campanha_status", id, status:"pausada"|"rodando"|"cancelada"}  → {campanha}
+//   {action:"campanhas"}              lê o andamento no Turbo e devolve a lista → {campanhas}
+//   {action:"ocultar", ids:[idconsultor], oculto:true|false}                 → {ok}  (só esmaece na tela)
+//
 // As mensagens e os fluxos vão pela função "conversa", como na lista de leads.
 // Publicar: supabase functions deploy remarketing --project-ref buapklmgdjcoyzrmhhcd --use-api
+
+import { campConferir, campStatusDoTurbo, campPessoaDoTurbo, CAMP_LOTE, CAMP_MAX_PESSOAS } from "../_shared/campanha.mjs";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -209,6 +221,249 @@ async function notaNoTurbo(nota: { id: string; texto: string }, pessoa: { nome: 
   return salva;
 }
 
+
+// ── fluxos em massa pelo iGreen Turbo (db/38) ────────────────
+type RespTurbo = { ok: true; dados: any } | { ok: false; status: number; mensagem: string };
+async function turboCampanha(corpo: Record<string, unknown>, limiteMs = 60_000): Promise<RespTurbo> {
+  if (!TURBO_TOKEN) return { ok: false, status: 503, mensagem: "O painel não está ligado ao iGreen Turbo." };
+  try {
+    const r = await fetch(`${TURBO}/api/public/extension/campaign`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${TURBO_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(limiteMs),
+    });
+    const j = await r.json().catch(() => null);
+    if (r.ok) return { ok: true, dados: j ?? {} };
+    console.error("[campanha] turbo", corpo.action, r.status, j?.error);
+    if (r.status === 404 && !j?.error) return { ok: false, status: 502, mensagem: "O iGreen Turbo ainda não recebe campanhas por fora (falta publicar a rota nova lá)." };
+    if (r.status === 401) return { ok: false, status: 502, mensagem: "O iGreen Turbo recusou a chave do painel." };
+    const msg = typeof j?.message === "string" && j.message ? j.message : `O iGreen Turbo respondeu com erro (${r.status}).`;
+    return { ok: false, status: r.status >= 500 ? 502 : r.status, mensagem: msg };
+  } catch {
+    return { ok: false, status: 504, mensagem: "O iGreen Turbo não respondeu a tempo." };
+  }
+}
+const emLotes = <T>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
+const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null);
+const PESSOA_STATUS = ["pendente", "na_fila", "enviado", "falhou", "pulado"] as const;
+
+async function contarPessoas(campanha: string) {
+  const out: Record<string, number> = {};
+  await Promise.all(PESSOA_STATUS.map(async (s) => {
+    const r = await fetch(`${SB_URL}/rest/v1/remarketing_campanha_pessoas?select=idconsultor&campanha_id=eq.${campanha}&status=eq.${s}`, {
+      method: "HEAD", headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, Prefer: "count=exact" },
+    });
+    const m = (r.headers.get("content-range") ?? "").match(/\/(\d+)$/);
+    out[s] = m ? Number(m[1]) : 0;
+  }));
+  return out;
+}
+async function umaCampanha(id: unknown) {
+  const v = uuid(id);
+  if (!v) return null;
+  const [c] = await rest(`remarketing_campanhas?select=*&id=eq.${v}`);
+  return c ?? null;
+}
+async function mudarCampanha(id: string, mudanca: Record<string, unknown>) {
+  const [c] = await rest(`remarketing_campanhas?id=eq.${id}`, {
+    method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(mudanca),
+  });
+  return c;
+}
+/* grava várias pessoas de uma campanha de uma vez (todas as colunas obrigatórias vão junto) */
+async function gravarPessoas(linhas: Record<string, unknown>[]) {
+  for (const lote of emLotes(linhas, 500)) {
+    await rest("remarketing_campanha_pessoas?on_conflict=campanha_id,idconsultor", {
+      method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(lote),
+    });
+  }
+}
+
+async function campanhaCriar(body: Record<string, any>) {
+  const conf = campConferir(body, Date.now());
+  if (!conf.ok || !conf.dados) return json({ error: conf.erro ?? "Pedido inválido." }, 400);
+  const d = conf.dados;
+  const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(inteiro).filter(Boolean))] as number[];
+  if (!ids.length) return json({ error: "Selecione pelo menos uma pessoa." }, 400);
+  if (ids.length > CAMP_MAX_PESSOAS) return json({ error: `No máximo ${CAMP_MAX_PESSOAS} pessoas por campanha.` }, 400);
+
+  const pessoas: any[] = [];
+  for (const lote of emLotes(ids, 200)) {
+    pessoas.push(...(await rest(`remarketing_licenciados?select=idconsultor,nome,whatsapp_e164,categoria&idconsultor=in.(${lote.join(",")})`)));
+  }
+  // quem já espera o fluxo de outra campanha não entra de novo
+  const ocupados = new Set<number>();
+  const ativas = await rest("remarketing_campanhas?select=id&status=in.(preparando,rodando,pausada)");
+  if (ativas.length) {
+    for (const lote of emLotes(ids, 200)) {
+      const r = await rest(`remarketing_campanha_pessoas?select=idconsultor&status=in.(pendente,na_fila)` +
+        `&campanha_id=in.(${ativas.map((a: any) => a.id).join(",")})&idconsultor=in.(${lote.join(",")})`);
+      for (const x of r) ocupados.add(x.idconsultor);
+    }
+  }
+  const entram = pessoas.filter((p) => p.whatsapp_e164 && p.categoria !== "renovou" && !ocupados.has(p.idconsultor));
+  const resumo = {
+    sem_whatsapp: pessoas.filter((p) => !p.whatsapp_e164).length,
+    renovaram: pessoas.filter((p) => p.whatsapp_e164 && p.categoria === "renovou").length,
+    ja_em_campanha: pessoas.filter((p) => p.whatsapp_e164 && p.categoria !== "renovou" && ocupados.has(p.idconsultor)).length,
+    nao_achados: ids.length - pessoas.length,
+  };
+  if (!entram.length) return json({ error: "Ninguém da seleção pode entrar (sem WhatsApp, renovou ou já está em outra campanha).", ...resumo }, 400);
+
+  const t = await turboCampanha({
+    action: "create", name: d.nome, flow_id: d.fluxo_id, instance_name: d.instancia,
+    interval_min_sec: d.intervalo_min, interval_max_sec: d.intervalo_max,
+    window_days: d.dias, window_start_hour: d.hora_inicio, window_end_hour: d.hora_fim,
+  });
+  if (!t.ok) return json({ error: t.mensagem }, t.status);
+  try {
+    const [camp] = await rest("remarketing_campanhas", {
+      method: "POST", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        turbo_id: t.dados.id, nome: d.nome, fluxo_id: d.fluxo_id, fluxo_nome: d.fluxo_nome, instancia: d.instancia,
+        intervalo_min: d.intervalo_min, intervalo_max: d.intervalo_max, dias: d.dias, hora_inicio: d.hora_inicio,
+        hora_fim: d.hora_fim, inicio_em: d.inicio_em, status: "preparando", total: entram.length,
+      }),
+    });
+    await gravarPessoas(entram.map((p) => ({
+      campanha_id: camp.id, idconsultor: p.idconsultor, whatsapp_e164: p.whatsapp_e164, nome: nomeBonito(p.nome), status: "pendente",
+    })));
+    return json({ campanha: camp, entram: entram.length, ...resumo });
+  } catch (e) {
+    // sem o espelho daqui, a campanha do Turbo ficaria órfã (em rascunho, não manda nada)
+    await turboCampanha({ action: "status", id: t.dados.id, status: "cancelled" }).catch(() => null);
+    throw e;
+  }
+}
+
+async function campanhaLote(id: unknown) {
+  const c = await umaCampanha(id);
+  if (!c) return json({ error: "Campanha não encontrada." }, 404);
+  if (c.status !== "preparando") return json({ error: "Essa campanha já começou." }, 409);
+  const fila = await rest(`remarketing_campanha_pessoas?select=idconsultor,whatsapp_e164,nome&campanha_id=eq.${c.id}&status=eq.pendente&order=idconsultor&limit=${CAMP_LOTE}`);
+  if (fila.length) {
+    const porFone = new Map<string, any>();
+    for (const p of fila) if (!porFone.has(p.whatsapp_e164)) porFone.set(p.whatsapp_e164, p);
+    const t = await turboCampanha({
+      action: "add", id: c.turbo_id, contacts: [...porFone.values()].map((p) => ({ phone: p.whatsapp_e164, name: p.nome })),
+    }, 140_000);
+    if (!t.ok) {
+      await mudarCampanha(c.id, { erro: t.mensagem });
+      return json({ error: t.mensagem }, t.status);
+    }
+    const ok = new Map<string, string>((t.dados.added ?? []).map((a: any) => [String(a.phone), String(a.contact_id)]));
+    const nao = new Map<string, string>((t.dados.skipped ?? []).map((s: any) => [String(s.phone), String(s.message || s.error || "")]));
+    await gravarPessoas(fila.map((p: any) => {
+      const contato = ok.get(p.whatsapp_e164);
+      return {
+        campanha_id: c.id, idconsultor: p.idconsultor, whatsapp_e164: p.whatsapp_e164, nome: p.nome,
+        status: contato ? "na_fila" : "pulado", turbo_contato: contato ?? null,
+        erro: contato ? null : (nao.get(p.whatsapp_e164) || "O iGreen Turbo não aceitou o contato.").slice(0, 300),
+      };
+    }));
+  }
+  const n = await contarPessoas(c.id);
+  await mudarCampanha(c.id, { na_fila: n.na_fila, pulados: n.pulado, erro: null });
+  return json({ restam: n.pendente, na_fila: n.na_fila, pulados: n.pulado, total: c.total });
+}
+
+async function campanhaIniciar(id: unknown) {
+  const c = await umaCampanha(id);
+  if (!c) return json({ error: "Campanha não encontrada." }, 404);
+  if (c.status !== "preparando") return json({ error: "Essa campanha já começou." }, 409);
+  const n = await contarPessoas(c.id);
+  if (n.pendente) return json({ error: `Ainda faltam ${n.pendente} pessoas entrarem na fila.` }, 409);
+  if (!n.na_fila) return json({ error: "Ninguém entrou na fila do iGreen Turbo." }, 409);
+  const inicio = c.inicio_em && Date.parse(c.inicio_em) > Date.now() + 60_000 ? c.inicio_em : null;
+  const t = await turboCampanha({ action: "start", id: c.turbo_id, start_at: inicio });
+  if (!t.ok) {
+    await mudarCampanha(c.id, { erro: t.mensagem });
+    return json({ error: t.mensagem }, t.status);
+  }
+  const camp = await mudarCampanha(c.id, {
+    status: "rodando", iniciada_em: new Date().toISOString(), inicio_em: inicio, proximo_envio: t.dados.next_send_at ?? null,
+    na_fila: n.na_fila, pulados: n.pulado, erro: null,
+  });
+  return json({ campanha: camp });
+}
+
+async function campanhaStatus(id: unknown, pedido: unknown) {
+  const c = await umaCampanha(id);
+  if (!c) return json({ error: "Campanha não encontrada." }, 404);
+  const turbo = ({ pausada: "paused", rodando: "running", cancelada: "cancelled" } as Record<string, string>)[String(pedido)];
+  if (!turbo) return json({ error: "Pedido inválido." }, 400);
+  const t = await turboCampanha({ action: "status", id: c.turbo_id, status: turbo });
+  if (!t.ok) return json({ error: t.mensagem }, t.status);
+  const agora = new Date().toISOString();
+  if (pedido === "cancelada") {
+    await rest(`remarketing_campanha_pessoas?campanha_id=eq.${c.id}&status=in.(pendente,na_fila)`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "pulado", erro: "Campanha cancelada." }),
+    });
+  }
+  const n = await contarPessoas(c.id);
+  const camp = await mudarCampanha(c.id, {
+    status: pedido, na_fila: n.na_fila, pulados: n.pulado, erro: null,
+    ...(pedido === "cancelada" ? { concluida_em: agora, proximo_envio: null } : {}),
+  });
+  return json({ campanha: camp });
+}
+
+/* lê no Turbo quem já recebeu e marca aqui (e passa "novo" para "contatado") */
+async function aplicarDestinatarios(c: any, recs: any[]) {
+  const doTurbo = new Map<string, any>();
+  for (const r of recs ?? []) if (r?.contact_id) doTurbo.set(String(r.contact_id), r);
+  if (!doTurbo.size) return;
+  const esperando: any[] = [];
+  for (let de = 0; de < 20_000; de += 1000) {
+    const pg = await rest(`remarketing_campanha_pessoas?select=*&campanha_id=eq.${c.id}&status=eq.na_fila&order=idconsultor&limit=1000&offset=${de}`);
+    esperando.push(...pg);
+    if (pg.length < 1000) break;
+  }
+  const mudaram = esperando.flatMap((p) => {
+    const r = p.turbo_contato && doTurbo.get(p.turbo_contato);
+    const novo = r && campPessoaDoTurbo(r.status);
+    if (!novo || novo === "na_fila") return [];
+    return [{ ...p, status: novo, enviado_em: novo === "enviado" ? r.sent_at ?? new Date().toISOString() : null,
+              erro: novo === "enviado" ? null : String(r.error || (novo === "pulado" ? "Pulado no iGreen Turbo." : "Não saiu.")).slice(0, 300) }];
+  });
+  if (!mudaram.length) return;
+  await gravarPessoas(mudaram);
+  const receberam = [...new Set(mudaram.filter((p) => p.status === "enviado").map((p) => p.idconsultor))];
+  for (const lote of emLotes(receberam, 200)) {
+    await rest(`remarketing_licenciados?status=eq.novo&idconsultor=in.(${lote.join(",")})`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ status: "contatado", status_em: new Date().toISOString() }),
+    });
+  }
+}
+
+async function campanhas() {
+  const lista = await rest("remarketing_campanhas?select=*&order=criado_em.desc&limit=30");
+  const seguir = lista.filter((c: any) => c.turbo_id && (c.status === "rodando" || c.status === "pausada"));
+  if (seguir.length) {
+    const t = await turboCampanha({ action: "list", ids: seguir.map((c: any) => c.turbo_id) }, 20_000);
+    if (t.ok) {
+      const porId = new Map<string, any>((t.dados.campaigns ?? []).map((x: any) => [x.id, x]));
+      for (const c of seguir) {
+        const x = porId.get(c.turbo_id);
+        if (!x) continue;
+        const r = await turboCampanha({ action: "recipients", id: c.turbo_id }, 30_000);
+        if (r.ok) await aplicarDestinatarios(c, r.dados.recipients);
+        const n = await contarPessoas(c.id);
+        const status = campStatusDoTurbo(x.status) ?? c.status;
+        const fim = status === "concluida" || status === "cancelada";
+        Object.assign(c, await mudarCampanha(c.id, {
+          status, na_fila: n.na_fila, enviados: n.enviado, falhas: n.falhou, pulados: n.pulado,
+          proximo_envio: fim ? null : x.next_send_at ?? null, sincronizado_em: new Date().toISOString(),
+          ...(fim && !c.concluida_em ? { concluida_em: x.finished_at ?? new Date().toISOString() } : {}),
+        }));
+      }
+    }
+  }
+  return json({ campanhas: lista });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
@@ -218,6 +473,20 @@ Deno.serve(async (req) => {
     const acao = body.action;
 
     if (acao === "importar") return await importar(body.dados);
+
+    if (acao === "ocultar") {
+      // não esconde: a tela esmaece e manda para o fim da lista (db/38)
+      const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(inteiro).filter(Boolean))] as number[];
+      if (!ids.length || ids.length > 5000) return json({ error: "Escolha quem ocultar." }, 400);
+      const oculto = body.oculto === true;
+      for (const lote of emLotes(ids, 200)) {
+        await rest(`remarketing_licenciados?idconsultor=in.(${lote.join(",")})`, {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ oculto, oculto_em: oculto ? new Date().toISOString() : null }),
+        });
+      }
+      return json({ ok: true, oculto, total: ids.length });
+    }
 
     if (acao === "status") {
       const id = inteiro(body.id);
@@ -254,6 +523,12 @@ Deno.serve(async (req) => {
       }
       return json({ enviadas, pendentes: (pend ?? []).length - enviadas });
     }
+
+    if (acao === "campanha_criar") return await campanhaCriar(body);
+    if (acao === "campanha_lote") return await campanhaLote(body.id);
+    if (acao === "campanha_iniciar") return await campanhaIniciar(body.id);
+    if (acao === "campanha_status") return await campanhaStatus(body.id, body.status);
+    if (acao === "campanhas") return await campanhas();
 
     return json({ error: "Ação desconhecida." }, 400);
   } catch (e) {

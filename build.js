@@ -293,6 +293,8 @@ const COLAGENS = [
   { marca: '/*@@CONVERSA_UI@@*/', arquivo: 'painel/conversa-ui.js', o_que: 'a janela da conversa pelo iGreen Turbo' },
   // Remarketing de licenciados (10/12/2026): o leitor do Escritório (vai no favorito) e a tela
   { marca: '/*@@RMK_COLETOR@@*/', arquivo: 'painel/remarketing-coletor.js', o_que: 'o leitor da rede no Escritório iGreen' },
+  // Fluxos em massa no remarketing (10/12/2026): as regras, as mesmas que a função "remarketing" importa
+  { marca: '/*@@CAMPANHA@@*/', arquivo: 'supabase/functions/_shared/campanha.mjs', o_que: 'as regras dos fluxos em massa do remarketing' },
   { marca: '/*@@REMARKETING_UI@@*/', arquivo: 'painel/remarketing-ui.js', o_que: 'a tela do remarketing de licenciados' },
 ];
 for (const c of COLAGENS) {
