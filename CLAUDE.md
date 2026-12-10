@@ -1733,6 +1733,37 @@ licenciado) e abre a janela com o que já foi trocado nos dois números do Jimmy
   agendadas e prontas falsas. O navegador do app bloqueia microfone e câmera; para ver os
   gravadores, troque `navigator.mediaDevices.getUserMedia` por um tom e um canvas na página.
 
+## Remarketing de licenciados — anovaprofissao.com.br/remarketing (10/12/2026)
+
+Pedido do Jimmy: quem está cadastrado na rede dele no Escritório iGreen e não está com a licença
+ativa (vencida, cancelada, nunca ativada), com o nível, se é direto dele ou de quem, a linha de
+patrocínio e o WhatsApp do balão do Escritório; só para ele, com mensagens e fluxos pelo iGreen
+Turbo e observações que também ficam no Turbo.
+
+- **Página:** `/remarketing` é o `admin.html` com `window.ANP_VISTA="remarketing"` (build.js), mesmo
+  login; no /admin, o botão **Remarketing**. Tela em `painel/remarketing-ui.js` (marcador
+  `/*@@REMARKETING_UI@@*/`). A **Conversa** é a mesma janela dos leads (`cvAbrir` com um objeto
+  `tipo:"remarketing"`, `remarketing:<idconsultor>`); mandar algo marca "contatado"; mensagens prontas
+  `para='remarketing'` aparecem só ali (as "todos" são de leads e não aparecem).
+- **Dados:** nunca do servidor. O leitor `painel/remarketing-coletor.js` (`rmColetar`, marcador
+  `/*@@RMK_COLETOR@@*/`) roda no Escritório já logado: `network-map/data` (rede inteira, nível,
+  patrocinador) → `network-map/<id>/detalhe` de quem não está ativo (`perfil.validadeLicenca`) →
+  `network-map/<id>/contato` só se o celular do mapa não for celular BR (o `wa` do balão é 55 +
+  celular). A API do Escritório dá 429 depois de ~300 pedidos seguidos: 4 pedidos/s, pausa de 15 s no
+  429. Primeira leitura ~8 min (1.896 pessoas); as seguintes só leem quem mudou de situação.
+- **Favorito "Atualizar remarketing"** (montado na página a partir de `rmColetar.toString()`): clicado no
+  Escritório, abre `/remarketing#escritorio`; a página manda `rmk-pronto` com quem já conhece, recebe
+  `rmk-dados` por postMessage (só da origem do Escritório e do `window.opener`) e grava pela função.
+- **Função `remarketing`** (verify_jwt; só quem está em `painel_admins`): `importar` (categoria
+  calculada aqui: cancelada, vencida, nunca_ativou, inativa; quem aparece ativo vira `renovou`, quem
+  some do mapa fica `fora_da_rede`), `status`, `nota` e `notas_turbo`. As observações vão ao Turbo por
+  `POST /api/public/extension/note` (número `pessoal`), como observação humana do card OBSERVAÇÕES, que a
+  tela Identificar Oportunidades lê; a que não foi fica com `turbo_erro` e é reenviada ao abrir a tela.
+- **db/37-remarketing.sql:** `painel_admins` + `eh_admin()` (o cadastro de contas do Supabase deste
+  projeto está aberto: "authenticated" não basta para dados da rede), `remarketing_licenciados`,
+  `remarketing_notas`, `remarketing_importacoes`, e `mensagens_prontas.para` aceita `remarketing`.
+  Aplicada em 10/12/2026.
+
 ## Instância do WhatsApp: `pessoal`, a mesma do iGreen Turbo (04/11/2026)
 
 Avisos (`whatsapp_config.instancia`) e disparos (`disparo_config.instancia`) saem

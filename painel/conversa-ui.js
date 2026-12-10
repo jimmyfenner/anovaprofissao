@@ -20,7 +20,8 @@ var CV_MAX_VIDEO = 32 * 1024 * 1024;
 var CV_MEDIABUNNY = "https://cdn.jsdelivr.net/npm/mediabunny@1.56.2/dist/bundles/mediabunny.min.mjs";
 var CV_PARA = {
   todos: "Todos os leads", integrador: "Integradores (Quero Vender Carregador)", quiz: "Avaliação de perfil (A Nova Profissão)",
-  direto: "Cadastro direto", agendamento: "Reuniões agendadas"
+  direto: "Cadastro direto", agendamento: "Reuniões agendadas",
+  remarketing: "Remarketing (licenciados sem licença ativa)"
 };
 var CV_ROTULO_TIPO = { image: "Foto", video: "Vídeo", audio: "Áudio", ptv: "Vídeo redondo", document: "Documento", sticker: "Figurinha", location: "Localização", contact: "Contato" };
 
@@ -71,6 +72,7 @@ function cvMotivo(l){
   return "";
 }
 function cvParaDoLead(l){
+  if(l.tipo === "remarketing") return "remarketing";   // /remarketing (10/12/2026): licenciados, não leads
   if(l.tipo === "agendamento") return "agendamento";
   // o cadastro direto da página de integradores (20/11/2026) também é "direto": não respondeu o formulário
   if(l.tipo === "direto") return "direto";
@@ -157,6 +159,7 @@ function cvPedirResumos(fs){
     }
     // a lista sai com os selos novos e pede o próximo lote (render chama de novo)
     if(vista === "leads" && !$("#tela-painel").classList.contains("hidden") && podeRedesenhar()) render();
+    else if(vista === "remarketing" && typeof rmkRender === "function") rmkRender();
   });
 }
 function cvAvisoLendo(n, erro){
@@ -196,6 +199,7 @@ function cvSeloTurboDe(l){ return TEM_SELO && TEM_CONVERSA ? seloDoNumero(cvSelo
 /* ================= JANELA DA CONVERSA ================= */
 
 function cvAbrirPorId(id){
+  if(String(id).indexOf("rmk-") === 0){ if(typeof rmkAbrirConversa === "function") rmkAbrirConversa(Number(String(id).slice(4))); return; }
   var l = leads.find(function(x){ return x.id === id; });
   if(l) cvAbrir(l);
 }
@@ -250,6 +254,7 @@ function cvFechar(forca){
   $("#cv-grav-audio").innerHTML = "";
   document.body.classList.remove("modal-aberto");
   if(vista === "leads") render();   // os selos que a conversa leu
+  else if(vista === "remarketing" && typeof rmkRender === "function") rmkRender();
   if(volta && volta.focus && document.body.contains(volta)) volta.focus();
 }
 
@@ -483,6 +488,7 @@ function cvEnviar(envio){
   });
 }
 function cvMarcarContatado(l){
+  if(l && l.remarketing){ if(l.status === "novo" && typeof rmkMudarStatus === "function") rmkMudarStatus(l.remarketing, "contatado"); return; }
   if(l && l.status === "novo") mudarStatus(l.id, "contatado");
 }
 function cvAvisoOk(t){
@@ -1242,7 +1248,8 @@ function cvCarregarProntas(forcar){
 }
 function cvProntasDoLead(l){
   var para = cvParaDoLead(l);
-  return (cvProntas || []).filter(function(p){ return p.para === "todos" || p.para === para; });
+  // "todos" quer dizer todos os leads: quem está no remarketing já é licenciado, vê só as dele
+  return (cvProntas || []).filter(function(p){ return p.para === para || (p.para === "todos" && para !== "remarketing"); });
 }
 /* texto final para o lead: {reuniao} com a data da reunião e as variáveis do disparo
    ({primeiro_nome}, {saudacao}...), com a saudação da hora em que a mensagem sai */

@@ -151,6 +151,25 @@ p{margin:0}
 .pill--lic{color:#E0A83C;border-color:rgba(224,168,60,.45);background:rgba(224,168,60,.1);font-weight:600}
 .pill--ganho{color:#04120B;border-color:var(--credit);background:var(--credit)}
 .pill--sem_retorno,.pill--descartado{color:var(--muted-dim);border-color:var(--line);background:transparent}
+/* remarketing de licenciados (10/12/2026) */
+.pill--rmk-vencida{color:#E0A83C;border-color:rgba(224,168,60,.45);background:rgba(224,168,60,.1)}
+.pill--rmk-cancelada{color:var(--st-perdido);border-color:rgba(196,120,90,.35);background:rgba(196,120,90,.08)}
+.pill--rmk-nunca_ativou{color:var(--muted);border-color:var(--line);background:transparent}
+.pill--rmk-inativa{color:var(--st-contatado);border-color:rgba(107,168,216,.32);background:rgba(107,168,216,.09)}
+.pill--rmk-renovou{color:#04120B;border-color:var(--credit);background:var(--credit)}
+.rmk-topo{margin-top:clamp(1.5rem,3vw,2.2rem)}
+.rmk-topo .sub{margin-bottom:.6rem}
+.rmk-como{margin-top:.9rem;font-size:.88rem}
+.rmk-como summary{cursor:pointer;color:var(--credit)}
+.rmk-passos{margin:.7rem 0 0;padding-left:1.2rem;line-height:1.7;color:var(--muted)}
+.rmk-passos li{margin-bottom:.45rem}
+.rmk-fav{cursor:grab;margin:0 .2rem}
+.rmk-notas{list-style:none;margin:.8rem 0 0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.rmk-notas li{border:1px solid var(--line);border-radius:7px;padding:.6rem .75rem}
+.rmk-notas p{margin:0;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.rmk-notas small{display:block;margin-top:.35rem;font-family:var(--mono);font-size:.68rem;color:var(--muted-dim)}
+.rmk-pend{color:#E0A83C}
+.rmk-mais{display:block;margin:1rem auto}
 .src{font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:.28em .55em;white-space:nowrap}
 @media(max-width:700px){.lead__when,.src{display:none}}
 
@@ -590,6 +609,7 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
       <div class="brand">A Nova <em>Profissão</em><small>Painel de leads</small></div>
       <div class="top__act">
         <a class="btn btn--sm" href="/reunioes">Reuniões</a>
+        <button class="btn btn--sm" id="btn-rmk">Remarketing</button>
         <button class="btn btn--sm" id="btn-lic">Licenciados</button>
         <button class="btn btn--sm" id="btn-disp">Disparos</button>
         <button class="btn btn--sm" id="btn-vis">Visitas</button>
@@ -925,6 +945,74 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
       </div>
     </div>
 
+    <!-- Remarketing de licenciados (10/12/2026): painel/remarketing-ui.js -->
+    <div class="hidden" id="tela-rmk">
+      <div class="box rmk-topo">
+        <div class="dsp-cab"><h2>Remarketing de licenciados</h2>
+          <button class="btn btn--sm" type="button" id="rmk-recarregar">Recarregar</button></div>
+        <p class="sub">Quem está cadastrado na sua rede no Escritório iGreen e não está com a licença ativa: vencida, cancelada ou nunca ativada. O WhatsApp é o do balão do Escritório. Em Conversa você manda mensagem, áudio, vídeo e fluxo pelo iGreen Turbo; as observações ficam aqui e no contato do Turbo.</p>
+        <p class="sub" id="rmk-ultima"></p>
+        <p class="aviso hidden" id="rmk-ponte" role="status"></p>
+        <div id="rmk-msg"></div>
+        <details class="rmk-como">
+          <summary>Como atualizar pelo Escritório</summary>
+          <ol class="rmk-passos">
+            <li>Uma vez só: arraste este botão até a barra de favoritos do navegador: <a class="btn btn--sm rmk-fav" id="rmk-favorito" href="#">Atualizar remarketing</a> (a barra não aparece? Cmd+Shift+B no Mac, Ctrl+Shift+B no Windows).</li>
+            <li>Entre no Escritório iGreen (escritorio.igreenenergy.com.br) como sempre.</li>
+            <li>Lá dentro, clique no favorito <b>Atualizar remarketing</b>. Abre uma aba deste painel: deixe as duas abertas até aparecer "Pronto". Na primeira vez leva uns 8 minutos; depois, só lê quem mudou.</li>
+          </ol>
+        </details>
+      </div>
+      <dl class="stats stats--6">
+        <div class="stat stat--hi"><dt>Licença vencida</dt><dd id="rmk-n-venc">—</dd></div>
+        <div class="stat"><dt>Vencidas diretas</dt><dd id="rmk-n-dir">—</dd></div>
+        <div class="stat"><dt>Canceladas</dt><dd id="rmk-n-canc">—</dd></div>
+        <div class="stat"><dt>Nunca ativaram</dt><dd id="rmk-n-nunca">—</dd></div>
+        <div class="stat"><dt>Já contatados</dt><dd id="rmk-n-cont">—</dd></div>
+        <div class="stat"><dt>Renovaram</dt><dd id="rmk-n-renov">—</dd></div>
+      </dl>
+      <div class="filters rmk-fil">
+        <input class="inp" id="rmk-busca" type="search" placeholder="Buscar por nome, cidade, telefone ou patrocinador">
+        <select class="inp" id="rmk-cat" aria-label="Situação da licença">
+          <option value="vencida">Licença vencida</option>
+          <option value="cancelada">Cancelada</option>
+          <option value="nunca_ativou">Nunca ativou</option>
+          <option value="inativa">Inativa (licença em dia)</option>
+          <option value="renovou">Renovaram</option>
+          <option value="abertas">Todas sem licença ativa</option>
+        </select>
+        <select class="inp" id="rmk-quem" aria-label="Onde está na rede">
+          <option value="">Toda a rede</option>
+          <option value="diretos">Meus diretos</option>
+          <option value="n2">Nível 2</option>
+          <option value="n3">Nível 3 em diante</option>
+        </select>
+        <select class="inp" id="rmk-status" aria-label="Status">
+          <option value="">Todos os status</option>
+          <option value="novo">Novo</option>
+          <option value="contatado">Contatado</option>
+          <option value="em_conversa">Em conversa</option>
+          <option value="voltou">Voltou</option>
+          <option value="sem_retorno">Sem retorno</option>
+          <option value="descartado">Descartado</option>
+        </select>
+        <select class="inp" id="rmk-zap" aria-label="WhatsApp">
+          <option value="">Com e sem WhatsApp</option>
+          <option value="com">Com WhatsApp</option>
+          <option value="sem">Sem WhatsApp</option>
+        </select>
+        <select class="inp" id="rmk-ordem" aria-label="Ordem">
+          <option value="recentes">Venceu há menos tempo</option>
+          <option value="antigas">Venceu há mais tempo</option>
+          <option value="nivel">Por nível na rede</option>
+          <option value="clientes">Mais clientes ativos</option>
+          <option value="nome">Nome</option>
+        </select>
+        <span class="count" id="rmk-contador"></span>
+      </div>
+      <div class="list" id="rmk-lista"></div>
+    </div>
+
     <p style="font-size:.78rem;color:var(--muted-dim);margin:1.5rem 0 3rem;max-width:70ch">
       Dados pessoais de terceiros. Trate conforme a LGPD: use apenas para o contato que a pessoa autorizou e atenda pedidos de exclusão.
     </p>
@@ -1207,6 +1295,8 @@ function carregar(){
 function abrirPainel(){
   $("#tela-painel").classList.remove("hidden");
   montarOrigens();
+  // anovaprofissao.com.br/remarketing (build.js): o mesmo painel, aberto na tela do remarketing
+  if(window.ANP_VISTA === "remarketing" && !abrirPainel.feito){ abrirPainel.feito = true; mostrar("remarketing"); return; }
   render();
 }
 
@@ -1788,6 +1878,7 @@ function mostrar(v){
   $("#tela-vis").classList.toggle("hidden",  v !== "vis");
   $("#tela-disp").classList.toggle("hidden", v !== "disp");
   $("#tela-lic").classList.toggle("hidden",  v !== "lic");
+  $("#tela-rmk").classList.toggle("hidden",  v !== "remarketing");
   $("#lista").classList.toggle("hidden",     v !== "leads");
   $("#res").classList.toggle("hidden",       v !== "leads");
   $(".filters").classList.toggle("hidden",   v !== "leads");
@@ -1796,6 +1887,7 @@ function mostrar(v){
   $("#btn-vis").textContent  = v === "vis"  ? "Ver leads" : "Visitas";
   $("#btn-disp").textContent = v === "disp" ? "Ver leads" : "Disparos";
   $("#btn-lic").textContent  = v === "lic"  ? "Ver leads" : "Licenciados";
+  $("#btn-rmk").textContent  = v === "remarketing" ? "Ver leads" : "Remarketing";
   if(v !== "wa" && pollQR){ clearInterval(pollQR); pollQR = null; }
   if(v !== "disp" && dispTimer){ clearTimeout(dispTimer); dispTimer = null; }
   if(v === "wa"){ waStatus(); carregarDest(); carregarLog(); }
@@ -1803,11 +1895,13 @@ function mostrar(v){
   if(v === "vis"){ carregarVisitas(); }
   if(v === "disp"){ carregarConfigDisp(); carregarDisparos(); }
   if(v === "lic"){ carregarPainelLic(); }
+  if(v === "remarketing" && typeof rmkAbrir === "function"){ rmkAbrir(); }
   if(v === "leads"){ render(); carregarSelos(); }   // a fila andou enquanto a lista estava escondida
   else atualizaSelecao();   // a barra de seleção só aparece na lista
 }
 $("#btn-disp").addEventListener("click", function(){ mostrar(vista === "disp" ? "leads" : "disp"); });
 $("#btn-lic").addEventListener("click",  function(){ mostrar(vista === "lic" ? "leads" : "lic"); });
+$("#btn-rmk").addEventListener("click",  function(){ mostrar(vista === "remarketing" ? "leads" : "remarketing"); });
 $("#btn-wa").addEventListener("click",   function(){ mostrar(vista === "wa"   ? "leads" : "wa"); });
 $("#btn-cont").addEventListener("click", function(){ mostrar(vista === "cont" ? "leads" : "cont"); });
 $("#btn-vis").addEventListener("click",  function(){ mostrar(vista === "vis"  ? "leads" : "vis"); });
@@ -3465,6 +3559,11 @@ function demoDisp(acao, x){
 
 /* Janela da Conversa pelo iGreen Turbo (painel/conversa-ui.js), colada pelo build.js. */
 /*@@CONVERSA_UI@@*/
+
+/* Remarketing de licenciados (painel/remarketing-coletor.js e painel/remarketing-ui.js), colado
+   pelo build.js: o leitor do Escritório entra no favorito "Atualizar remarketing". */
+/*@@RMK_COLETOR@@*/
+/*@@REMARKETING_UI@@*/
 
 /* ---------- utilidades ---------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){

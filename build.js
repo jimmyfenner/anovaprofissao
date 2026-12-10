@@ -291,6 +291,9 @@ const COLAGENS = [
   // Conversa pelo iGreen Turbo (17/11/2026): as contas (as mesmas da função "conversa") e a janela
   { marca: '/*@@CONVERSA@@*/', arquivo: 'supabase/functions/_shared/conversa.mjs', o_que: 'as contas da conversa pelo iGreen Turbo' },
   { marca: '/*@@CONVERSA_UI@@*/', arquivo: 'painel/conversa-ui.js', o_que: 'a janela da conversa pelo iGreen Turbo' },
+  // Remarketing de licenciados (10/12/2026): o leitor do Escritório (vai no favorito) e a tela
+  { marca: '/*@@RMK_COLETOR@@*/', arquivo: 'painel/remarketing-coletor.js', o_que: 'o leitor da rede no Escritório iGreen' },
+  { marca: '/*@@REMARKETING_UI@@*/', arquivo: 'painel/remarketing-ui.js', o_que: 'a tela do remarketing de licenciados' },
 ];
 for (const c of COLAGENS) {
   const js = fs.readFileSync(path.join(__dirname, ...c.arquivo.split('/')), 'utf8').replace(/^export\s+/gm, '');
@@ -312,6 +315,15 @@ fs.writeFileSync(out('admin', 'index.html'), documento({
   body: admin.body, links: admin.links,
   title: 'Painel de Leads | ' + SITE.nome,
   desc: 'Área restrita.', canonical: SITE.url + '/admin/', noindex: true,
+}));
+/* Remarketing de licenciados (10/12/2026): anovaprofissao.com.br/remarketing é o mesmo
+   painel, com o mesmo login, aberto direto na tela do remarketing (window.ANP_VISTA).
+   O favorito "Atualizar remarketing" abre este endereço a partir do Escritório. */
+mkdir(out('remarketing'));
+fs.writeFileSync(out('remarketing', 'index.html'), documento({
+  body: '<script>window.ANP_VISTA="remarketing";</script>\n' + admin.body, links: admin.links,
+  title: 'Remarketing de licenciados | ' + SITE.nome,
+  desc: 'Área restrita.', canonical: SITE.url + '/remarketing', noindex: true,
 }));
 
 /* Página de integradores (eletropostos). Servida em /integradores e, pelo
@@ -531,7 +543,7 @@ PUBLICADOR.forEach(p => {
    Se o Supabase não responder, o build para (a versão anterior fica no ar). */
 const RESERVADOS = new Set(['admin', 'home', 'integradores', 'transicao-energetica', 'transicaoenergetica',
   'privacidade', 'termos', 'aviso-legal', 'media', 'fonts', 'seo', 'dados', 'og', 'api', 'blog', 'publicador', 'apresentacao', 'apresentacao-integradores', 'apresentacao-plano',
-  'agendar', 'agendamento', 'home-agendar', 'painel', 'reunioes', 'grupos']);
+  'agendar', 'agendamento', 'home-agendar', 'painel', 'reunioes', 'grupos', 'remarketing']);
 const LICS = JSON.parse(require('child_process').execFileSync(process.execPath,
   [path.join(__dirname, 'tools', 'licenciados.mjs'), out('media', 'licenciados')],
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], timeout: 120000 }));
