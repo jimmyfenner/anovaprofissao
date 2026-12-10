@@ -1763,6 +1763,11 @@ Turbo e observações que também ficam no Turbo.
   `__rmk_conhecidos_v1` (id, situação e datas; sem nome nem telefone) e aceita um pedido
   `rmk-pedido-v1` com os conhecidos em `window.name`. Sem barra de favoritos no app, o Claude roda o
   código de `node tools/remarketing-favorito.mjs` na aba do Escritório. Testes: `tests/remarketing.test.mjs`.
+- **Limite de 1.000 linhas:** o PostgREST do Supabase devolve no máximo 1.000 linhas por pedido. A primeira
+  versão do `importar` lia "quem já estava na lista" de uma vez e só conhecia 1.000 das 1.896 (o "novas"
+  saía errado e quem passava da linha 1.000 nunca virava "renovou" nem "fora da rede"). Corrigido em
+  10/12/2026 (lê em páginas de 1.000); a tela também lê a lista em páginas. Toda leitura nova de tabela
+  grande tem que paginar.
 - **Função `remarketing`** (verify_jwt; só quem está em `painel_admins`): `importar` (categoria
   calculada aqui: cancelada, vencida, nunca_ativou, inativa; quem aparece ativo vira `renovou`, quem
   some do mapa fica `fora_da_rede`), `status`, `nota` e `notas_turbo`. As observações vão ao Turbo por

@@ -129,8 +129,16 @@ async function importar(dados: any) {
   }
   if (!linhas.length) return json({ error: "Nenhuma pessoa válida nos dados do Escritório." }, 400);
 
-  const antes = await rest("remarketing_licenciados?select=idconsultor,categoria,fora_da_rede");
-  const ja = new Map<number, { categoria: string; fora_da_rede: boolean }>((antes ?? []).map((x: any) => [x.idconsultor, x]));
+  // em páginas: o PostgREST do Supabase devolve no máximo 1.000 linhas por pedido (na primeira
+  // versão, sem isso, só 1.000 das 1.896 contavam como conhecidas)
+  const antes: any[] = [];
+  for (let de = 0; de < 100000; de += 1000) {
+    const parte = await rest(`remarketing_licenciados?select=idconsultor,categoria,fora_da_rede&order=idconsultor&limit=1000&offset=${de}`);
+    if (!Array.isArray(parte)) break;
+    antes.push(...parte);
+    if (parte.length < 1000) break;
+  }
+  const ja = new Map<number, { categoria: string; fora_da_rede: boolean }>(antes.map((x: any) => [x.idconsultor, x]));
   const novos = linhas.filter((l) => !ja.has(l.idconsultor as number)).length;
 
   for (let i = 0; i < linhas.length; i += LOTE) {
