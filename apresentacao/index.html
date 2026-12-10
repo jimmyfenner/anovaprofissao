@@ -902,13 +902,16 @@ body.clean .ui,body.clean .prog{display:none}
 @media (max-width:1500px){.ui:has(.sim-ui:not([hidden])) .hint{display:none}}
 @media (max-width:700px){.ui .sim-ui{width:44px;padding:0;justify-content:center}.ui .sim-ui span{display:none}}
 body.static .sim-b,body.static .sim-ui{display:none}
-.simov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,28px);background:rgba(3,6,8,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .25s}
+.simov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,28px);background:rgba(3,6,8,.94);opacity:0;transition:opacity .25s}
+body.sim-aberto #stage{visibility:hidden}
+body.sim-aberto #stage *{animation-play-state:paused!important}
+body.sim-aberto .simov{visibility:visible}
 .simov[hidden]{display:none}
 .simov.on{opacity:1}
 .simov-box{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0A0D0C;box-shadow:0 40px 120px -30px rgba(0,0,0,.9);transform:translateY(16px) scale(.985);transition:transform .4s cubic-bezier(.16,.84,.24,1)}
 .simov.on .simov-box{transform:none}
 .simov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0A0D0C}
-.simov-x{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,8,10,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+.simov-x{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,8,10,.9);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .simov-x:hover{background:rgba(0,226,107,.2);border-color:var(--g)}
 .simov-load{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.55);font:800 13px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;transition:opacity .3s}
 .simov-load.out{opacity:0}
@@ -3101,6 +3104,7 @@ body.static .aq-r1.cur{animation:none}
     aberto = true; quem = document.activeElement;
     deck.travar(true);
     ov.hidden = false; void ov.offsetWidth; ov.classList.add('on');
+    clearTimeout(abre._t); abre._t = setTimeout(() => { if (aberto) document.body.classList.add('sim-aberto'); }, 260);   // o deck por baixo some e para
     if (!fr.getAttribute('src')) fr.src = SIM + (modelo ? '&modelo=' + modelo : '');
     else fr.contentWindow?.postMessage({ qcSim: 'abrir', modelo: modelo || null }, ORIGEM);
     setTimeout(() => { try { fr.focus(); } catch (e) {} }, 80);
@@ -3108,6 +3112,7 @@ body.static .aq-r1.cur{animation:none}
   function fecha() {
     if (!aberto) return;
     aberto = false;
+    clearTimeout(abre._t); document.body.classList.remove('sim-aberto');
     ov.classList.remove('on');
     setTimeout(() => { if (!aberto) ov.hidden = true; }, 260);
     deck.travar(false);

@@ -1184,6 +1184,11 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   anterior em `fontes/deck-antes-do-aqua.html`. **Numeração desde 08/12/2026**: Telecom 18/19, Seguros 20/21, Livre
   22/23, Placas 24/25, Solar 26, Mob 27–30 (Simular), simulação 31, carreira 32, licenças 33, início rápido 34,
   campanhas 35, FAQ 36, rota 37, CTA 38. Os slides 5 e 8 ainda falam em "7 conexões" sem o Aqua.
+- **Simulador mais leve e ligado à Lousa (10/12/2026, relato do Jimmy no iPad: sem zoom, Pencil não desenha, "muito pesado")**:
+  a janela do Simular não desfoca mais o slide (sem `backdrop-filter`); com ela aberta, `body.sim-aberto` esconde o `#stage` e
+  pausa as animações do deck. No querocarregador o `?embed` mostra só o slide do simulador, sem o fundo animado e sem o carro
+  3D girando sozinho. A ponte da Lousa ganhou o repasse de página dentro de página: o simulador fala com a ponte do deck, que
+  manda a Pencil e a pinça para a lousa com a posição convertida. Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-10-simulador-leve.py`.
 - Slides de campanha (15 "Bônus Extra Garantido", 35 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
