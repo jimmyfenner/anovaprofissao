@@ -947,6 +947,23 @@ Regras específicas:
 - Vídeos em `media/transicao/` (720p, ~10 MB cada, capa .jpg), copiados para
   `dist/media/` pelo build e tocados com `<video>` só no toque.
 
+## cadastronaigreen.com.br — o link do cadastro (10/12/2026)
+
+O domínio aparece em vídeos do Jimmy (tela e descrição) como "o link do cadastro de
+licenciado". Até ~24/11/2026 redirecionava direto para `expansao.igreenenergy.com.br/?id=1971`
+(o DNS dns-parking da Hostinger parou de responder). Em 10/12/2026, a pedido dele, passou a
+ser servido por este projeto, sem site próprio: domínio `cadastronaigreen.com.br` na Vercel
+(o `www` redireciona 308 para ele), sem rewrite (a raiz cai no `/` → `/home` padrão).
+Na home, `NO_CADASTRONAIGREEN` (host termina em cadastronaigreen.com.br e sem `LIC`) abre
+a janela do cadastro direto sozinha, sem foco no campo (o teclado do celular cobriria o
+título), com o título "Cadastro de licenciado iGreen com <QUEM_CHAMA.nome>" e o botão
+"Prefiro conhecer a oportunidade primeiro" (fecha a janela; evento `cadastronaigreen_conhecer`),
+e põe `utm_source=cadastronaigreen` / `utm_medium=dominio` na origem quando não veio UTM:
+é por aí que visita e lead aparecem no painel. Ninguém vai direto à iGreen sem deixar os
+dados (regra de 06/12/2026). DNS na Cloudflare, como os outros domínios (A `@` →
+216.198.79.1 e CNAME `www` → cname.vercel-dns.com, sem proxy); a troca de servidores
+no Registro.br é com o Jimmy.
+
 ## SEO e Google (out/2026)
 
 - **Search Console**: propriedades de domínio para os três domínios na conta
