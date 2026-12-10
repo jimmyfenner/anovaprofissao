@@ -1777,6 +1777,34 @@ Turbo e observações que também ficam no Turbo.
   projeto está aberto: "authenticated" não basta para dados da rede), `remarketing_licenciados`,
   `remarketing_notas`, `remarketing_importacoes`, e `mensagens_prontas.para` aceita `remarketing`.
   Aplicada em 10/12/2026.
+- **Fluxos em massa** (10/12/2026, pedido: "selecionar contatos em massa para disparar fluxos agendados,
+  com intervalo de disparo entre um e outro aleatório pra não dar problemas com a Meta"). Caixa em cada
+  linha, "Selecionar os N exibidos" e barra fixa "Disparar fluxo". Janela `#rk-comp`: fluxo ativo do
+  Turbo (por pasta), número (`pessoal` 7007 ou `carregador` 2413), nome, espera sorteada em minutos
+  (padrão 2 a 5), dias (seg–sáb) e horas (9h–19h, Brasília), começar agora ou agendar, estimativa de
+  primeira/última. **Quem envia é a campanha do próprio Turbo** (`bulk_campaigns`, a mesma da tela
+  Campanhas de lá: um por vez, espera sorteada, só na janela), criada pela rota
+  `POST /api/public/extension/campaign` (create, add em lotes de 50, start, list, recipients, status).
+  A função `remarketing` (ações `campanha_criar`, `campanha_lote`, `campanha_iniciar`, `campanha_status`,
+  `campanhas`) deixa de fora quem não tem WhatsApp, quem renovou e quem já está numa campanha ativa;
+  a tela põe na fila em lotes (`rkPreparar`, dá para fechar a janela) e dá a partida. A caixa
+  "Fluxos em massa" relê o Turbo a cada 60 s com a tela aberta (Pausar, Retomar, Cancelar); cada pessoa
+  ganha o selo "Fluxo na fila / enviado / não saiu"; quem recebe passa de Novo para Contatado.
+  **A rota grava o nome da pessoa no contato do Turbo e trava** (`applyFormContactName`), como o disparo
+  de fluxo pelo telefone. Regras puras em `supabase/functions/_shared/campanha.mjs` (ES5, coladas pelo
+  marcador `/*@@CAMPANHA@@*/`; testes em `tests/campanha.test.mjs`). Banco: `db/38-remarketing-campanhas.sql`
+  (`remarketing_campanhas`, `remarketing_campanha_pessoas`; o painel só lê com `eh_admin()`).
+- **Olho para ocultar** (10/12/2026): ocultado fica esmaecido e vai para o fim de qualquer ordem;
+  filtro "Exibidos e ocultados / Só os exibidos / Só os ocultados" (localStorage `anp_rmk_ver`); a barra
+  de seleção tem Ocultar/Mostrar em massa; "Selecionar os N exibidos" deixa os ocultados de fora (marcar
+  à mão funciona). Colunas `oculto`/`oculto_em` (db/38), ação `ocultar`; o `importar` não manda `oculto`,
+  então atualizar pelo Escritório não desfaz.
+- **No ar em 10/12/2026** com o "Sim, publicar": Turbo versão `92254a1c` (deploy74, commit `083df4cf`; para
+  voltar: `dad8fedc`), db/38 aplicada, função `remarketing` publicada, site nos commits e64d46d e 1654ed5.
+  Teste real: 1 pessoa de teste com o número dele, fluxo "Voltando pra iGreen" pelo Carregador: imagem
+  17:03:02 e texto 17:03:20 entregues, o painel mostrou "1 de 1 receberam" e "Concluída" às 17:08; a pessoa
+  de teste foi apagada e a campanha ficou como histórico (aqui e na tela Campanhas do Turbo). **Há uma
+  pessoa real na rede (nível 2) com o 48 99106-7007 no balão do Escritório**: não confundir com teste.
 
 ## Instância do WhatsApp: `pessoal`, a mesma do iGreen Turbo (04/11/2026)
 
