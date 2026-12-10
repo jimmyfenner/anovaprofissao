@@ -607,6 +607,10 @@ details>div{padding:0 2.5rem 1.35rem 0;color:var(--muted);font-size:.94rem;max-w
 .cdbox__erro.on{display:block}
 .cdbox__nota{font-size:.78rem;color:var(--muted-dim);line-height:1.5;margin-top:1.1rem}
 .cdbox__nota a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.cdbox__conhecer{text-align:center;margin:1rem 0 0}
+.cdbox__conhecer[hidden]{display:none}
+.cdbox__conhecer button{background:none;border:0;padding:.4rem .2rem;font:inherit;font-size:.88rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cdbox__conhecer button:hover{color:var(--text,#fff)}
 .decidido{
   margin-top:2.6rem;padding-top:2rem;border-top:1px solid var(--line-soft);
   font-size:.95rem;color:var(--muted);text-align:center;
@@ -1373,6 +1377,8 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
       <p class="cdbox__erro" id="cd-erro" role="alert"></p>
       <button class="btn btn--primary btn--block" type="button" id="cd-go">Enviar meus dados</button>
       <p class="cdbox__nota">Ao enviar, você autoriza o contato e o uso desses dados para fazer o seu cadastro de licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+      <!-- só no cadastronaigreen.com.br, onde a janela abre sozinha (NO_CADASTRONAIGREEN) -->
+      <p class="cdbox__conhecer" id="cd-conhecer" hidden><button type="button" data-ev="cadastronaigreen_conhecer">Prefiro conhecer a oportunidade primeiro</button></p>
     </div>
     <!-- recebido: só aparece quando o lead foi gravado; o miolo vem do script (QUEM_CHAMA) -->
     <div class="cdok" id="cd-ok" hidden></div>
@@ -1440,6 +1446,13 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
 
   $("#yr").textContent = new Date().getFullYear();
 
+  /* cadastronaigreen.com.br (10/12/2026, pedido do Jimmy): o domínio aparece em vídeos dele
+     como "o link do cadastro" e abre esta home (rewrite padrão de "/" no vercel.json). Lá a
+     janela do cadastro direto abre sozinha, com título próprio e o atalho "Prefiro conhecer a
+     oportunidade primeiro" (fecha a janela e mostra a home), e o lead e a visita levam
+     utm_source=cadastronaigreen. Nunca nos espelhos de licenciado. */
+  var NO_CADASTRONAIGREEN = !LIC && /(^|\.)cadastronaigreen\.com\.br$/i.test(location.hostname);
+
   /* ---- origem / UTM ---- */
   var origem = {};
   try{
@@ -1450,6 +1463,11 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     var p = new URLSearchParams(location.search), got = false, keys =
       ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
     keys.forEach(function(k){ if(p.get(k)){ origem[k] = p.get(k); got = true; } });
+    if(NO_CADASTRONAIGREEN && !origem.utm_source){
+      origem.utm_source = "cadastronaigreen";
+      origem.utm_medium = origem.utm_medium || "dominio";
+      got = true;
+    }
     if(!origem.landing){ origem.landing = location.pathname; got = true; }
     if(!origem.referrer){ origem.referrer = document.referrer || "direto"; got = true; }
     if(!origem.device){ origem.device = matchMedia("(max-width:760px)").matches ? "mobile" : "desktop"; got = true; }
@@ -1903,12 +1921,13 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     var focoAnterior = null, enviando = false;
     DadosCadastro.ligar(f);
 
-    function abrir(e){
+    function abrir(e, semFoco){
       focoAnterior = document.activeElement;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
       modal.scrollTop = 0;
-      setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : $("#cd-ok-titulo")).focus(); }catch(x){} }, 40);
+      // aberta sozinha (cadastronaigreen): sem foco no campo, senão o teclado do celular sobe por cima do título
+      if(!semFoco) setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : $("#cd-ok-titulo")).focus(); }catch(x){} }, 40);
       var de = e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute("data-ev") || "") : "";
       track("cadastro_direto_abriu", { botao: de });
     }
@@ -1932,6 +1951,14 @@ footer{background:rgba(0,0,0,.22);border-top-color:rgba(255,255,255,.07)}
     $$("input", modal).forEach(function(c){
       c.addEventListener("keydown", function(e){ if(e.key === "Enter") botao.click(); });
     });
+
+    if(NO_CADASTRONAIGREEN){
+      $("#cd-titulo").textContent = "Cadastro de licenciado iGreen com " + QUEM_CHAMA.nome;
+      var conhecer = $("#cd-conhecer");
+      conhecer.hidden = false;
+      $("button", conhecer).addEventListener("click", fechar);   // o data-ev do botão já conta o clique
+      abrir({ currentTarget: { getAttribute: function(){ return "dominio_cadastronaigreen"; } } }, true);
+    }
 
     botao.addEventListener("click", function(){
       if(enviando) return;
