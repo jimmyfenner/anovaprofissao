@@ -960,9 +960,10 @@ título), com o título "Cadastro de licenciado iGreen com <QUEM_CHAMA.nome>" e 
 "Prefiro conhecer a oportunidade primeiro" (fecha a janela; evento `cadastronaigreen_conhecer`),
 e põe `utm_source=cadastronaigreen` / `utm_medium=dominio` na origem quando não veio UTM:
 é por aí que visita e lead aparecem no painel. Ninguém vai direto à iGreen sem deixar os
-dados (regra de 06/12/2026). DNS na Cloudflare, como os outros domínios (A `@` →
-216.198.79.1 e CNAME `www` → cname.vercel-dns.com, sem proxy); a troca de servidores
-no Registro.br é com o Jimmy.
+dados (regra de 06/12/2026). DNS na Cloudflare, sem proxy (nuvem cinza): A `@` → 216.150.1.1 e
+216.150.16.1 (o que a Vercel recomendou para este domínio em 10/12/2026; os domínios
+antigos usam 216.198.79.1, também da Vercel) e CNAME `www` → cname.vercel-dns.com; a troca
+de servidores no Registro.br é com o Jimmy.
 
 ## SEO e Google (out/2026)
 
