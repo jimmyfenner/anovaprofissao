@@ -433,7 +433,9 @@ Esta seção é o ponto de retomada. Quem abrir o projeto numa sessão nova
 
 ## Migrações SQL pendentes (o Jimmy cola no SQL Editor)
 
-35 (envio em sequência e listas de grupos) aplicada em 08/12/2026 com o "Sim, publicar" do Jimmy, antes
+36 (data de nascimento no lead) aplicada em 10/12/2026 com o "Sim" do Jimmy, antes das funções `agenda`,
+`whatsapp` e `painel` e do push do site (conferido: coluna `date`, anon só com INSERT, e a `agenda` recusa
+agendamento sem a data). 35 (envio em sequência e listas de grupos) aplicada em 08/12/2026 com o "Sim, publicar" do Jimmy, antes
 da função `grupos` nova (o `estado` lê `grupo_listas`). 34 (modelo de áudio dos grupos) aplicada em 08/12/2026 com o "Sim, publicar".
 32 (orçamento de geração paga nos shorts do painel) aplicada em 19/nov/2026 com o "Sim, publicar" do
 Jimmy, com a função `reunioes` publicada (`--remote=buapklmgdjcoyzrmhhcd --use-api --no-verify-jwt --yes`).
@@ -830,7 +832,7 @@ banco recusar, a pessoa vê o erro e tenta de novo; nada vai para o localStorage
 Pedido do Jimmy: "os outros sistemas lá no anovaprofissão.com.br também [...] que eu consigo
 fazer o pré-cadastro de todo mundo que se interessar na iGreen. E quem se recusar a mandar
 todos esses dados não me interessa." Todo lugar que grava lead pede **nome completo, WhatsApp,
-e-mail, CPF, CEP e endereço** (rua, número, complemento opcional, bairro, cidade, UF), sem
+e-mail, CPF, data de nascimento (desde 10/12/2026), CEP e endereço** (rua, número, complemento opcional, bairro, cidade, UF), sem
 campo opcional além do complemento:
 
 | Ponto | Onde | Observação |
@@ -857,8 +859,16 @@ campo opcional além do complemento:
   a janela do cadastro direto (`abrirCadastroDireto`) em vez de levar à iGreen. O link "Já entendi o
   modelo — quero fazer meu cadastro" do resultado do quiz continua indo à iGreen: a pessoa já deixou
   os dados.
+- **Data de nascimento (10/12/2026, db/36)**: pedido do Jimmy, "Pra o cadastro vou precisar de Nome
+  completo, CPF, data de nascimento, whatsapp, email, CEP e endereço completo pra envio do kit". Campo
+  `nascimento` (`date`) ao lado do CPF em todos os pontos acima; `mascaraData` (digita só números, vira
+  dd/mm/aaaa) e `conferirNascimento` (data que existe, 18 a 110 anos; menor de 18 é recusado com "O
+  cadastro de licenciado é só para maiores de 18 anos.") em `_shared/cadastro.mjs`; `conferirCadastro`
+  exige a data e devolve `dados.nascimento` em "aaaa-mm-dd". Aparece no aviso (linha "Nascimento"), no
+  /admin (detalhe, "Copiar dados do cadastro", CSV) e no painel dos licenciados (`COLUNAS_LEAD`). Nunca vai
+  para a agenda, a Meta ou o Google.
 - **Meta e Google**: nada muda. A API de Conversões continua só para `tipo = 'integrador'` e nunca
-  manda CPF nem endereço.
+  manda CPF, data de nascimento nem endereço.
 - **Política de Privacidade** reescrita no item 2 (todos os pontos pedem os dados; ViaCEP; o evento
   da agenda não leva CPF nem endereço), 3 e 5; `ATUALIZADO` = 6/12/2026.
 
