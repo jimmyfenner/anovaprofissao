@@ -1805,6 +1805,19 @@ Turbo e observações que também ficam no Turbo.
   17:03:02 e texto 17:03:20 entregues, o painel mostrou "1 de 1 receberam" e "Concluída" às 17:08; a pessoa
   de teste foi apagada e a campanha ficou como histórico (aqui e na tela Campanhas do Turbo). **Há uma
   pessoa real na rede (nível 2) com o 48 99106-7007 no balão do Escritório**: não confundir com teste.
+- **Trocar o WhatsApp de quem mudou de número** (11/12/2026, pedido: "Preciso conseguir editar o whatsapp de
+  quem trocou de número"). No detalhe, "Trocar número" (ou "Pôr número" para quem não tem): aceita o número
+  de qualquer jeito (`convNumeroDigitado` em `_shared/conversa.mjs`), Enter salva, Esc cancela; mostra "Número
+  trocado por você em …. No Escritório: …" com **Voltar ao do Escritório**, e avisa se o número já está com
+  outra pessoa da lista. Banco (`db/39-remarketing-whatsapp.sql`): `whatsapp_escritorio` (só o `importar`
+  grava), `whatsapp_manual`/`whatsapp_manual_em` (só a ação `whatsapp` da função grava) e o gatilho
+  `remarketing_whatsapp_vale`, que faz `whatsapp_e164 = manual, senão Escritório`. Tudo o que já lia
+  `whatsapp_e164` (Conversa, fluxos, observações no Turbo, busca, Copiar telefone) passa a usar o trocado, e
+  atualizar pelo Escritório não desfaz. Quem está `pendente` num fluxo em massa vai com o número novo (quem já
+  entrou na fila do Turbo foi com o antigo). O favorito recebe nos "conhecidos" o número do Escritório, nunca o
+  trocado. No ar em 11/12/2026 com o "Sim, publicar": db/39 aplicada (gatilho testado numa pessoa falsa dentro
+  de transação desfeita), função `remarketing` publicada, site no commit 8a83e73; teste pela tela numa pessoa de
+  teste ocultada (trocar e voltar), apagada em seguida.
 
 ## Instância do WhatsApp: `pessoal`, a mesma do iGreen Turbo (04/11/2026)
 
