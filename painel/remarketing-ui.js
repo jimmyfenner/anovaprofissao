@@ -21,7 +21,8 @@ var RMK_CAT = { vencida: "Licença vencida", cancelada: "Cancelada", nunca_ativo
 var RMK_PAGINA = 80;
 
 var rmk = { lista: null, notas: {}, ultima: null, erro: null, aberto: null, mostrar: RMK_PAGINA, carregando: false, importando: null, ponte: null,
-            sel: {}, camps: null, campPorId: {}, campPessoas: {}, campConta: {}, campsErro: null, campsTodas: false, prep: {}, sincronizando: false, campTimer: null };
+            sel: {}, camps: null, campPorId: {}, campPessoas: {}, campConta: {}, campsErro: null, campsTodas: false, prep: {}, sincronizando: false, campTimer: null,
+            waEditando: null, waRascunho: null, waMsg: "", waSalvando: false, waFocar: false, waAviso: null };
 
 /* A lista que chega pela mesma aba (navegador do app do Claude, ou janela bloqueada): o favorito
    guarda a leitura em window.name e troca a aba do Escritório por esta página (#escritorio-aba).
@@ -214,6 +215,27 @@ function rmkRender(){
   $$("#rmk-lista [data-rmk-nota]").forEach(function(b){
     b.addEventListener("click", function(){ rmkSalvarNota(Number(b.getAttribute("data-rmk-nota")), b); });
   });
+  $$("#rmk-lista [data-rmk-wa-editar]").forEach(function(b){
+    b.addEventListener("click", function(){ rmkWaEditar(Number(b.getAttribute("data-rmk-wa-editar"))); });
+  });
+  $$("#rmk-lista [data-rmk-wa-salvar]").forEach(function(b){
+    b.addEventListener("click", function(){ rmkWaSalvar(Number(b.getAttribute("data-rmk-wa-salvar")), false); });
+  });
+  $$("#rmk-lista [data-rmk-wa-cancelar]").forEach(function(b){
+    b.addEventListener("click", rmkWaFechar);
+  });
+  $$("#rmk-lista [data-rmk-wa-voltar]").forEach(function(b){
+    b.addEventListener("click", function(){ rmkWaSalvar(Number(b.getAttribute("data-rmk-wa-voltar")), true); });
+  });
+  var waInp = rmk.waEditando != null ? $("#rmk-wa-inp-" + rmk.waEditando) : null;
+  if(waInp){
+    waInp.addEventListener("input", function(){ rmk.waRascunho = waInp.value; });
+    waInp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); rmkWaSalvar(rmk.waEditando, false); }
+      else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); rmkWaFechar(); }
+    });
+    if(rmk.waFocar){ rmk.waFocar = false; waInp.focus(); waInp.select(); }
+  }
   $$("#rmk-lista [data-rmk-copiar]").forEach(function(b){
     b.addEventListener("click", function(){
       var n = b.getAttribute("data-rmk-copiar");
@@ -275,7 +297,7 @@ function rmkDetalhe(p){
   var d = function(k, v){ return '<div class="dl__r"><dt>' + k + "</dt><dd>" + esc(v == null || v === "" ? "—" : v) + "</dd></div>"; };
   return '<div class="detail">' +
     '<dl class="dl">' +
-      '<div class="dl__r"><dt>WhatsApp</dt><dd>' + (p.whatsapp_e164 ? '<span class="mono">' + esc(fmtNumero(p.whatsapp_e164)) + '</span> · <a href="https://wa.me/' + esc(p.whatsapp_e164) + '" target="_blank" rel="noopener" style="color:var(--credit)">abrir no WhatsApp</a>' : "Sem celular no Escritório") + "</dd></div>" +
+      '<div class="dl__r"><dt>WhatsApp</dt><dd>' + rmkWaCelula(p) + "</dd></div>" +
       d("Na rede", p.direto ? "Direto seu (nível 1)" : "Nível " + (p.nivel || "?") + ", cadastrado por " + rmkNome(p.patrocinador_nome || "?")) +
       d("Linha", caminho) +
       d("Licença", p.categoria === "vencida" ? "Venceu em " + fmtData(p.validade) + (dias != null ? " (há " + dias + (dias === 1 ? " dia)" : " dias)") : "")
@@ -310,6 +332,73 @@ function rmkDetalhe(p){
       "</div>" +
     "</div>" +
   "</div>";
+}
+
+/* ---------- WhatsApp: trocar o número de quem mudou (db/39) ----------
+   O número digitado vale por cima do Escritório (Conversa, fluxos, observações no Turbo) e a
+   próxima atualização pelo Escritório não desfaz. "Voltar ao do Escritório" apaga a troca. */
+function rmkWaCelula(p){
+  var id = p.idconsultor;
+  if(rmk.waEditando === id){
+    var rasc = rmk.waRascunho != null ? rmk.waRascunho : (p.whatsapp_e164 ? fmtNumero(p.whatsapp_e164) : "");
+    return '<div class="rmk-wa-ed">' +
+        '<input class="inp" id="rmk-wa-inp-' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="25" placeholder="(81) 98233-8123" aria-label="Novo WhatsApp" value="' + esc(rasc) + '"' + (rmk.waSalvando ? " disabled" : "") + ">" +
+        '<button class="btn btn--primary btn--sm" type="button" data-rmk-wa-salvar="' + id + '"' + (rmk.waSalvando ? " disabled" : "") + ">" + (rmk.waSalvando ? "Salvando…" : "Salvar") + "</button>" +
+        '<button class="btn btn--sm" type="button" data-rmk-wa-cancelar="' + id + '"' + (rmk.waSalvando ? " disabled" : "") + ">Cancelar</button>" +
+      "</div>" +
+      '<span class="rmk-wa-nota' + (rmk.waMsg ? " rmk-pend" : "") + '" id="rmk-wa-msg-' + id + '">' +
+        esc(rmk.waMsg || "Com o DDD. Passa a valer na Conversa, nos fluxos e nas observações do Turbo.") + "</span>";
+  }
+  var h = p.whatsapp_e164
+    ? '<span class="mono">' + esc(fmtNumero(p.whatsapp_e164)) + '</span> · <a href="https://wa.me/' + esc(p.whatsapp_e164) + '" target="_blank" rel="noopener" style="color:var(--credit)">abrir no WhatsApp</a>'
+    : "Sem celular no Escritório";
+  h += ' · <button class="rmk-link" type="button" data-rmk-wa-editar="' + id + '">' + (p.whatsapp_e164 ? "Trocar número" : "Pôr número") + "</button>";
+  if(p.whatsapp_manual){
+    var em = p.whatsapp_manual_em ? new Date(p.whatsapp_manual_em).toLocaleDateString("pt-BR", {timeZone: "America/Sao_Paulo"}) : "";
+    h += '<span class="rmk-wa-nota">Número trocado por você' + (em ? " em " + esc(em) : "") + ". No Escritório: " +
+      (p.whatsapp_escritorio ? '<span class="mono">' + esc(fmtNumero(p.whatsapp_escritorio)) + "</span>" : "sem celular") +
+      ' · <button class="rmk-link" type="button" data-rmk-wa-voltar="' + id + '">Voltar ao do Escritório</button></span>';
+  }
+  if(rmk.waAviso && rmk.waAviso.id === id) h += '<span class="rmk-wa-nota rmk-pend">' + esc(rmk.waAviso.texto) + "</span>";
+  return h;
+}
+function rmkWaEditar(id){
+  if(rmk.waSalvando) return;
+  rmk.waEditando = id; rmk.waRascunho = null; rmk.waMsg = ""; rmk.waAviso = null; rmk.waFocar = true;
+  rmkRender();
+}
+function rmkWaFechar(){
+  if(rmk.waSalvando) return;
+  rmk.waEditando = null; rmk.waRascunho = null; rmk.waMsg = "";
+  rmkRender();
+}
+/* voltar = true apaga a troca e volta ao número do Escritório */
+function rmkWaSalvar(id, voltar){
+  var p = rmkAchar(id);
+  if(!p || rmk.waSalvando) return;
+  var txt = "";
+  if(!voltar){
+    txt = String(rmk.waRascunho != null ? rmk.waRascunho : (($("#rmk-wa-inp-" + id) || {}).value || "")).trim();
+    if(!txt && !p.whatsapp_manual){ rmk.waMsg = "Digite o número com o DDD."; rmkRender(); return; }
+    var novo = txt ? convNumeroDigitado(txt) : null;
+    if(txt && !novo){ rmk.waMsg = "Número inválido. Digite o DDD e o celular, como (81) 98233-8123."; rmkRender(); return; }
+    if(novo && novo === p.whatsapp_e164){ rmkWaFechar(); return; }
+  }
+  rmk.waSalvando = true; rmk.waMsg = "";
+  if(rmk.waEditando === id) rmkRender();
+  fnRmk("whatsapp", {id: id, numero: txt}).then(function(r){
+    rmk.waSalvando = false;
+    if(r.error || !r.pessoa){
+      var erro = r.error || "Não deu para salvar. Tente de novo.";
+      if(rmk.waEditando === id){ rmk.waMsg = erro; if(vista === "remarketing") rmkRender(); } else alert(erro);
+      return;
+    }
+    ["whatsapp_e164", "whatsapp_escritorio", "whatsapp_manual", "whatsapp_manual_em"].forEach(function(k){ p[k] = r.pessoa[k] == null ? null : r.pessoa[k]; });
+    var outro = p.whatsapp_e164 && rmk.lista.filter(function(x){ return x.idconsultor !== id && x.whatsapp_e164 === p.whatsapp_e164; })[0];
+    rmk.waAviso = outro ? {id: id, texto: "Atenção: este número também está na lista com " + rmkNome(outro.nome) + "."} : null;
+    rmk.waEditando = null; rmk.waRascunho = null; rmk.waMsg = "";
+    if(vista === "remarketing") rmkRender();
+  });
 }
 
 /* ---------- status e observações ---------- */
@@ -457,7 +546,9 @@ function rmkPonteAvisarPronto(){
   rmk.ponte = "lendo";
   var conhecidos = {};
   (rmk.lista || []).forEach(function(p){
-    conhecidos[p.idconsultor] = { situacao: p.situacao, lido: true, validade: p.validade, cadastro: p.cadastro, ativo: p.data_ativo, wa: p.whatsapp_e164 };
+    /* o número do Escritório, não o trocado: o leitor devolve esse "wa" como se fosse de lá */
+    conhecidos[p.idconsultor] = { situacao: p.situacao, lido: true, validade: p.validade, cadastro: p.cadastro, ativo: p.data_ativo,
+      wa: p.whatsapp_escritorio !== undefined ? p.whatsapp_escritorio : p.whatsapp_e164 };
   });
   rmkPonteMostra("Lendo a sua rede no Escritório. Deixe as duas abas abertas até terminar.");
   window.opener.postMessage({ tipo: "rmk-pronto", conhecidos: conhecidos }, RMK_ESCRITORIO);
@@ -556,7 +647,7 @@ var RK_STATUS = { preparando: ["Em preparo", "is-fila"], rodando: ["Rodando", "i
 
 /* ---------- quem pode entrar ---------- */
 function rmkPodeFluxo(p){ return !!(p && p.whatsapp_e164 && p.categoria !== "renovou"); }
-function rmkPorQueNao(p){ return !p.whatsapp_e164 ? "Sem WhatsApp no Escritório" : p.categoria === "renovou" ? "Renovou a licença" : ""; }
+function rmkPorQueNao(p){ return !p.whatsapp_e164 ? "Sem WhatsApp" : p.categoria === "renovou" ? "Renovou a licença" : ""; }
 /* espera o fluxo de uma campanha que ainda não acabou */
 function rmkEmCampanha(id){
   return (rmk.campPessoas[id] || []).some(function(l){

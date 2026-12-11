@@ -37,6 +37,14 @@ export function convNumeroValido(v) {
   return typeof v === "string" && /^55[1-9][0-9]9?[0-9]{8}$/.test(v);
 }
 
+/* O que a pessoa digitou ("(81) 98233-8123", "81982338123", "+55 81 9 8233-8123", "081 98233 8123")
+   vira o número guardado (55 + DDD + número), ou null se não for celular brasileiro. */
+export function convNumeroDigitado(v) {
+  var d = String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+/, "");
+  if (d.length === 10 || d.length === 11) d = "55" + d;
+  return convNumeroValido(d) ? d : null;
+}
+
 var CONV_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function convEhUuid(v) { return typeof v === "string" && CONV_UUID.test(v); }
 

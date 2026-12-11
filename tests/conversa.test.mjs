@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import {
   CONV_NUMEROS, convJuntar, convResumir, convSelo, convSituacao, convListaPorConversa, convGruposDeFluxos,
-  convNumeroValido, convTipoDoArquivo, convAceitaLegenda, convTipoValido, convEhUuid, convAgendadasPendentes,
+  convNumeroValido, convNumeroDigitado, convTipoDoArquivo, convAceitaLegenda, convTipoValido, convEhUuid, convAgendadasPendentes,
   convNivelDoDb, convDbDasAmostras, convResumirNiveis, convSaiuMuda, convDuracao, convCurto, convEhInstancia,
 } from "../supabase/functions/_shared/conversa.mjs";
 
@@ -94,6 +94,20 @@ test("validações: número, tipo, uuid e legenda", () => {
   assert.ok(convTipoValido("ptv") && !convTipoValido("sticker"));
   assert.ok(convAceitaLegenda("video") && !convAceitaLegenda("ptv") && !convAceitaLegenda("audio"));
   assert.ok(convEhUuid("d3fb266c-54b1-41df-a572-f6e8f291412b") && !convEhUuid("x"));
+});
+
+test("número digitado vira o guardado (troca de WhatsApp no /remarketing)", () => {
+  assert.equal(convNumeroDigitado("(81) 98233-8123"), "5581982338123");
+  assert.equal(convNumeroDigitado("81982338123"), "5581982338123");
+  assert.equal(convNumeroDigitado("+55 81 9 8233-8123"), "5581982338123");
+  assert.equal(convNumeroDigitado("081 98233 8123"), "5581982338123");
+  assert.equal(convNumeroDigitado("5548991067007"), "5548991067007");
+  assert.equal(convNumeroDigitado("48 9106-7007"), "554891067007");   // sem o 9, como alguns WhatsApps antigos
+  assert.equal(convNumeroDigitado(""), null);
+  assert.equal(convNumeroDigitado(null), null);
+  assert.equal(convNumeroDigitado("98233-8123"), null);              // sem DDD
+  assert.equal(convNumeroDigitado("00 98233-8123"), null);
+  assert.equal(convNumeroDigitado("+1 415 555 0100"), null);
 });
 
 test("convAgendadasPendentes: só as que ainda vão sair, da mais próxima para a mais longe", () => {

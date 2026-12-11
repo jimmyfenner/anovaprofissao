@@ -19,11 +19,13 @@
 //   {action:"campanha_status", id, status:"pausada"|"rodando"|"cancelada"}  → {campanha}
 //   {action:"campanhas"}              lê o andamento no Turbo e devolve a lista → {campanhas}
 //   {action:"ocultar", ids:[idconsultor], oculto:true|false}                 → {ok}  (só esmaece na tela)
+//   {action:"whatsapp", id, numero}   troca o número (db/39); vazio volta ao do Escritório → {pessoa}
 //
 // As mensagens e os fluxos vão pela função "conversa", como na lista de leads.
 // Publicar: supabase functions deploy remarketing --project-ref buapklmgdjcoyzrmhhcd --use-api
 
 import { campConferir, campStatusDoTurbo, campPessoaDoTurbo, CAMP_LOTE, CAMP_MAX_PESSOAS } from "../_shared/campanha.mjs";
+import { convNumeroDigitado } from "../_shared/conversa.mjs";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -118,7 +120,8 @@ async function importar(dados: any) {
     linhas.push({
       idconsultor: id,
       nome,
-      whatsapp_e164: whatsapp(p.wa) ?? whatsapp(p.celular ? "55" + String(p.celular).replace(/\D/g, "") : null),
+      // o número que vale (whatsapp_e164) sai do gatilho de db/39: o que o Jimmy trocou, senão este
+      whatsapp_escritorio: whatsapp(p.wa) ?? whatsapp(p.celular ? "55" + String(p.celular).replace(/\D/g, "") : null),
       celular: texto(p.celular, 30),
       cidade: texto(p.cidade, 80),
       uf: texto(p.uf, 2),
@@ -197,7 +200,7 @@ async function importar(dados: any) {
 // ── observação no contato do Turbo ───────────────────────────
 async function notaNoTurbo(nota: { id: string; texto: string }, pessoa: { nome: string; whatsapp_e164: string | null }) {
   let erro: string | null = null;
-  if (!pessoa.whatsapp_e164) erro = "Sem WhatsApp no Escritório.";
+  if (!pessoa.whatsapp_e164) erro = "Sem WhatsApp.";
   else if (!TURBO_TOKEN) erro = "O painel não está ligado ao iGreen Turbo.";
   else {
     try {
@@ -486,6 +489,29 @@ Deno.serve(async (req) => {
         });
       }
       return json({ ok: true, oculto, total: ids.length });
+    }
+
+    if (acao === "whatsapp") {
+      // quem trocou de número (db/39): o digitado vale por cima do Escritório até ele apagar
+      const id = inteiro(body.id);
+      if (!id) return json({ error: "Pessoa inválida." }, 400);
+      const digitado = String(body.numero ?? "").trim();
+      let manual = digitado ? convNumeroDigitado(digitado) : null;
+      if (digitado && !manual) return json({ error: "Número inválido. Digite o DDD e o celular, como (81) 98233-8123." }, 400);
+      const CAMPOS = "idconsultor,whatsapp_e164,whatsapp_escritorio,whatsapp_manual,whatsapp_manual_em";
+      const [antes] = (await rest(`remarketing_licenciados?select=${CAMPOS}&idconsultor=eq.${id}`)) ?? [];
+      if (!antes) return json({ error: "Pessoa não encontrada na lista." }, 404);
+      if (manual && manual === antes.whatsapp_escritorio) manual = null; // digitou o mesmo do Escritório
+      const [p] = (await rest(`remarketing_licenciados?select=${CAMPOS}&idconsultor=eq.${id}`, {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ whatsapp_manual: manual, whatsapp_manual_em: manual ? new Date().toISOString() : null }),
+      })) ?? [];
+      // quem ainda não entrou na fila do Turbo vai com o número novo (quem já entrou, já foi com o antigo)
+      await rest(`remarketing_campanha_pessoas?idconsultor=eq.${id}&status=eq.pendente`, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(p?.whatsapp_e164 ? { whatsapp_e164: p.whatsapp_e164 } : { status: "pulado", erro: "Ficou sem WhatsApp." }),
+      });
+      return json({ pessoa: p ?? null });
     }
 
     if (acao === "status") {
