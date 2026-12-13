@@ -351,6 +351,8 @@ fieldset.field{border:0;margin:0;padding:0}
 .chip span:hover{border-color:rgba(33,202,112,.4);color:var(--text)}
 .chip input:checked + span{border-color:rgba(33,202,112,.6);color:var(--text);background:rgba(33,202,112,.14);box-shadow:0 0 0 3px rgba(33,202,112,.1)}
 .chip input:focus-visible + span{outline:2px solid var(--credit);outline-offset:2px}
+/* botão "SOU LICENCIADO" (13/12/2026): formulário e cadastro direto; o estilo vem de parciais/sou-licenciado.js */
+#cd-licenciado{margin:0 0 1rem}
 .form__erro{color:var(--debit);font-size:.88rem;min-height:1.2em}
 .form__nota{font-size:.78rem;color:var(--muted-dim);line-height:1.5}
 .form__nota a{color:var(--muted)}
@@ -908,6 +910,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 
         <div class="hp" aria-hidden="true"><label for="f-site">Site</label><input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
 
+        <div id="f-licenciado"></div>
         <p class="form__erro" id="form-erro" role="alert"></p>
         <button class="btn btn--primary btn--block" type="submit" id="form-go">Enviar e falar com o Jimmy</button>
         <p class="form__nota">Ao enviar, você autoriza o contato e o tratamento dos seus dados para essa finalidade, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Sem spam e sem lista de transmissão.</p>
@@ -1041,6 +1044,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
         <div class="field"><label for="cd-cidade">Cidade</label><input id="cd-cidade" type="text" autocomplete="address-level2" placeholder="Sua cidade" maxlength="80"></div>
         <div class="field"><label for="cd-uf">UF</label><input id="cd-uf" type="text" autocomplete="address-level1" placeholder="SC" maxlength="2"></div>
       </div>
+      <div id="cd-licenciado"></div>
       <p class="cdbox__erro" id="cd-erro" role="alert"></p>
       <button class="btn btn--primary btn--block" type="button" id="cd-go">Enviar meus dados</button>
       <p class="cdbox__nota">Ao enviar, você autoriza o contato e o uso desses dados para fazer o seu cadastro de licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
@@ -1070,6 +1074,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   /* regras do cadastro da iGreen (nome completo, CPF, CEP e endereço): o build cola aqui
      supabase/functions/_shared/cadastro.mjs e parciais/cadastro-campos.js (06/12/2026) */
   /*@@CADASTRO@@*/
+  /* botão "SOU LICENCIADO" (13/12/2026): o build cola aqui parciais/sou-licenciado.js */
+  /*@@LICENCIADO@@*/
 
   /* ====== CONFIGURAÇÃO ====== */
   var WHATSAPP = "5548991067007";   // mesmo número que recebe os leads da home
@@ -1398,6 +1404,10 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     }).catch(function(e){ console.error("lead não gravado:", e); return false; });
   }
 
+  // botão "SOU LICENCIADO" (13/12/2026, pedido do Jimmy): quem informa um ID fora da equipe do Jimmy vê o
+  // aviso grande e não envia; o botão de enviar fica travado enquanto o aviso estiver na tela
+  SouLicenciado.ligar($("#f-licenciado"), function(s){ go.disabled = s === "fora"; });
+
   form.addEventListener("submit", function(e){
     e.preventDefault();
     if(txt("#f-site")) return;   // robô preencheu o campo escondido
@@ -1410,6 +1420,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ erro.textContent = "Confira o e-mail."; $("#f-email").focus(); return; }
     var cad = DadosCadastro.ler(camposCad);
     if(!cad.ok){ erro.textContent = cad.erro; try{ camposCad[cad.campo].focus(); }catch(x){} return; }
+    // quem tocou em "SOU LICENCIADO" confere o ID antes de enviar; ID fora da equipe do Jimmy não envia
+    if(SouLicenciado.trava()){ erro.textContent = ""; return; }
 
     var L = {
       id: novoId(),
@@ -1479,6 +1491,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     var erroCd = $("#cd-erro"), botao = $("#cd-go");
     var caixaForm = $("#cd-form"), caixaOk = $("#cd-ok"), tituloOk = $("#cd-ok-titulo");
     var focoAnterior = null, enviando = false;
+    // botão "SOU LICENCIADO" (13/12/2026): quem informa um ID fora da equipe do Jimmy não envia os dados
+    SouLicenciado.ligar($("#cd-licenciado"), function(s){ if(!enviando) botao.disabled = s === "fora"; });
     DadosCadastro.ligar(f);
 
     function abrir(e){
@@ -1520,6 +1534,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return falha("Confira o e-mail.", f.email);
       var cad = DadosCadastro.ler(f);
       if(!cad.ok) return falha(cad.erro, f[cad.campo]);
+      if(SouLicenciado.trava()) return;
 
       enviando = true;
       botao.disabled = true;

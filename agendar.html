@@ -242,6 +242,7 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
           <button class="opc" type="button" data-v="Outra atividade" aria-pressed="false">Outra atividade</button>
         </div>
       </div>
+      <div id="ag-licenciado"></div>
       <!--/so:integ-->
       <div class="acoes"><span></span><button class="btn btn--primary" type="button" id="ir-1" disabled>Continuar</button></div>
     </div>
@@ -309,6 +310,12 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
   </p>
 </main>
 
+<!--so:integ-->
+<script>
+/* botão "SOU LICENCIADO" (13/12/2026): o build cola aqui parciais/sou-licenciado.js, só na agenda de integradores */
+/*@@LICENCIADO@@*/
+</script>
+<!--/so:integ-->
 <script>
 (function(){
   "use strict";
@@ -441,7 +448,10 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
     $$("#atuacao .opc").forEach(function(b){
       b.addEventListener("click", function(){ pressiona("#atuacao", b); atuacao = b.getAttribute("data-v"); atualiza1(); });
     });
-    ok1 = function(){ return video.viu && !!atuacao; };
+    // botão "SOU LICENCIADO" (13/12/2026, pedido do Jimmy): quem tocou confere o ID antes de continuar, e
+    // ID fora da equipe do Jimmy vê o aviso grande e não agenda
+    ok1 = function(){ return video.viu && !!atuacao && !window.SouLicenciado.bloqueia(); };
+    window.SouLicenciado.ligar($("#ag-licenciado"), function(){ atualiza1(); });
 
     var aberto = false;
     var abrirVideo = function(){

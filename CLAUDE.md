@@ -872,6 +872,43 @@ campo opcional além do complemento:
 - **Política de Privacidade** reescrita no item 2 (todos os pontos pedem os dados; ViaCEP; o evento
   da agenda não leva CPF nem endereço), 3 e 5; `ATUALIZADO` = 6/12/2026.
 
+## Botão "SOU LICENCIADO" na página de integradores (13/dez/2026)
+
+Pedido do Jimmy em 13/12/2026, junto com o querocarregador.com.br. Trocou a caixa "Confirmo que
+não sou licenciado iGreen" do dia anterior (nunca publicada): todo ponto que cadastra alguém
+no querovendercarregador.com.br mostra o botão **"SOU LICENCIADO"**. Quem toca informa o ID
+iGreen e a página confere se o ID está na equipe do Jimmy.
+
+- **Da equipe**: aparece "ID conferido: você é da equipe do Jimmy Fenner. Pode continuar." e
+  o formulário segue normalmente.
+- **Fora da equipe** (ID desconhecido ou cancelado): caixa grande com o texto que o Jimmy
+  ditou, **"PROCURE SUA LIDERANÇA NA IGREEN. ESTE MATERIAL É APENAS PARA A EQUIPE DE VENDAS DO
+  ACIONISTA JIMMY FENNER."**, e o envio trava. "Digitou o ID errado? Conferir de novo" volta
+  para o campo do ID, e dali só se volta para o aviso.
+- **Quem não toca no botão** segue como antes: é declaração de quem preenche.
+- **Onde**: formulário da página (`#f-licenciado`; o `submit` chama `SouLicenciado.trava()`
+  depois dos dados do cadastro e o `#form-go` fica desabilitado com o aviso na tela), janela
+  "Quero me cadastrar" (`#cd-licenciado`, conferido no clique do `#cd-go`) e `/agendar` de
+  integradores (`#ag-licenciado`, entra no `ok1`: o "Continuar" da etapa 1 só libera com
+  vídeo, atuação e sem bloqueio). As três caixas dividem a mesma situação na página.
+- **Código**: `parciais/sou-licenciado.js` (`var SouLicenciado`, com o CSS dentro), colado
+  pelo build no marcador `/*@@LICENCIADO@@*/` (`colarLicenciado`). Na agenda o marcador fica
+  num `<script>` próprio dentro de `<!--so:integ-->`, então a agenda da home e os espelhos
+  não recebem o botão. Teste: `tests/licenciado.test.mjs`.
+- **Conferência**: `GET https://sistemaigreen.com.br/api/public/rede/verificar?id=` (a mesma
+  rota do "Quem apresenta" do deck; CORS já liberado para este site). Resposta 200 com
+  `ok:false` = fora da equipe; erro da rota ou excesso de consultas (40 a cada 10 minutos por
+  IP) vira "Não consegui conferir o ID agora", nunca o aviso grande. O nome que a rota
+  devolve não é mostrado nem guardado.
+- **O aparelho lembra** o resultado no cookie `anp_licenciado` (`equipe` por 30 dias, `fora`
+  por um ano). **Nada é gravado no lead nem enviado à função** (sem migração e sem mudança
+  em função). A Política de Privacidade descreve isso (item 2; `ATUALIZADO` 13/12/2026).
+- **Fora**: a home do anovaprofissao.com.br (quiz, cadastro direto e `/agendar` da home) e os
+  espelhos de licenciado não têm o botão; o Jimmy pediu só os dois sites de carregador.
+- Os textos são os mesmos de `src/lib/licenciado.ts` do querocarregador; mudar lá e cá. Lá a
+  conferência passa pela função `conferir-licenciado` do Supabase do querocarregador, porque a
+  rota não aceita chamadas do navegador vindas de querocarregador.com.br.
+
 ## API de Conversões da Meta — lead de integrador (30/out/2026)
 
 Pedido do Jimmy, tomando o igreencel.com.br como régua: o lead chega à Meta mesmo

@@ -20,7 +20,7 @@ const SITE = {
 
 /* Data de revisão dos textos jurídicos. É fixa de propósito: ela diz quando o
    texto mudou, não quando o site foi publicado. Atualize ao alterar legal/*. */
-const ATUALIZADO = '10 de dezembro de 2026';
+const ATUALIZADO = '13 de dezembro de 2026';
 /* Idem para as páginas do Publicador (publicador/*). */
 const ATUALIZADO_PUBLICADOR = '25 de outubro de 2026';
 
@@ -263,6 +263,22 @@ if (/\bexport\s/.test(CADASTRO_JS) || CADASTRO_JS.includes('@@')) {
   console.error('ERRO: cadastro.mjs ou cadastro-campos.js tem "export" fora do começo da linha ou "@@" (a forma dos marcadores do build).');
   process.exit(1);
 }
+/* ---- botão "SOU LICENCIADO" (13/12/2026) ----
+   A página de integradores e a agenda de integradores mostram o botão; quem informa um ID
+   iGreen fora da equipe do Jimmy vê o aviso grande e não envia. O código mora em
+   parciais/sou-licenciado.js e entra no lugar do marcador @@LICENCIADO@@ de cada página. */
+const LICENCIADO_JS = fs.readFileSync(path.join(__dirname, 'parciais', 'sou-licenciado.js'), 'utf8');
+if (LICENCIADO_JS.includes('@@') || /<\/script|<!--/i.test(LICENCIADO_JS)) {
+  console.error('ERRO: parciais/sou-licenciado.js tem "@@" (a forma dos marcadores do build), "</script" ou "<!--".');
+  process.exit(1);
+}
+function colarLicenciado(body, arquivo) {
+  if (body.split('/*@@LICENCIADO@@*/').length !== 2) {
+    console.error(`ERRO: ${arquivo} precisa ter o marcador /*@@LICENCIADO@@*/ uma vez só (é onde entra o botão "SOU LICENCIADO").`);
+    process.exit(1);
+  }
+  return body.replace('/*@@LICENCIADO@@*/', () => LICENCIADO_JS);
+}
 function colarCadastro(body, arquivo) {
   if (body.split('/*@@CADASTRO@@*/').length !== 2) {
     console.error(`ERRO: ${arquivo} precisa ter o marcador /*@@CADASTRO@@*/ uma vez só, dentro do <script> principal (é onde entram as regras do cadastro da iGreen).`);
@@ -333,7 +349,7 @@ fs.writeFileSync(out('remarketing', 'index.html'), documento({
    que é o endereço canônico, porque é o domínio que vai nos anúncios. */
 const QVC = 'https://querovendercarregador.com.br';
 const integ = separaCabeca(fs.readFileSync(path.join(__dirname, 'integradores.html'), 'utf8'));
-integ.body = colarCadastro(integ.body, 'integradores.html');
+integ.body = colarLicenciado(colarCadastro(integ.body, 'integradores.html'), 'integradores.html');
 mkdir(out('integradores'));
 fs.writeFileSync(out('integradores', 'index.html'), documento({
   body: integ.body, links: integ.links,
@@ -353,7 +369,7 @@ fs.writeFileSync(out('integradores', 'index.html'), documento({
    faz /agendar virar uma ou outra conforme o domínio. O vídeo e a duração vêm da
    própria página de integradores, para a exigência nunca apontar para um vídeo
    que saiu de lá. */
-const agendarSrc = colarCadastro(fs.readFileSync(path.join(__dirname, 'agendar.html'), 'utf8'), 'agendar.html');
+const agendarSrc = colarLicenciado(colarCadastro(fs.readFileSync(path.join(__dirname, 'agendar.html'), 'utf8'), 'agendar.html'), 'agendar.html');
 const vimeoInteg = (integ.body.match(/data-vimeo="(\d+)"/) || [])[1];
 const duracaoInteg = Number((integ.body.match(/data-duracao="(\d+)"/) || [])[1]) || 0;
 if (!vimeoInteg || !duracaoInteg) { console.error('ERRO: não achei data-vimeo/data-duracao em integradores.html (o agendamento de integradores depende deles).'); process.exit(1); }
