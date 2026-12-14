@@ -53,7 +53,7 @@ const limpa = s => s.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/\s+/g, ' ').trim();
 
-function schemas(html, comSite = true) {
+function schemas(html, comSite = true, extras = []) {
   const pessoa = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -74,7 +74,7 @@ function schemas(html, comSite = true) {
     inLanguage: 'pt-BR',
     publisher: { '@type': 'Person', name: 'Jimmy Fenner' },
   };
-  return [comSite && site, pessoa, faqSchema(html)].filter(Boolean)
+  return [comSite && site, ...extras, pessoa, faqSchema(html)].filter(Boolean)
     .map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n');
 }
 
@@ -120,7 +120,7 @@ const FONTES = `<link rel="preload" href="/fonts/outfit.woff2" as="font" type="f
    1200x630, em media/og/. Fundo gerado no Higgsfield (sem texto) e título
    composto por cima com as fontes e cores do site. Endereço absoluto no
    domínio canônico da própria página. */
-function documento({ body, title, desc, canonical, noindex, links = '', siteNome = SITE.nome, comSite = true,
+function documento({ body, title, desc, canonical, noindex, links = '', siteNome = SITE.nome, comSite = true, extras = [],
                      autor = SITE.autor, og = SITE.url + '/media/og/home.jpg', ogAlt = 'A venda acontece uma vez. A conta do cliente chega todo mês. A Nova Profissão.' }) {
   return `<!doctype html>
 <html lang="pt-BR">
@@ -150,7 +150,7 @@ ${links}
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="${og}">
-${noindex ? '' : schemas(body, comSite)}
+${noindex ? '' : schemas(body, comSite, extras)}
 <style>
   html{color-scheme:dark}
   body{margin:0}
@@ -348,14 +348,43 @@ fs.writeFileSync(out('remarketing', 'index.html'), documento({
    rewrite por host do vercel.json, na raiz de querovendercarregador.com.br —
    que é o endereço canônico, porque é o domínio que vai nos anúncios. */
 const QVC = 'https://querovendercarregador.com.br';
+/* Dados do vídeo da apresentação para o Google (VideoObject). Sai do próprio
+   botão #vid da página, para nunca descrever um vídeo que já foi trocado; a
+   data de envio é a do Vimeo e precisa ser atualizada junto com o vídeo. */
+const VIDEO_INTEG_ENVIO = { '1238447338': '2026-10-22T12:13:55-03:00' };
+function videoInteg(html) {
+  const tag = (html.match(/<button[^>]*id="vid"[^>]*>/) || [])[0] || '';
+  const pega = n => (tag.match(new RegExp('data-' + n + '="([^"]+)"')) || [])[1];
+  const id = pega('vimeo'), seg = Number(pega('duracao')), capa = pega('capa');
+  if (!id || !seg || !capa || !VIDEO_INTEG_ENVIO[id]) return null;
+  return {
+    '@context': 'https://schema.org', '@type': 'VideoObject',
+    name: 'Vender carregador de carro elétrico: apresentação da Conexão Mob para quem trabalha com energia',
+    description: 'Jimmy Fenner explica como integradores, instaladores e eletricistas participam dos eletropostos da iGreen Energy sem ter um carregador próprio e onde cada um entra na Conexão Mob.',
+    thumbnailUrl: capa.replace(/&amp;/g, '&'),
+    uploadDate: VIDEO_INTEG_ENVIO[id],
+    duration: 'PT' + Math.floor(seg / 60) + 'M' + (seg % 60) + 'S',
+    embedUrl: 'https://player.vimeo.com/video/' + id,
+    inLanguage: 'pt-BR',
+  };
+}
 const integ = separaCabeca(fs.readFileSync(path.join(__dirname, 'integradores.html'), 'utf8'));
 integ.body = colarLicenciado(colarCadastro(integ.body, 'integradores.html'), 'integradores.html');
 mkdir(out('integradores'));
 fs.writeFileSync(out('integradores', 'index.html'), documento({
   body: integ.body, links: integ.links,
-  title: 'Quero Vender Carregador | Eletropostos iGreen para integradores',
-  desc: 'Para integradores, instaladores e eletricistas: conheça a Conexão Mob, a frente de eletropostos da iGreen Energy, e como ela se encaixa na carteira de quem já trabalha com energia.',
+  // Título e descrição abrem com a busca que o Jimmy quer ganhar no Google
+  // ("vender carregador carro elétrico", pedido de 14/12/2026). O nome do site
+  // aparece no resultado pelo WebSite abaixo, por isso não repete no título.
+  title: 'Como vender carregador de carro elétrico | Conexão Mob iGreen',
+  desc: 'Integrador ou eletricista: veja como vender carregador de carro elétrico com a iGreen. Eletroposto de 7 a 80 kW com instalação inclusa, sem estoque.',
   canonical: QVC + '/', siteNome: 'Quero Vender Carregador', comSite: false,
+  extras: [
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Quero Vender Carregador',
+      alternateName: 'querovendercarregador.com.br', url: QVC + '/', inLanguage: 'pt-BR',
+      publisher: { '@type': 'Person', name: 'Jimmy Fenner' } },
+    videoInteg(integ.body),
+  ].filter(Boolean),
   og: QVC + '/media/og/integradores.jpg',
   ogAlt: 'Quem instala usina vende uma vez. Quem conecta eletroposto participa de cada recarga.',
 }));

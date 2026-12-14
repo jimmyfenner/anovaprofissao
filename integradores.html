@@ -97,6 +97,11 @@ p{margin:0}
 .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 10px currentColor}
 .head{display:flex;flex-direction:column;gap:1.15rem;margin-bottom:clamp(2.5rem,5vw,4rem)}
 .head .eyebrow{margin-bottom:.25rem}
+/* a sobrancelha do topo mora dentro do <h1>: a busca que a página responde
+   ("vender carregador de carro elétrico") entra no título principal sem mexer
+   na frase de impacto */
+.eyebrow--h1{display:flex;width:fit-content;text-wrap:wrap}
+ol.roles{list-style:none;margin:0;padding:0}
 
 /* ---------- botões ---------- */
 .btn{
@@ -511,9 +516,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   <div class="grade" aria-hidden="true"></div>
   <div class="wrap hero__grid">
     <div>
-      <p class="eyebrow surgir">Para quem vende, instala ou integra energia solar</p>
-      <h1 class="surgir" style="--atraso:80ms">Quem instala usina vende uma vez. Quem conecta eletroposto <span class="brilho">participa de cada recarga.</span></h1>
-      <p class="lede surgir" style="--atraso:160ms">A iGreen Energy lança a <b style="color:var(--text);font-weight:600">Conexão Mob</b>, a frente de eletropostos do ecossistema. Para quem já fala de kW, carga e quadro elétrico com empresas, condomínios e comércios, é um produto novo para a mesma carteira — e uma relação comercial que não termina na entrega da obra.</p>
+      <h1 class="surgir"><span class="eyebrow eyebrow--h1">Para integradores: como vender carregador de carro elétrico</span>Quem instala usina vende uma vez. Quem conecta eletroposto <span class="brilho">participa de cada recarga.</span></h1>
+      <p class="lede surgir" style="--atraso:160ms">A iGreen Energy lança a <b style="color:var(--text);font-weight:600">Conexão Mob</b>, a frente de eletropostos do ecossistema. Para quem já fala de kW, carga e quadro elétrico com empresas, condomínios e comércios, vender carregador de carro elétrico é somar um produto novo à mesma carteira — e manter uma relação comercial que não termina na entrega da obra.</p>
       <p class="selo surgir" id="selo" style="--atraso:220ms">Lançamento oficial · 20/10, 20h</p>
       <div class="btn-row surgir" style="--atraso:280ms">
         <button class="btn btn--primary" type="button" data-cadastro-direto data-ev="hero_cadastro">Quero me cadastrar como licenciado</button>
@@ -796,6 +800,40 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   </div>
 </section>
 
+<!-- COMO VENDER (passo a passo; responde direto à busca "vender carregador de carro elétrico") -->
+<section id="como-vender">
+  <div class="wrap" style="max-width:920px">
+    <div class="head reveal">
+      <p class="eyebrow">Passo a passo</p>
+      <h2>Como vender carregador de carro elétrico com a iGreen.</h2>
+      <p class="lede">Na prática, você não revende caixa nem monta estoque. Você oferece o eletroposto completo para quem precisa de um ponto de recarga, e a instalação já vai inclusa.</p>
+    </div>
+    <ol class="roles reveal">
+      <li class="role">
+        <span class="role__n" aria-hidden="true">1</span>
+        <h3>Cadastre-se como licenciado iGreen</h3>
+        <p>A licença Connect Full é o que habilita você a vender os eletropostos da Conexão Mob, além de energia, seguros e telefonia.</p>
+      </li>
+      <li class="role">
+        <span class="role__n" aria-hidden="true">2</span>
+        <h3>Encontre quem precisa de um ponto de recarga</h3>
+        <p>Empresas, condomínios, comércios, postos, hotéis e estacionamentos. Quase sempre são os mesmos clientes que já chamaram você para falar de energia.</p>
+      </li>
+      <li class="role">
+        <span class="role__n" aria-hidden="true">3</span>
+        <h3>Apresente a Licença Mob</h3>
+        <p>É o carregador de carro elétrico entregue como eletroposto completo: equipamento, instalação, pintura e Licença iGreen, em três modelos de 7 a 80 kW.</p>
+      </li>
+      <li class="role">
+        <span class="role__n" aria-hidden="true">4</span>
+        <h3>Acompanhe o projeto e as recargas</h3>
+        <p>Quem compra recebe o eletroposto instalado e ligado ao sistema da iGreen. Quem conecta a venda participa da venda e das recargas daquele eletroposto.</p>
+      </li>
+    </ol>
+    <p class="note" style="margin-top:1.4rem">Percentuais, critérios e valores são definidos pela iGreen Energy, podem mudar e são apresentados com o material oficial na nossa conversa. Não existe renda garantida.</p>
+  </div>
+</section>
+
 <!-- QUEM ESTÁ POR TRÁS -->
 <section id="quem">
   <div class="wrap">
@@ -946,6 +984,10 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 <details><summary>Já fechei, ou estou pensando em fechar, a integradora. Faz sentido?</summary><div>Faz. A atuação como licenciado não exige equipe, estoque, obra nem ponto físico. O que pesa é o que você já sabe sobre energia e as relações que construiu com clientes, e isso continua com você. Dá para começar pelas soluções sem obra, como energia por assinatura e seguros, e pelos eletropostos para as empresas que você já conhece.</div></details>
 <details><summary>E se mudarem a regra de novo?</summary><div>Risco regulatório existe em qualquer atividade de energia, e seria desonesto dizer que aqui não existe. O que muda é a dependência: a carteira de um licenciado reúne energia por assinatura, mercado livre, seguros, telefonia e recarga, que seguem regras diferentes. Uma mudança numa delas não zera as outras.</div></details>
 <details><summary>Preciso comprar um eletroposto para participar?</summary><div>Não. Você pode conectar quem vai comprar o eletroposto e conectar motoristas à iGreen sem ter máquina própria. Se quiser ter o seu, também pode — e existe uma condição específica para licenciados cadastrados até o lançamento. Explico na conversa.</div></details>
+<details><summary>Como vender carregador de carro elétrico sem ter estoque?</summary><div>Na Conexão Mob você não compra equipamento para revender. Você apresenta a <strong>Licença Mob</strong> a quem quer ter um ponto de recarga, e quem compra recebe o eletroposto instalado, pintado e ligado ao sistema da iGreen. Por isso não há estoque, galpão nem equipe própria.</div></details>
+<details><summary>Quem pode vender carregador de carro elétrico pela iGreen?</summary><div>Quem é licenciado iGreen com a licença Connect Full. Esta página fala com integradores solares, instaladores e eletricistas porque eles já conversam sobre kW, carga e quadro elétrico com o cliente, mas não é preciso ter integradora nem equipe.</div></details>
+<details><summary>Para quem vender carregador de carro elétrico?</summary><div>Para quem tem vaga e movimento de carros: empresas, condomínios, comércios, postos, hotéis e estacionamentos. O modelo de carga lenta atende o comércio do bairro; o de alta potência, estrada e frota.</div></details>
+<details><summary>Qual a diferença entre carregador de carro elétrico e eletroposto?</summary><div>O carregador é o equipamento. O eletroposto é o ponto de recarga completo: o carregador instalado, pintado e ligado a um sistema que registra cada recarga. Na Conexão Mob, a Licença Mob entrega o eletroposto pronto.</div></details>
 <details><summary>O que exatamente eu vendo?</summary><div>A <strong>Licença Mob</strong>, que é o eletroposto completo — equipamento, instalação, pintura e Licença iGreen —, para quem quer instalar um ponto de recarga. Além dela, todo o ecossistema da iGreen: energia por assinatura, mercado livre de energia, seguro de carro e moto e telefonia.</div></details>
 <details><summary>Quanto custa para começar?</summary><div>Para atuar como licenciado, a licença Connect Full custa <strong>R$ 1.997 por ano, à vista, ou 12 parcelas de R$ 197,41 no cartão</strong>. Ela dá acesso a energia, telecom, seguros e à Conexão Mob: é com ela que você vende eletropostos.<br><br>A Licença Mob — o eletroposto em si — é outro produto, comprado por quem vai operar o ponto. Os valores de cada modelo são definidos e divulgados pela iGreen Energy.<br><br>Valores, formas de pagamento e o que está incluso podem mudar. Confirmo as condições vigentes na nossa conversa.</div></details>
 <details><summary>Quanto dá para ganhar?</summary><div>Não existe salário, piso nem renda garantida. A remuneração vem de clientes reais pagando por serviços que usam — recargas, contas de energia, seguros, planos de telefonia — conforme as regras vigentes da iGreen Energy, que incluem percentuais e critérios específicos por produto. Esses números podem mudar, e eu os apresento com o material oficial na nossa conversa.</div></details>

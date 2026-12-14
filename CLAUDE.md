@@ -1042,6 +1042,28 @@ de servidores no Registro.br é com o Jimmy.
 - O FAQPage schema continua, mas o Google só mostra FAQ expandido para sites de
   governo e saúde desde 2023: serve para entender a página, não para destaque.
 
+## Busca "vender carregador carro elétrico" — querovendercarregador (14/dez/2026)
+
+Pedido do Jimmy: o querovendercarregador.com.br tem de aparecer **com destaque** para
+"vender carregador carro elétrico". Medido nesse dia no Google (pt-BR, Brasil): **6º** para
+"vender carregador carro elétrico", **7º** para "como vender carregador de carro elétrico",
+fora da primeira página para "revender carregador veicular". Na frente: NeoCharge, Power2Go,
+um vídeo do YouTube, Reddit e Exame. Search Console, 28 dias: 116 exibições e 12 cliques.
+O que foi feito na página de integradores (não desfazer sem medir de novo):
+
+- `<title>` "Como vender carregador de carro elétrico | Conexão Mob iGreen" e descrição com a
+  expressão; o nome do site vai pelo JSON-LD `WebSite` próprio (`extras` do `documento`),
+  já que a página usa `comSite: false`.
+- A sobrancelha do topo mora **dentro do `<h1>`** (`.eyebrow--h1`): "Para integradores: como
+  vender carregador de carro elétrico". A frase de impacto continua igual.
+- Seção `#como-vender` (lista ordenada de 4 passos, antes de "Quem está por trás") e 4
+  perguntas novas no FAQ com a expressão. Só repetem fatos que a página já afirmava.
+- `VideoObject` do vídeo da apresentação (`videoInteg` no build, lê o botão `#vid`).
+  **Ao trocar o vídeo, incluir a data de envio em `VIDEO_INTEG_ENVIO`**, senão o bloco some.
+- Âncoras com a expressão: card Mob da home daqui e rodapé do querocarregador.com.br.
+- Valem as regras de conteúdo da página: nada de "lucro", "ganhar dinheiro", "investimento",
+  preço de modelo ou percentual, mesmo que o Google sugira essas perguntas.
+
 ## Links para os outros sites do Jimmy
 
 - Card Mob da home → querovendercarregador.com.br (`eco_integradores`); Frente 4 da transição → querocarregador.com.br/eletroposto (`orbita_querocarregador`).
