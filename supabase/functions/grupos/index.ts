@@ -16,7 +16,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 //   grupos_sugeridos, sincronizar, mensagens, item, resumir, perguntar, midia_link (link para o
 //   painel subir a imagem, o vídeo ou o áudio do envio direto no Storage), envio_salvar, envio_pausar,
 //   envio_remover, envio_teste, lista_salvar, lista_remover, config_salvar.
-// Envio = sequência de itens (texto, imagem, vídeo, áudio de voz) que sai na ordem em cada grupo
+// Envio = sequência de itens (texto, imagem, vídeo, áudio de voz, vídeo redondo) que sai na ordem em cada grupo
 // (db/35-grupos-envios-sequencia.sql); envio antigo, sem itens, é texto + uma imagem ou vídeo.
 // IA: por configuração (grupos_config.modelo_triagem / modelo_resumo; a aba Perguntar usa
 // grupos_config.modelo_pergunta e, sem essa coluna, MODELO_PERGUNTA). "claude-*" vai direto à API da
@@ -40,16 +40,19 @@ const JID_GRUPO = /^[0-9-]{6,40}@g\.us$/;
 // imagem, vídeo ou áudio dos envios (db/26 e db/35): bucket público, nome aleatório
 const BUCKET = "grupos-midia";
 const MIDIA_PATH = /^envios\/[0-9a-f-]{36}\.(jpg|mp4|mp3|ogg|m4a|aac|wav|webm)$/;
-const MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 16 * 1024 * 1024 };
+// O vídeo redondo vai à Evolution em base64 dentro do JSON: 16 MB no máximo (o gravado tem 1 a 5 MB).
+const MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 16 * 1024 * 1024, ptv: 16 * 1024 * 1024 };
 // quanto a função espera a Evolution baixar e mandar (um vídeo de 50 MB leva ~10 s)
-const MIDIA_ESPERA = { imagem: 30_000, video: 60_000, audio: 30_000 };
+const MIDIA_ESPERA = { imagem: 30_000, video: 60_000, audio: 30_000, ptv: 60_000 };
 // áudio: extensão no bucket → tipo do arquivo (o Opus do WhatsApp vem em OGG)
 const AUDIO_EXT: Record<string, string> = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", webm: "audio/webm" };
 const tipoDoPath = (p: string): "imagem" | "video" | "audio" => p.endsWith(".jpg") ? "imagem" : p.endsWith(".mp4") ? "video" : "audio";
 const MAX_ITENS = 10;
-type TipoItem = "texto" | "imagem" | "video" | "audio";
+type TipoItem = "texto" | "imagem" | "video" | "audio" | "ptv";
 type Item = { tipo: TipoItem; texto?: string; path?: string; nome?: string | null; bytes?: number | null };
-const ROTULO: Record<TipoItem, string> = { texto: "texto", imagem: "imagem", video: "vídeo", audio: "áudio" };
+const ROTULO: Record<TipoItem, string> = { texto: "texto", imagem: "imagem", video: "vídeo", audio: "áudio", ptv: "vídeo redondo" };
+// Itens que não levam texto (o WhatsApp não tem legenda neles).
+const SEM_TEXTO = (t: TipoItem) => t === "audio" || t === "ptv";
 const publica = (path: string) => `${SB_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 
 const CORS = {
@@ -195,6 +198,34 @@ async function enviarAudio(instancia: string, numero: string, path: string, menc
   }
 }
 
+// Vídeo redondo (14/12/2026, pedido do Jimmy: "gravar o PTV e áudios como faço nas outras plataformas").
+// O MP4 quadrado H.264/AAC vem pronto do painel. A /message/sendPtv da Evolution tem um defeito:
+// com link no campo "video" ela procura um arquivo local com esse nome (ENOENT). Por isso o vídeo
+// vai em base64, como no iGreen Turbo. O último vídeo lido fica guardado: o mesmo vai a vários grupos.
+let ptvGuardado: { path: string; b64: string } | null = null;
+function base64(buf: Uint8Array) {
+  let s = "";
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function enviarPtv(instancia: string, numero: string, path: string, mencionar = false) {
+  try {
+    if (ptvGuardado?.path !== path) {
+      const r = await fetch(publica(path), { signal: AbortSignal.timeout(30_000) });
+      if (!r.ok) return { ok: false, erro: `não consegui ler o vídeo redondo (HTTP ${r.status})` };
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (!buf.length) return { ok: false, erro: "o vídeo redondo está vazio" };
+      ptvGuardado = { path, b64: base64(buf) };
+    }
+    return deuCerto(await evo(`/message/sendPtv/${encodeURIComponent(instancia)}`, {
+      method: "POST",
+      body: JSON.stringify({ number: numero, video: ptvGuardado.b64, delay: 1200, ...(mencionar ? { mentionsEveryOne: true } : {}) }),
+    }, MIDIA_ESPERA.ptv));
+  } catch (e) {
+    return deuErrado(e);
+  }
+}
+
 // A sequência de um envio. Envio antigo (sem itens): o texto, com a imagem ou o vídeo se houver.
 function itensDe(e: any): Item[] {
   if (Array.isArray(e.itens) && e.itens.length) return e.itens;
@@ -205,7 +236,7 @@ const pathsDe = (e: any): string[] =>
   [e.midia_path, ...(Array.isArray(e.itens) ? e.itens.map((i: Item) => i.path) : [])].filter((p): p is string => typeof p === "string" && !!p);
 // "Mencionar todos" vai num item só: o primeiro com texto (é o que aparece na notificação), senão o primeiro.
 function itemQueMenciona(itens: Item[]) {
-  const i = itens.findIndex((it) => it.tipo !== "audio" && String(it.texto ?? "").trim());
+  const i = itens.findIndex((it) => !SEM_TEXTO(it.tipo) && String(it.texto ?? "").trim());
   return i >= 0 ? i : 0;
 }
 const custoItem = (it: Item) => it.tipo === "texto" ? 20_000 : MIDIA_ESPERA[it.tipo] + 5_000;
@@ -213,6 +244,7 @@ function enviarItem(instancia: string, numero: string, it: Item, mencionar: bool
   const texto = montarTexto(String(it.texto ?? ""));
   if (it.tipo === "texto") return enviarTexto(instancia, numero, texto, mencionar);
   if (it.tipo === "audio") return enviarAudio(instancia, numero, it.path!, mencionar);
+  if (it.tipo === "ptv") return enviarPtv(instancia, numero, it.path!, mencionar);
   return enviarMidia(instancia, numero, texto, { path: it.path!, tipo: it.tipo }, mencionar);
 }
 
@@ -1028,8 +1060,8 @@ function lerItem(x: any, n: number): Item {
   }
   const m = lerMidia(x?.midia);
   exige(m, `Item ${n}: escolha o arquivo ou tire o item.`);
-  exige(m!.tipo === tipo, `Item ${n}: o arquivo não é ${ROTULO[tipo]}.`);
-  return { tipo, texto: tipo === "audio" ? "" : texto, path: m!.path, nome: m!.nome, bytes: null };
+  exige(m!.tipo === (tipo === "ptv" ? "video" : tipo), `Item ${n}: o arquivo não é ${ROTULO[tipo]}.`);
+  return { tipo, texto: SEM_TEXTO(tipo) ? "" : texto, path: m!.path, nome: m!.nome, bytes: null };
 }
 // A sequência do envio. Painel antigo: texto + uma imagem ou um vídeo.
 function lerItens(b: any): Item[] {
@@ -1044,6 +1076,7 @@ async function conferirArquivos(itens: Item[]) {
   await Promise.all(itens.filter((it) => it.path).map(async (it) => {
     const bytes = await midiaNoAr(it.path!);
     exige(bytes !== null, `O ${ROTULO[it.tipo]} "${it.nome ?? ""}" não terminou de subir. Escolha de novo.`);
+    exige(it.tipo !== "ptv" || !bytes || bytes <= MIDIA_MAX.ptv, `Item "${it.nome ?? ROTULO.ptv}": o vídeo redondo passa de 16 MB.`);
     it.bytes = bytes || null;
   }));
 }
@@ -1278,17 +1311,17 @@ Deno.serve(async (req) => {
     if (acao === "perguntar") return json(await perguntar(cfg, body));
 
     if (acao === "midia_link") {
-      const tipo = (["imagem", "video", "audio"].includes(body.tipo) ? body.tipo : "") as "imagem" | "video" | "audio" | "";
+      const tipo = (["imagem", "video", "audio", "ptv"].includes(body.tipo) ? body.tipo : "") as "imagem" | "video" | "audio" | "ptv" | "";
       exige(tipo, "Escolha uma imagem, um vídeo ou um áudio.");
       const bytes = Math.round(Number(body.bytes));
       exige(bytes > 0, "Arquivo vazio.");
-      exige(bytes <= MIDIA_MAX[tipo as "imagem"], tipo === "video" ? "O vídeo passa de 50 MB." : tipo === "audio" ? "O áudio passa de 16 MB." : "A imagem passa de 10 MB.");
-      const ext = tipo === "video" ? "mp4" : tipo === "imagem" ? "jpg" : String(body.ext ?? "").toLowerCase();
+      exige(bytes <= MIDIA_MAX[tipo as "imagem"], tipo === "video" ? "O vídeo passa de 50 MB." : tipo === "audio" ? "O áudio passa de 16 MB." : tipo === "ptv" ? "O vídeo redondo passa de 16 MB." : "A imagem passa de 10 MB.");
+      const ext = tipo === "video" || tipo === "ptv" ? "mp4" : tipo === "imagem" ? "jpg" : String(body.ext ?? "").toLowerCase();
       exige(tipo !== "audio" || AUDIO_EXT[ext], "Esse formato de áudio não serve. Use MP3, OGG/Opus, M4A, AAC, WAV ou WebM.");
       const path = `envios/${crypto.randomUUID()}.${ext}`;
       const r = await storage(`object/upload/sign/${BUCKET}/${path}`, { method: "POST", body: "{}" });
       exige(r.ok && r.body?.url, `Não consegui preparar o envio do arquivo (${r.status}).`);
-      const mime = tipo === "video" ? "video/mp4" : tipo === "imagem" ? "image/jpeg" : AUDIO_EXT[ext];
+      const mime = tipo === "video" || tipo === "ptv" ? "video/mp4" : tipo === "imagem" ? "image/jpeg" : AUDIO_EXT[ext];
       return json({ ok: true, path, mime, upload: `${SB_URL}/storage/v1${r.body.url}`, publica: publica(path) });
     }
 
@@ -1344,7 +1377,7 @@ Deno.serve(async (req) => {
       const so = itens[0];
       await enviarTexto(cfg.instancia_avisos, cfg.numero_avisos, `${cabeca}: ` + (itens.length > 1
         ? `os ${itens.length} itens logo abaixo, nesta ordem.`
-        : `${so.tipo === "imagem" ? "a imagem" : so.tipo === "video" ? "o vídeo" : "o áudio"} logo abaixo${so.texto ? ", com a legenda" : ""}.`));
+        : `${so.tipo === "imagem" ? "a imagem" : so.tipo === "video" ? "o vídeo" : so.tipo === "ptv" ? "o vídeo redondo" : "o áudio"} logo abaixo${so.texto ? ", com a legenda" : ""}.`));
       const falhas: string[] = [];
       for (let i = 0; i < itens.length; i++) {
         const r = await enviarItem(cfg.instancia_avisos, cfg.numero_avisos, itens[i], false);

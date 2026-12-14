@@ -307,6 +307,30 @@
       ]
     },
     {
+      "source": "/grupos",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(self), camera=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "grupos.anovaprofissao.com.br"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(self), camera=(self)"
+        }
+      ]
+    },
+    {
       "source": "/meet",
       "headers": [
         {

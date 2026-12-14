@@ -172,6 +172,88 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
 .gp-entrar input{text-align:center;font-size:1.1rem;padding:.8em;border-radius:14px;border:0;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--line);outline:none}
 .gp-msgerro{color:var(--err);font-size:.9rem}
 .gp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;padding:.7em 1.2em;border-radius:999px;background:#13241B;box-shadow:inset 0 0 0 1px rgba(33,202,112,.4),0 10px 30px rgba(0,0,0,.5);font-size:.9rem}
+/* Gravadores de áudio e vídeo redondo (14/12/2026): o mesmo CSS da Conversa do /admin
+   (painel/gravadores.js), com as variáveis e classes que este painel não tem. */
+.gp-grav,.gp-grav-video{--surface-2:rgba(255,255,255,.05);--mono:var(--body)}
+.gp-grav .hidden,.gp-grav-video .hidden{display:none!important}
+.gp-grav .btn{display:inline-flex;align-items:center;gap:.4em;padding:.42em .85em;border-radius:999px;border:0;cursor:pointer;font:600 .82rem var(--body);color:var(--text);background:var(--vidro);box-shadow:inset 0 0 0 1px var(--line)}
+.gp-grav .btn--primary{background:linear-gradient(135deg,#2AD47A,#1DB86B);color:#04140B;box-shadow:none}
+.gp-grav .btn[disabled]{opacity:.45;cursor:not-allowed}
+.gp-folha__in{position:relative}
+.gp-grav-video{position:absolute;inset:0;z-index:5}
+.gp-seq__item video.gp-ptv{width:200px;height:200px;max-height:none;border-radius:50%;object-fit:cover}
+.gp-mini video.gp-ptv{border-radius:50%}
+.gp-seq__grav{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.cv-ic{width:16px;height:16px;flex:none;vertical-align:-3px}
+.cv-ic--p{width:12px;height:12px;vertical-align:-1px}
+.cv-ic--cor{color:var(--credit)}
+.cv-gira{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cv-gira .8s linear infinite;vertical-align:-2px;flex:none}
+@keyframes cv-gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cv-gira{animation-duration:2.4s}}
+.cv-alerta{display:flex;align-items:flex-start;gap:.5rem;padding:.55rem .75rem;border:1px solid rgba(196,120,90,.6);border-radius:8px;background:rgba(196,120,90,.12);color:#F0B49C;font-size:.86rem;font-weight:500}
+.cv-alerta .cv-ic{margin-top:.15rem}
+.cv-alerta span{min-width:0;overflow-wrap:anywhere}
+.cv-alerta--amb{border-color:rgba(224,168,60,.45);background:rgba(224,168,60,.1);color:#E0A83C}
+.cv-alerta--esc{background:rgba(196,120,90,.25);color:#FFD9CB;text-align:left}
+.cv-bt{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);cursor:pointer;flex:none}
+.cv-bt:hover{border-color:var(--muted-dim);background:var(--surface-2)}
+.cv-bt.is-on{border-color:var(--credit);color:var(--credit)}
+.cv-bt[disabled]{opacity:.45;cursor:not-allowed}
+.cv-link{padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer}
+.cv-link:hover{color:var(--text)}
+.cv-g{display:flex;flex-direction:column;gap:.5rem}
+.cv-g--rec{flex-direction:row;align-items:center;gap:.7rem;padding:.5rem .7rem;border:1px solid rgba(239,68,68,.45);border-radius:12px;background:rgba(239,68,68,.08)}
+.cv-g--prev{padding:.6rem .7rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.cv-g--erro{display:block;padding:.55rem .75rem;border:1px solid rgba(196,120,90,.6);border-radius:10px;background:rgba(196,120,90,.12);color:#F0B49C;font-size:.88rem}
+.cv-g__bola{color:#EF4444;animation:cv-pisca 1.2s ease-in-out infinite;display:inline-flex}
+.cv-g__bola .cv-ic{width:12px;height:12px}
+@keyframes cv-pisca{50%{opacity:.35}}
+.cv-g__tempo{width:2.8rem;flex:none;font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.cv-g--rec .cv-g__tempo{text-align:left;color:var(--text)}
+.cv-g__onda{position:relative;flex:1;min-width:0;height:36px;color:#F87171;border-color:rgba(252,165,165,.3);display:block}
+.cv-g__onda--esc{color:var(--credit);border-color:rgba(255,255,255,.22)}
+.cv-g__onda canvas{display:block;width:100%;height:100%}
+.cv-g__toque,.cv-g__abrindo{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:500;color:inherit}
+.cv-g__abrindo{color:var(--muted)}
+.cv-g__parar{display:inline-flex;align-items:center;gap:.4rem;height:40px;padding:0 1rem;border:0;border-radius:99px;background:#EF4444;color:#fff;font:600 .88rem var(--body);cursor:pointer;flex:none}
+.cv-g__parar .cv-ic{width:14px;height:14px}
+.cv-g__parar[disabled]{opacity:.55;cursor:not-allowed}
+.cv-bt--g{width:40px;height:40px}
+.cv-g__linha{display:flex;align-items:center;gap:.7rem}
+.cv-g__play{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:var(--credit);color:#04120B;cursor:pointer;flex:none}
+.cv-g__acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.cv-g__env{margin-left:auto}
+.cv-onda{flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:2px;cursor:pointer;color:var(--muted)}
+.cv-onda i{flex:1;min-width:2px;border-radius:99px;background:currentColor;opacity:.3}
+.cv-onda i.is-on{background:var(--credit);opacity:1}
+.cv-onda__linha{position:relative;display:block;width:100%;height:4px;border-radius:99px;background:rgba(143,163,154,.3)}
+.cv-onda__linha b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--credit)}
+.cv-pv{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow-y:auto;padding:1rem;background:#000;color:#fff}
+.cv-pv__in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:1rem;text-align:center}
+.cv-pv__circ{position:relative;width:288px;max-width:100%;aspect-ratio:1;margin-inline:auto}
+.cv-pv__janela{position:absolute;inset:0;overflow:hidden;border-radius:50%;border:4px solid rgba(52,219,139,.55);background:#000}
+.cv-pv__cam,.cv-pv__prev{width:100%;height:100%;object-fit:cover;display:block}
+.cv-pv__cam{transform:scaleX(-1)}
+.cv-pv__prev{cursor:pointer}
+.cv-pv__conv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.5rem;background:rgba(0,0,0,.6);font-size:.92rem}
+.cv-pv__ver{position:absolute;inset:0;display:grid;place-items:center;border:0;background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
+.cv-pv__ver span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6)}
+.cv-pv__ver .cv-ic{width:30px;height:30px;margin-left:4px}
+.cv-pv__anel{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
+.cv-pv__anel circle{stroke:var(--credit);transition:stroke-dashoffset .25s linear}
+.cv-pv__anel[data-cor="rec"] circle{stroke:#EF4444}
+.cv-pv__rot{width:6rem;flex:none;text-align:left;font-size:.86rem;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:.35rem;font-family:var(--mono)}
+.cv-pv__mic,.cv-pv__rev{display:flex;flex-direction:column;gap:.5rem}
+.cv-g__linha--esc .cv-onda{color:#fff}
+.cv-g__linha--esc .cv-g__tempo{color:rgba(255,255,255,.8)}
+.cv-pv__acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+.cv-pv__bt{display:inline-flex;align-items:center;gap:.45rem;height:46px;padding:0 1.2rem;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:none;color:#fff;font:600 .95rem var(--body);cursor:pointer}
+.cv-pv__bt--icone{width:46px;padding:0;justify-content:center}
+.cv-pv__bt--rec{border-color:#EF4444;background:#EF4444}
+.cv-pv__bt--cor{border-color:var(--credit);background:var(--credit);color:#04120B}
+.cv-pv__bt[disabled]{opacity:.5;cursor:not-allowed}
+.cv-pv__bt .cv-ic{width:15px;height:15px}
+.cv-pv__nota{font-size:.8rem;color:rgba(255,255,255,.6)}
 </style>
 
 <div class="gp-aurora" aria-hidden="true"></div>
@@ -244,6 +326,12 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
   var $ = function(s, el){ return (el || document).querySelector(s); };
   var $$ = function(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  /* Gravar áudio e vídeo redondo no envio (14/12/2026): as contas da onda
+     (supabase/functions/_shared/conversa.mjs) e os gravadores (painel/gravadores.js), os mesmos
+     da Conversa do /admin. O build.js cola os dois aqui; sem o build, os botões de gravar somem. */
+  /*@@CONVERSA@@*/
+  /*@@GRAVADORES@@*/
+  var GRAVA = typeof cvGravadorAudio === "function";
   function token(){ try{ return localStorage.getItem(CHAVE); }catch(e){ return null; } }
   function guardar(t){ try{ t ? localStorage.setItem(CHAVE, t) : localStorage.removeItem(CHAVE); }catch(e){} }
   try{ localStorage.setItem("anp_admin", "1"); }catch(e){}
@@ -452,8 +540,8 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
 
   /* ---------- Envios ---------- */
   var editando = null;
-  var ROT = { texto: "Texto", imagem: "Imagem", video: "Vídeo", audio: "Áudio" };
-  var ICONE = { texto: "💬", imagem: "🖼️", video: "🎬", audio: "🎙️" };
+  var ROT = { texto: "Texto", imagem: "Imagem", video: "Vídeo", audio: "Áudio", ptv: "Vídeo redondo" };
+  var ICONE = { texto: "💬", imagem: "🖼️", video: "🎬", audio: "🎙️", ptv: "⭕" };
   var AUDIO_OK = { mp3: 1, ogg: 1, m4a: 1, aac: 1, wav: 1, webm: 1 };
   var MAX_ITENS = 10;
   function descreverQuando(e){
@@ -471,6 +559,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
     if(it.tipo === "texto") return '<div class="gp-item__det">' + esc(it.texto.length > 280 ? it.texto.slice(0, 280) + "…" : it.texto) + '</div>';
     var url = publica(it.path), info = ROT[it.tipo] + (it.bytes ? " · " + tamanho(it.bytes) : "");
     if(it.tipo === "audio") return '<div class="gp-mini"><span class="gp-mini__ic">🎙️</span><div style="display:grid;gap:.3rem;flex:1"><span>' + info + ' · áudio de voz</span><audio src="' + url + '" controls preload="none"></audio></div></div>';
+    if(it.tipo === "ptv") return '<div class="gp-mini"><video class="gp-ptv" src="' + url + '#t=0.5" preload="metadata" muted playsinline></video><span>⭕ ' + info + ' · chega redondo, como gravado no WhatsApp</span></div>';
     return '<div class="gp-mini">' + (it.tipo === "video" ? '<video src="' + url + '#t=0.5" preload="metadata" muted playsinline></video>' : '<img src="' + url + '" alt="" loading="lazy">') +
       '<span>' + ICONE[it.tipo] + ' ' + info + (it.texto ? " · com legenda" : " · sem legenda") + '</span></div>' +
       (it.texto ? '<div class="gp-item__det">' + esc(it.texto.length > 200 ? it.texto.slice(0, 200) + "…" : it.texto) + '</div>' : '');
@@ -521,7 +610,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
     el.innerHTML = h + '</div></div>'; ligar(el);
   }
 
-  var MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 16 * 1024 * 1024 };
+  var MIDIA_MAX = { imagem: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 16 * 1024 * 1024, ptv: 16 * 1024 * 1024 };
   function publica(path){ return SUPABASE_URL + "/storage/v1/object/public/grupos-midia/" + path; }
   function tamanho(b){ return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
   // Toda imagem passa pelo canvas: vira JPEG, fica de pé (a orientação da foto do celular é
@@ -568,7 +657,10 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
       '<div class="gp-seq__add"><button type="button" class="gp-btn gp-btn--sm" data-add="texto">＋ Texto</button>' +
       '<button type="button" class="gp-btn gp-btn--sm" data-add="midia">＋ Imagem ou vídeo</button>' +
       '<button type="button" class="gp-btn gp-btn--sm" data-add="audio">＋ Áudio</button>' +
+      (GRAVA ? '<button type="button" class="gp-btn gp-btn--sm" data-grav="audio" title="Grava aqui e entra como áudio de voz">' + cvIc("mic") + ' Gravar áudio</button>' +
+        '<button type="button" class="gp-btn gp-btn--sm" data-grav="video" title="Grava aqui e chega redondo, como no WhatsApp">' + cvIc("video") + ' Gravar vídeo redondo</button>' : '') +
       '<span class="gp-meta" id="ev-limite"></span></div>' +
+      '<div class="gp-grav" id="ev-grav" hidden></div><p class="gp-meta" id="ev-prep" hidden></p>' +
       '<input type="file" id="ev-arquivo" accept="image/*,video/mp4" hidden>' +
       '<input type="file" id="ev-audio" accept="audio/*,.mp3,.ogg,.opus,.oga,.m4a,.aac,.wav,.webm" hidden></div>' +
       '<label class="gp-linha" style="margin-bottom:.9rem;cursor:pointer"><button type="button" class="gp-chave" id="ev-mencionar" role="switch" aria-checked="' + (e ? !!e.mencionar : true) + '"></button> Mencionar todos (todo mundo recebe notificação, sem a lista de nomes aparecer; vai no primeiro item com texto)</label>' +
@@ -610,11 +702,15 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
             '<div class="gp-barra"><i id="ev-barra-' + it.uid + '" style="width:' + it.subindo.pct + '%"></i></div>';
         } else {
           corpo = (it.tipo === "video" ? '<video src="' + esc(it.url) + '" controls preload="metadata" playsinline></video>'
+            : it.tipo === "ptv" ? '<video class="gp-ptv" src="' + esc(it.url) + '" controls preload="metadata" playsinline></video>'
             : it.tipo === "audio" ? '<audio src="' + esc(it.url) + '" controls preload="metadata"></audio>'
             : '<img src="' + esc(it.url) + '" alt="">') +
             '<div class="gp-midia__info"><b>' + esc(it.nome || ROT[it.tipo]) + '</b>' + (it.bytes ? ' · ' + tamanho(it.bytes) : '') + '<span style="flex:1"></span>' +
-            '<button type="button" class="gp-btn gp-btn--sm" data-trocar="' + it.uid + '">Trocar</button></div>' +
+            (GRAVA && it.tipo === "video" ? '<button type="button" class="gp-btn gp-btn--sm" data-redondo="' + it.uid + '" title="Recorta o centro em quadrado, até 1 minuto">Mandar redondo</button>' : '') +
+            (GRAVA && (it.tipo === "audio" || it.tipo === "ptv") ? '<button type="button" class="gp-btn gp-btn--sm" data-regravar="' + it.uid + '">Gravar de novo</button>' : '') +
+            (it.tipo !== "ptv" ? '<button type="button" class="gp-btn gp-btn--sm" data-trocar="' + it.uid + '">Trocar</button>' : '') + '</div>' +
             (it.tipo === "audio" ? '<span class="gp-meta">Chega como áudio de voz, como se você tivesse gravado ali.</span>'
+              : it.tipo === "ptv" ? '<span class="gp-meta">Chega como vídeo redondo, como se você tivesse gravado ali. Não leva legenda.</span>'
               : '<textarea class="gp-seq__legenda" data-texto="' + it.uid + '" placeholder="Legenda (opcional)">' + esc(it.texto) + '</textarea>');
         }
         return '<div class="gp-seq__item">' + cab + corpo + '</div>';
@@ -633,8 +729,11 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
       $$("[data-trocar]", el).forEach(function(b){ b.addEventListener("click", function(){
         var it = achar(Number(b.dataset.trocar)); alvo = it.uid;
         $(it.tipo === "audio" ? "#ev-audio" : "#ev-arquivo").click(); }); });
+      $$("[data-regravar]", el).forEach(function(b){ b.addEventListener("click", function(){
+        var it = achar(Number(b.dataset.regravar)); gravar(it.tipo === "ptv" ? "video" : "audio", it.uid); }); });
+      $$("[data-redondo]", el).forEach(function(b){ b.addEventListener("click", function(){ fazerRedondo(achar(Number(b.dataset.redondo))); }); });
       var cheio = itens.length >= MAX_ITENS;
-      $$("[data-add]").forEach(function(b){ b.disabled = cheio; });
+      $$("[data-add],[data-grav]").forEach(function(b){ b.disabled = cheio; });
       $("#ev-limite").textContent = cheio ? "Máximo de " + MAX_ITENS + " itens." : itens.length > 1 ? itens.length + " itens" : "";
     }
     $$("[data-add]").forEach(function(b){ b.addEventListener("click", function(){
@@ -708,6 +807,67 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
       if(f.size > MIDIA_MAX.audio){ erroEm("#ev-erro", "O áudio tem " + tamanho(f.size) + ". O limite do WhatsApp é 16 MB."); return; }
       subir(f, "audio", f.name, URL.createObjectURL(f), ext);
     });
+
+    /* --- gravar áudio e vídeo redondo (os gravadores da Conversa do /admin) --- */
+    // u = item que a gravação substitui (Gravar de novo); sem u, a gravação vira um item novo no fim.
+    var grav = null, preparando = false;
+    function pararGravador(){
+      if(!grav) return;
+      var g = grav; grav = null;
+      g.g.destruir();
+      if(g.tipo === "video"){ if(g.host.parentNode) g.host.parentNode.removeChild(g.host); }
+      else g.host.hidden = true;
+    }
+    limparFolha = pararGravador;
+    function gravar(tipo, u){
+      if(u == null && itens.length >= MAX_ITENS) return;
+      pararGravador(); erroEm("#ev-erro", "");
+      var host;
+      if(tipo === "video"){ host = document.createElement("div"); host.className = "gp-grav-video"; $(".gp-folha__in").appendChild(host); }
+      else { host = $("#ev-grav"); host.hidden = false; }
+      var op = {
+        rotulo: "Pôr no envio",
+        nota: "Os grupos veem o vídeo assim, sem o espelho da câmera.",
+        aoEnviar: function(arquivo){
+          // o gravador ainda redesenha os botões depois desta chamada: fecha no próximo instante
+          setTimeout(function(){
+            pararGravador();
+            if(arquivo.size > MIDIA_MAX[tipo === "video" ? "ptv" : "audio"]){ erroEm("#ev-erro", "A gravação ficou com " + tamanho(arquivo.size) + ". O limite é 16 MB: grave uma mais curta."); return; }
+            alvo = u != null && achar(u) ? u : null;
+            var ext = tipo === "video" ? "mp4" : (arquivo.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "webm";
+            subir(arquivo, tipo === "video" ? "ptv" : "audio", tipo === "video" ? "Vídeo redondo gravado" : "Áudio gravado", URL.createObjectURL(arquivo), ext.toLowerCase());
+          }, 0);
+          return Promise.resolve(true);
+        },
+        aoRegravar: function(){ gravar(tipo, u); },
+        aoCancelar: pararGravador,
+        ocupado: function(){ return false; },
+        erroDoEnvio: function(){ return null; }
+      };
+      grav = { tipo: tipo, host: host, g: tipo === "video" ? cvGravadorVideo(host, op) : cvGravadorAudio(host, op) };
+    }
+    $$("[data-grav]").forEach(function(b){ b.addEventListener("click", function(){ gravar(b.dataset.grav); }); });
+    // "Mandar redondo": converte o vídeo do item (recorta o centro, até 60 s) e põe no lugar dele.
+    // A legenda não cabe no vídeo redondo: vira um texto logo depois.
+    function fazerRedondo(it){
+      if(!it || preparando) return;
+      preparando = true; erroEm("#ev-erro", "");
+      var pr = $("#ev-prep"); pr.hidden = false; pr.innerHTML = CV_GIRA + " Preparando o vídeo redondo… pode levar alguns segundos.";
+      $$("[data-redondo]").forEach(function(b){ b.disabled = true; });
+      fetch(it.url).then(function(r){ if(!r.ok) throw new Error("Não consegui abrir o vídeo."); return r.blob(); })
+        .then(cvParaVideoRedondo)
+        .then(function(blob){
+          preparando = false; pr.hidden = true;
+          if(!achar(it.uid)) return;
+          if(blob.size > MIDIA_MAX.ptv){ erroEm("#ev-erro", "O vídeo redondo ficou com " + tamanho(blob.size) + ". O limite é 16 MB: use um vídeo mais curto."); desenharItens(); return; }
+          var legenda = it.texto.trim();
+          if(legenda && itens.length < MAX_ITENS){ itens.splice(itens.indexOf(it) + 1, 0, novoItem("texto", { texto: legenda })); }
+          it.texto = "";
+          alvo = it.uid;
+          subir(blob, "ptv", (it.nome || "video").replace(/\.[^.]+$/, "") + " (redondo).mp4", URL.createObjectURL(blob), "mp4");
+        })
+        .catch(function(e){ preparando = false; pr.hidden = true; erroEm("#ev-erro", (e && e.message) || "Não deu para preparar o vídeo redondo."); desenharItens(); });
+    }
     desenharItens();
 
     /* --- grupos e listas --- */
@@ -799,6 +959,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
     }
     function problema(){
       if(itens.some(function(it){ return it.subindo; })) return "Espere o arquivo terminar de subir.";
+      if(preparando) return "Espere o vídeo redondo ficar pronto.";
       if(!sequencia().length) return "Escreva a mensagem ou escolha um arquivo.";
       return "";
     }
@@ -829,7 +990,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
         b.disabled = false;
         if(j.error){ erroEm("#ev-erro", j.error); return; }
         // ritmo aproximado: cada chamada (a cada 2 min) tem uns 40 s para mandar
-        var segs = dados.itens.reduce(function(s, it){ return s + ({ texto: 3, imagem: 6, video: 14, audio: 7 })[it.tipo] + 2; }, 6);
+        var segs = dados.itens.reduce(function(s, it){ return s + ({ texto: 3, imagem: 6, video: 14, audio: 7, ptv: 10 })[it.tipo] + 2; }, 6);
         var temArquivo = dados.itens.some(function(it){ return it.tipo !== "texto"; });
         var min = Math.ceil(dados.jids.length * segs / 40) * 2;
         var aos = temArquivo && min > 2 ? " Sai aos poucos: " + dados.jids.length + " grupos em uns " + min + " min." : "";
@@ -902,8 +1063,11 @@ main{max-width:1180px;margin:0 auto;padding:22px 14px 90px}
   }
 
   /* ---------- conversa ---------- */
-  function folha(titulo, html){ $("#folha-titulo").textContent = titulo; $("#folha-corpo").innerHTML = html; $("#folha").hidden = false; document.body.style.overflow = "hidden"; }
-  function fecharFolha(){ $("#folha").hidden = true; document.body.style.overflow = ""; }
+  // limparFolha: o que fechar junto com a folha (o gravador do envio solta a câmera e o microfone)
+  var limparFolha = null;
+  function soltarFolha(){ if(limparFolha){ var f = limparFolha; limparFolha = null; f(); } }
+  function folha(titulo, html){ soltarFolha(); $("#folha-titulo").textContent = titulo; $("#folha-corpo").innerHTML = html; $("#folha").hidden = false; document.body.style.overflow = "hidden"; }
+  function fecharFolha(){ soltarFolha(); $("#folha").hidden = true; document.body.style.overflow = ""; }
   $("#folha-fechar").addEventListener("click", fecharFolha);
   $("#folha").addEventListener("click", function(e){ if(e.target === this) fecharFolha(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("#folha").hidden) fecharFolha(); });

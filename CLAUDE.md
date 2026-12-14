@@ -1780,14 +1780,17 @@ licenciado) e abre a janela com o que já foi trocado nos dois números do Jimmy
   Usa o segredo `TURBO_TOKEN` (o mesmo da `reunioes`, workspace do Jimmy). Recusa espelho de
   licenciado. Contas puras em `supabase/functions/_shared/conversa.mjs` (ES5, coladas no painel
   pelo marcador da conversa; testes em `tests/conversa.test.mjs`); a janela é
-  `painel/conversa-ui.js`, colada pelo marcador da janela (prefixo `cv`).
+  `painel/conversa-ui.js`, colada pelo marcador da janela (prefixo `cv`). Os gravadores de áudio e
+  de vídeo redondo, os ícones (`cvIc`) e o `CV_GIRA` saíram dela em 14/12/2026 para
+  `painel/gravadores.js` (marcador `/*@@GRAVADORES@@*/`, colado antes da janela), porque o painel de
+  grupos usa os mesmos. O `op` aceita `rotulo` (botão de mandar) e `nota` (embaixo do vídeo).
 - **Banco** (`db/31-conversa.sql`): `conversa_resumo` (só contagens e datas, sem texto, e o
   contato do lead em cada número do Turbo), `conversa_agendadas` (o painel lê e apaga; quem grava
   é a função) e `mensagens_prontas`.
 - **LGPD:** Excluir cancela no Turbo as agendadas pendentes do número e apaga o resumo e as
   agendadas antes de apagar o lead; se não conseguir cancelar, nada é apagado.
-- **Microfone e câmera:** o `vercel.json` bloqueia os dois no site todo e libera só em `/admin`
-  (`Permissions-Policy`).
+- **Microfone e câmera:** o `vercel.json` bloqueia os dois no site todo e libera só em `/admin`,
+  `/meet`, `/grupos` e na raiz de grupos.anovaprofissao.com.br (`Permissions-Policy`).
 - **Testar sem banco:** a cópia de demonstração (`url` vazio no `CFG`) tem conversas, fluxos,
   agendadas e prontas falsas. O navegador do app bloqueia microfone e câmera; para ver os
   gravadores, troque `navigator.mediaDevices.getUserMedia` por um tom e um canvas na página.
@@ -1970,6 +1973,17 @@ neste banco por decisão dele ("pra não termos que criar novos bancos de dados"
   ("↺ Últimos grupos" = os do envio mais recente, cada lista, Limpar) e "Salvar estes N grupos como lista"
   embaixo. Cada envio tem **Enviar de novo** (abre um envio novo com a mesma sequência e os mesmos grupos,
   "Agora" marcado). Arquivo em uso por qualquer item não é apagado (`pathsEmUso`).
+- **Gravar áudio e vídeo redondo no envio** (14/12/2026, pedido do Jimmy: "consigo aqui neste local de envio
+  também gravar o PTV e áudios como faço nas outras plataformas?"). Botões **Gravar áudio** e **Gravar vídeo
+  redondo** no compositor, com os mesmos gravadores da Conversa do /admin (`painel/gravadores.js` e as contas
+  da onda de `_shared/conversa.mjs`, colados pelo build nos marcadores `/*@@CONVERSA@@*/` e
+  `/*@@GRAVADORES@@*/` do `grupos.html`; sem o build os botões somem). "Pôr no envio" sobe a gravação como
+  item novo, ou no lugar do item em **Gravar de novo**. Vídeo já escolhido ganha **Mandar redondo** (converte
+  no navegador: centro em quadrado 480x480, até 60 s; a legenda vira um texto logo depois). Item novo
+  `ptv` ("vídeo redondo", sem texto, MP4 em `envios/<uuid>.mp4`, até 16 MB): a função manda por
+  `/message/sendPtv` com o vídeo **em base64**, porque com link a Evolution procura um arquivo local com
+  esse nome (o mesmo defeito que o iGreen Turbo contorna); o último vídeo lido fica em memória para os
+  outros grupos. Fechar a folha solta câmera e microfone (`limparFolha`).
 - **Banco**: `db/23-grupos.sql` (grupos, grupo_mensagens, grupo_itens, grupo_resumos,
   grupo_envios, grupo_envios_log, grupos_config, ai_usage, função `grupos_buscar`, job).
   RLS sem policy; tudo pela função. A lista inicial dos 284 grupos (com papel, movimento e

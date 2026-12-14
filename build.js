@@ -306,6 +306,8 @@ const COLAGENS = [
   { marca: '/*@@SELO@@*/', arquivo: 'painel/selo.mjs', o_que: 'o selo de mensagem agendada da lista de leads' },
   // Conversa pelo iGreen Turbo (17/11/2026): as contas (as mesmas da função "conversa") e a janela
   { marca: '/*@@CONVERSA@@*/', arquivo: 'supabase/functions/_shared/conversa.mjs', o_que: 'as contas da conversa pelo iGreen Turbo' },
+  // Gravadores de áudio e vídeo redondo (14/12/2026): os mesmos na Conversa e no painel de grupos
+  { marca: '/*@@GRAVADORES@@*/', arquivo: 'painel/gravadores.js', o_que: 'os gravadores de áudio e de vídeo redondo' },
   { marca: '/*@@CONVERSA_UI@@*/', arquivo: 'painel/conversa-ui.js', o_que: 'a janela da conversa pelo iGreen Turbo' },
   // Remarketing de licenciados (10/12/2026): o leitor do Escritório (vai no favorito) e a tela
   { marca: '/*@@RMK_COLETOR@@*/', arquivo: 'painel/remarketing-coletor.js', o_que: 'o leitor da rede no Escritório iGreen' },
@@ -455,6 +457,16 @@ fs.writeFileSync(out('reunioes', 'index.html'), documento({
    no vercel.json) e anovaprofissao.com.br/grupos. Login por código no WhatsApp (função
    "painel", só o número dele) e tudo pela função "grupos" (db/23-grupos.sql). */
 const gruposPg = separaCabeca(fs.readFileSync(path.join(__dirname, 'grupos.html'), 'utf8'));
+/* Gravar áudio e vídeo redondo no compositor de envios (14/12/2026): as contas da onda
+   (conversa.mjs) e os gravadores (painel/gravadores.js), os mesmos da Conversa do /admin. */
+for (const c of COLAGENS.filter(c => c.marca === '/*@@CONVERSA@@*/' || c.marca === '/*@@GRAVADORES@@*/')) {
+  if (gruposPg.body.split(c.marca).length !== 2) {
+    console.error(`ERRO: grupos.html precisa ter o marcador ${c.marca} uma vez só, dentro do <script> (é onde entra ${c.o_que}).`);
+    process.exit(1);
+  }
+  const js = fs.readFileSync(path.join(__dirname, ...c.arquivo.split('/')), 'utf8').replace(/^export\s+/gm, '');
+  gruposPg.body = gruposPg.body.replace(c.marca, () => js);
+}
 mkdir(out('grupos'));
 fs.writeFileSync(out('grupos', 'index.html'), documento({
   body: gruposPg.body, links: gruposPg.links,
