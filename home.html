@@ -466,16 +466,45 @@ p{margin:0}
 .ganho--rec::before{content:"";position:absolute;left:clamp(1.4rem,3.2vw,2rem);top:0;width:54px;height:2px;background:var(--luz);box-shadow:0 0 16px var(--luz-halo),0 0 3px #fff}
 .ganho .ganho__ex{color:var(--text);font-size:1rem}
 .ganho__ex strong{color:var(--credit-hi)}
-/* a venda acontece uma vez; as recargas vão acendendo uma atrás da outra */
-.rec{display:flex;align-items:center;gap:.8rem;margin:.7rem 0 .35rem;font-family:var(--marca);font-size:.56rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#B9C4CF}
-.rec__a{color:var(--luz);white-space:nowrap}
-.rec__b{white-space:nowrap}
-.rec__fio{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;position:relative;height:18px}
-.rec__fio::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,rgba(190,216,255,.5),rgba(190,216,255,.14))}
-.rec__fio i{position:relative;width:6px;height:6px;border-radius:50%;background:#2B3640;animation:recarga 4.8s linear infinite;animation-delay:calc(var(--i)*.4s)}
-@keyframes recarga{0%{background:#fff;box-shadow:0 0 14px var(--credit-hi),0 0 4px #fff;transform:scale(1.7)}9%{background:var(--credit-hi);box-shadow:0 0 12px rgba(63,224,138,.7);transform:scale(1.35)}34%,100%{background:#2B3640;box-shadow:none;transform:scale(1)}}
-@media (max-width:620px){.rec{display:grid;grid-template-columns:1fr auto;row-gap:.55rem}.rec__fio{grid-column:1/-1;grid-row:2}.rec__b{text-align:right}}
-@media (prefers-reduced-motion:reduce){.rec__fio i{animation:none;background:var(--credit)}}
+/* ---------- recorrência (.rc): 1 cadastro, e a comissão volta a cada conta paga ----------
+   Sem JavaScript ou com "reduzir movimento", fica o quadro final: tudo aceso e a contagem cheia.
+   Com JavaScript (.rc--vivo), os pontos começam apagados e acendem um a um; o verde é só a comissão. */
+.rc{margin-top:auto;padding:.85rem .9rem .8rem;border-radius:12px;display:grid;gap:.62rem;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));box-shadow:inset 0 0 0 1px var(--line-soft),inset 0 1px 0 rgba(255,255,255,.06)}
+.prod>:has(+.rc){margin-bottom:.4rem}
+.rc__top,.rc__base{display:flex;align-items:center;justify-content:space-between;gap:.35rem .8rem;flex-wrap:wrap}
+.rc__top{font-family:var(--marca);font-size:.56rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#B9C4CF;line-height:1.5}
+.rc__top b{font-weight:600;color:var(--luz)}
+.rc__fio{--p:1;position:relative;display:grid;grid-template-columns:repeat(12,1fr);padding-top:.5rem}
+.rc__fio::before,.rc__fio::after{content:"";position:absolute;left:calc(100%/24);top:calc(.5rem + 4px);height:1px}
+.rc__fio::before{right:calc(100%/24);background:rgba(190,216,255,.2)}
+.rc__fio::after{width:calc((100% - 100%/12)*var(--p));background:linear-gradient(90deg,rgba(63,224,138,.2),var(--credit-hi));transition:width .43s linear}
+.rc__fio i{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.42rem;font-style:normal}
+.rc__fio i::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--credit-hi);box-shadow:0 0 10px rgba(63,224,138,.55);transition:background .4s,box-shadow .4s}
+.rc__fio i::after{content:attr(data-m);font-family:var(--marca);font-size:.5rem;font-weight:600;line-height:1;color:#C9D4DF;transition:color .4s}
+.rc--semmes .rc__fio i::after{content:none}
+.rc__base{font-size:.82rem;color:var(--muted);line-height:1.3}
+.rc__ev{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
+.rc__ev::before{content:"✓";display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;font-size:.74em;font-weight:700;color:#06090C;background:var(--luz-2);flex:none}
+.rc__n{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:baseline;gap:.32em}
+.rc__n b{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:1.3rem;line-height:1;color:var(--credit-hi);text-shadow:0 0 22px rgba(33,202,112,.3);font-variant-numeric:tabular-nums;display:inline-block;min-width:1.25em;text-align:right}
+.rc__mais{position:absolute;z-index:2;top:.5rem;left:0;font-family:var(--display);font-weight:800;font-size:.8rem;line-height:1;color:var(--credit-hi);text-shadow:0 0 10px rgba(63,224,138,.6);opacity:0;pointer-events:none;transform:translate(-50%,0)}
+/* venda única: só o primeiro ponto paga; os outros meses passam em branco */
+.rc--uma .rc__fio{--p:0}
+.rc--uma .rc__fio i:not(:first-child)::before{background:#2B3640;box-shadow:none}
+.rc--uma .rc__fio i:not(:first-child)::after{color:var(--muted-dim)}
+.rc--vivo .rc__fio i::before{background:#2B3640;box-shadow:none}
+.rc--vivo .rc__fio i::after{color:var(--muted-dim)}
+.rc--vivo .rc__fio i.on::before{background:var(--credit-hi);box-shadow:0 0 10px rgba(63,224,138,.55)}
+.rc--vivo .rc__fio i.on::after{color:#C9D4DF}
+.rc--vivo .rc__fio i.agora::before{animation:rc-acende .55s var(--ease-suave)}
+.rc--vivo .rc__fio i.passa::before{background:#55626E}
+.rc--vivo .rc__fio i.passa::after{color:#C9D4DF}
+.rc--vivo .rc__n b,.rc--vivo .rc__ev::before{transition:opacity .35s}
+.rc--vivo.rc--zero .rc__n b{opacity:.35}
+.rc--vivo.rc--zero .rc__ev::before{opacity:.3}
+@keyframes rc-acende{0%{background:#fff;box-shadow:0 0 16px var(--credit-hi),0 0 5px #fff;transform:scale(1.9)}100%{transform:scale(1)}}
+.ganho .rc{margin-top:.55rem;background:rgba(5,6,7,.35)}
 .mob__modelos{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:1px;border-radius:var(--r);overflow:hidden;background:var(--line-soft);box-shadow:inset 0 0 0 1px var(--line-soft)}
 @media(min-width:760px){.mob__modelos{grid-template-columns:repeat(3,1fr)}}
 .mob__modelos li{background:#07090B;padding:1rem 1.25rem;display:grid;grid-template-columns:1fr auto;gap:.1rem .9rem;align-items:baseline}
@@ -850,12 +879,16 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <p>O cliente elegível passa a pagar menos na conta de luz, todo mês, sem obra e sem instalar nada no imóvel. É um cadastro: a economia chega na fatura.</p>
         <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Elegibilidade conforme distribuidora</span></div>
         <a class="prod__link" href="https://descontoporassinatura.com.br/?utm_source=anovaprofissao&amp;utm_medium=site" target="_blank" rel="noopener" data-ev="eco_desconto">Veja o site onde o cliente simula o desconto →</a>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">conta de luz paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada conta de luz paga pelo cliente.</p>
       </div>
       <div class="prod">
         <span class="prod__id">CELULAR</span>
         <h3>iGreen Telecom <span class="prod__sub">(operadora móvel)</span></h3>
         <p>A operadora de celular do ecossistema. O cliente troca de operadora, ou pede uma linha nova, e passa a pagar a conta do celular dentro da mesma carteira.</p>
         <div class="prod__chips"><span class="chip">GB que acumulam</span><span class="chip">Planos flexíveis</span><span class="chip">Atendimento 24h pelo WhatsApp</span></div>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">conta do celular paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada conta do celular paga pelo cliente.</p>
       </div>
       <div class="prod">
         <span class="prod__id">SEGURO</span>
@@ -863,18 +896,24 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <p>Seguro de carro e moto pago por mês, com contratação digital, para veículos elegíveis. É o produto que deixa mais evidente que a profissão não gira só em torno de energia.</p>
         <div class="prod__chips"><span class="chip">Carros</span><span class="chip">Motos</span><span class="chip">Contratação digital</span></div>
         <p class="prod__nota">Coberturas, valores, assistências e elegibilidade variam conforme o plano contratado, análise, aceitação e condições vigentes.</p>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">mensalidade paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada mensalidade do seguro paga pelo cliente.</p>
       </div>
       <div class="prod">
         <span class="prod__id">EMPRESAS</span>
         <h3>Mercado Livre de Energia</h3>
         <p>Para empresas de maior consumo, que podem escolher de quem comprar a energia. Você apresenta a empresa; a análise define as condições.</p>
         <div class="prod__chips"><span class="chip">Empresas</span><span class="chip">Maior consumo</span><span class="chip">Condições conforme análise</span></div>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">fatura da empresa paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada fatura de energia paga pela empresa.</p>
       </div>
       <div class="prod prod--solar">
         <span class="prod__id">SOLAR</span>
         <h3>Venda de energia solar</h3>
         <p>Até aqui, nada era venda de placas: assinatura de energia, celular, seguro e mercado livre são <strong>cadastros</strong>, e o benefício chega na conta do cliente. Aqui é diferente: é a venda do <strong>sistema físico, instalado no telhado do cliente</strong>, para quem quer gerar a própria energia.</p>
         <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Projeto sob medida</span><span class="chip chip--dest">Venda única, sem recorrência</span></div>
+        <div class="rc rc--uma" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>comissão uma vez</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">sistema vendido</span><span class="rc__n"><b>1</b> <span class="rc__un">comissão</span></span></div></div>
+        <p class="sr">Uma venda, uma comissão: é a única solução sem recorrência.</p>
       </div>
       <div class="prod">
         <span class="prod__id">CLUB</span>
@@ -884,7 +923,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       </div>
     </div>
 
-    <p class="faq-note reveal">Novos serviços entram no ecossistema ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
+    <p class="faq-note reveal">Nos quadros, cada ponto aceso é uma conta paga pelo cliente: a comissão se repete enquanto ele segue ativo e em dia, conforme as regras vigentes e a sua qualificação no mês. É uma ilustração de como funciona, não promessa de ganho. Novos serviços entram no ecossistema ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
   </div>
 </section>
 
@@ -918,17 +957,16 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <h3>Na venda do eletroposto</h3>
         <p class="ganho__n">10%</p>
         <p>do valor da venda para quem vendeu. São três modelos, de 7 a 80 kW, para hotel, condomínio, mercado, estacionamento e posto de combustível.</p>
+        <div class="rc rc--uma rc--semmes" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>comissão uma vez</span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">eletroposto vendido</span><span class="rc__n"><b>1</b> <span class="rc__un">comissão</span></span></div></div>
+        <p class="sr">Uma venda de eletroposto, uma comissão.</p>
       </div>
       <div class="ganho ganho--rec">
         <span class="ganho__q">Todo mês</span>
         <h3>Em cada recarga</h3>
         <p class="ganho__n">2% <i>+</i> 2%</p>
         <p><strong>2%</strong> de cada recarga feita no eletroposto que você vendeu e <strong>2%</strong> de cada recarga do motorista que você conectou, em qualquer eletroposto da rede.</p>
-        <div class="rec" aria-hidden="true">
-          <span class="rec__a">1 venda</span>
-          <span class="rec__fio"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></span>
-          <span class="rec__b">recarga após recarga</span>
-        </div>
+        <div class="rc rc--semmes" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>recarga após recarga</span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">recarga paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Uma venda de eletroposto: a comissão se repete a cada recarga paga.</p>
         <p class="ganho__ex">Numa recarga de R$ 100, são <strong>R$ 2 para você</strong>. E de novo na próxima.</p>
       </div>
     </div>
@@ -2198,6 +2236,69 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       });
     }, {rootMargin: "0px 0px -22% 0px", threshold: .3});
     quadros.forEach(function(q){ io.observe(q); });
+  })();
+
+  /* ---- recorrência (.rc): em cada produto, as contas pagas acendem uma a uma ----
+     Cada ponto é uma conta paga pelo cliente (um mês, ou uma recarga na mobilidade). Quando
+     ele acende, a contagem de comissões sobe. Nos quadros de venda única (.rc--uma) só o
+     primeiro ponto paga e os outros passam em branco. Roda só enquanto o quadro está na
+     tela; sem IntersectionObserver ou com "reduzir movimento", vale o quadro final do HTML. */
+  (function(){
+    var blocos = $$(".rc");
+    if(!blocos.length || reduce || !("IntersectionObserver" in window)) return;
+    var PASSO = 430, CHEIO = 2600, VAZIO = 700;
+    function pulso(el, de){
+      if(el.animate) el.animate([{transform:"scale(" + de + ")"},{transform:"scale(1)"}], {duration:320, easing:"cubic-bezier(.22,1,.36,1)"});
+    }
+    blocos.forEach(function(b, idx){
+      var fio = $(".rc__fio", b), nos = $$("i", fio), num = $(".rc__n b", b), un = $(".rc__un", b),
+          uma = b.classList.contains("rc--uma"), total = nos.length, k = 0, timer = null, naTela = false;
+      var mais = document.createElement("span");
+      mais.className = "rc__mais"; mais.textContent = "+";
+      fio.appendChild(mais);
+      function zera(){
+        nos.forEach(function(i){ i.classList.remove("on","agora","passa"); });
+        fio.style.setProperty("--p", 0);
+        num.textContent = "0"; un.textContent = "comissões";
+        b.classList.add("rc--zero");
+        k = 0;
+      }
+      function passo(){
+        timer = null;
+        if(!naTela) return;
+        if(k < 0){ zera(); timer = setTimeout(passo, VAZIO); return; }
+        if(k >= total){ k = -1; timer = setTimeout(passo, CHEIO); return; }
+        var no = nos[k], paga = !uma || k === 0;
+        nos.forEach(function(i){ i.classList.remove("agora","passa"); });
+        if(paga){
+          no.classList.add("on","agora");
+          b.classList.remove("rc--zero");
+          num.textContent = String(k + 1);
+          un.textContent = k === 0 ? "comissão" : "comissões";
+          if(!uma) fio.style.setProperty("--p", k / (total - 1));
+          pulso(num, 1.28);
+          if(mais.animate){
+            mais.style.left = (no.offsetLeft + no.offsetWidth / 2) + "px";
+            mais.animate([
+              {opacity:0, transform:"translate(-50%,-2px)"},
+              {opacity:1, transform:"translate(-50%,-13px)", offset:.35},
+              {opacity:0, transform:"translate(-50%,-22px)"}
+            ], {duration:620, easing:"ease-out"});
+          }
+        } else {
+          no.classList.add("passa");
+        }
+        k++;
+        timer = setTimeout(passo, paga ? PASSO : PASSO * .6);
+      }
+      b.classList.add("rc--vivo");
+      zera();
+      new IntersectionObserver(function(en){
+        naTela = en[0].isIntersecting;
+        if(naTela){ if(!timer) timer = setTimeout(passo, 350 + (idx % 3) * 150); }
+        else if(timer){ clearTimeout(timer); timer = null; }
+      }, {threshold:.6}).observe(b);
+    });
   })();
 
   /* ================= QUIZ ================= */
