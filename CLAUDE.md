@@ -159,12 +159,7 @@ não pesar no Core Web Vitals.
 
 ## Sistema visual
 
-**Desde 19/12/2026 a home, os espelhos dos licenciados e o /agendar da home usam o
-visual "faróis"** (preto, luz fria de farol, verde só para dinheiro e para o botão do
-WhatsApp). Está descrito em "Remodelagem 'faróis' da home". Não voltar a home ao kit
-verde abaixo.
-
-**A página de integradores e o /agendar dela continuam, desde 03/11/2026, no kit do
+**Desde 03/11/2026 a home, a página de integradores e o /agendar usam o kit do
 igreencel.com.br e do querocarregador.com.br** (pedido do Jimmy: "ficou feio
 comparado aos demais sistemas"): verde-escuro `--ink #09110E` com fundo vivo
 (`.aurora`, três manchas de luz que andam devagar, e `.grao`), malha `.grade` no
@@ -177,8 +172,8 @@ com `--ease-suave` e um leve desfoque. Fontes **Raleway** (títulos, 800) e
 **Outfit** (texto e rótulos), servidas pelo próprio site; o body tem
 `font-variant-numeric: lining-nums` porque a Raleway traz algarismos antigos.
 As superfícies (`--surface`, `--line`) são translúcidas para o fundo aparecer.
-A **linha de extrato** continua como elemento da home (`#ja-paga`). Não voltar ao
-grafite chapado nem aos cantos retos. Painel, transição e páginas jurídicas seguem com
+A **linha de extrato** continua como elemento da home. Não voltar ao grafite
+chapado nem aos cantos retos. Painel, transição e páginas jurídicas seguem com
 o visual antigo (Archivo/Instrument Sans/Plex Mono). Na página de integradores (não no
 /agendar dela), desde 19/12/2026, o botão fantasma é branco, o cinza dos textos é mais
 claro e três seções são claras, em menta: ver "Leitura mais fácil" na seção da página.
@@ -302,14 +297,24 @@ perfil sem exibir. O link sai com `rel="noopener nofollow"` e evento
 
 ## Prova social no hero
 
-**Saiu em 19/12/2026**, a pedido do Jimmy ("Aquela parte das 6900 pessoas que
-conectaram clientes pode arrancar fora. Tá sobrando."). A linha `.hero__prova` (6.900
-pessoas em julho de 2026, "até 7%") e o selo `.hero__vaga` não existem mais. Não trazer
-de volta sem pedido dele. Também saiu do hero, no mesmo dia, a frase "Uma oportunidade
-profissional desenvolvida através do modelo de licenciamento da iGreen Energy."
+Logo abaixo do H1 existe uma linha de prova (`.hero__prova`) seguida do selo
+`.hero__vaga` ("Tem vaga"). Texto atual, informado pelo Jimmy:
 
-Continua valendo, para qualquer texto: o **desconto** é do cliente, a **comissão** é do
-licenciado; não escrever de forma que pareça que a mesma pessoa recebe os dois.
+> **6.900** pessoas no Brasil conectaram pelo menos uma conta de energia a um
+> DESCONTO em julho de 2026 — e recebem ate 7% toda vez que essa conta e paga.
+> Todos os meses. E energia e so uma das varias solucoes recorrentes que temos.
+
+Regras:
+
+- O **6.900** mede licenciados que cadastraram pelo menos um cliente novo em
+  julho de 2026. O mes fica explicito no texto. Para atualizar, e preciso um
+  numero novo com a mesma definicao e o mes correspondente, vindo do Jimmy.
+  Nao estimar, nao extrapolar, nao arredondar para cima.
+- **Ate 7%** e percentual de remuneracao informado pelo Jimmy. Se o plano da
+  iGreen mudar, esta linha fica errada e precisa ser corrigida junto.
+- Manter separados os dois papeis: o **desconto** e do cliente, a **comissao**
+  e do licenciado. Nao escrever de forma que pareca que a mesma pessoa recebe
+  os dois.
 
 ## Filtro de investimento no quiz
 
@@ -653,13 +658,6 @@ que já estava lá (`video_apresentacao`, vertical). Chaves novas no `site_confi
   dnt, YouTube sem cookies, consulta pública de capa/duração ao abrir a página).
 - Corrigido de passagem: o quiz dizia "Seis perguntas rápidas" e tem sete (oito
   para quem responde que não consegue investir).
-- **19/12/2026:** o Jimmy pediu a completa de dezembro no lugar da de outubro:
-  `https://youtu.be/CnqLnusmTvg` ("Apresentação oficial iGreen Energy · Dezembro
-  2026"). A troca é no campo do painel (`video_completo`, formato 16:9). Como é
-  YouTube, `montarVideo` lê o **mês no título** pelo oEmbed do YouTube
-  (`mês + ano`, com ou sem "de") e preenche `[data-mes-for]`; sem mês no título, a
-  legenda fica sem mês. O YouTube não informa duração: o selo de minutos some.
-  Vídeo do Vimeo segue como antes (mês de `upload_date`, duração no selo).
 
 ## Como retomar no Claude Code
 
@@ -673,120 +671,33 @@ O `CLAUDE.md` é lido automaticamente. Primeira mensagem útil: pedir para
 ler este arquivo inteiro e listar as pendências acima antes de propor
 qualquer coisa.
 
-## Remodelagem "faróis" da home (19/12/2026)
+## Mobilidade elétrica no ecossistema
 
-Pedido do Jimmy: quem chega viu **o carro dele na rua** (um Volvo com "A Nova
-Profissão") e quer saber que profissão é essa. A home antiga "entrava com tudo antes
-da hora" e não gerava curiosidade. A nova abre no escuro e só explica depois do play.
+Recarga de veículos elétricos e venda de eletropostos entram como o
+**primeiro card do ecossistema**, em destaque visual (`.prod--destaque`,
+selo `.prod__novo`). Decisão do Jimmy em out/2026: é a frente que ele já
+vende na prática (carregadores DC comerciais) e a que mais diferencia o
+site dos concorrentes.
 
-**Ordem da página:** hero (faróis) → `#pergunta` (quatro quadros) → `#video` ("Dê o
-play.") → `#ja-paga` (extrato) → `#ecossistema` → `#mobilidade` → `#piramide` →
-`#jimmy` (com `#ferramentas`) → `#licenca` → `#apresentacao` → `#avaliacao` (quiz +
-"para quem não é indicada") → `#depoimentos` → `#perguntas` → fechamento → rodapé.
-Saíram as seções `#atividade`, `#formas`, `#clientes` e `#depois` e a prova das 6.900
-pessoas. O botão do menu é "Valor da licença".
+Como o texto trata o assunto:
 
-- **Hero:** letreiro "A NOVA PROFISSÃO" em Hepta Slab espaçada (alusão ao letreiro da
-  Volvo, sem usar marca nem logo dela) sobre fundo preto, com os faróis "martelo de
-  Thor" quase apagados. O trilho `#trilho` tem altura extra e a cena `#cena` fica
-  presa; a rolagem escreve as variáveis `--m`, `--f1`, `--f2` e a opacidade das três
-  camadas (`farol-on`, `farol-alto`, `farol-luz`, com versões `-m` para celular):
-  primeiro acendem os faróis, depois aparece o carro e entram "Todo mundo já faz," e
-  "mas você AINDA não ganha nada com isso." Sem JS ou com movimento reduzido, a cena
-  já nasce acesa. O carro é ilustração gerada (frente inspirada no EX60), e o rodapé
-  diz que o veículo e a chave não são produto da iGreen nem indicam vínculo com
-  montadora. O aviso de site independente continua no hero (`<!--lic:ctx-->`) e no
-  rodapé.
-- **Pergunta:** "E se você recebesse comissão quando pessoas e empresas pagam a
-  conta de" + quatro quadros numerados: energia, celular, recarga de carro elétrico,
-  e seguro? Imagens em `media/home/`: `energia.webp`, `celular.webp` (a tela mostra
-  um print do canal dele no YouTube; `celular-neutro.webp` para os espelhos),
-  `recarga.webp` (eletroposto oficial montado sobre cenário gerado) e `seguro.webp`
-  (chave de carro na mão, pedido dele).
-- **Vídeo de abertura:** a animação desenhada (`video_hero`). A página mede quanto
-  foi assistido (só Vimeo): guarda no aparelho os segundos que tocaram
-  (`localStorage anp_abertura_visto`, só números), marca no funil `video_play`,
-  `video_25`, `video_50`, `video_75`, `video_90` e `video_fim`, manda
-  `leads.video_pct` junto com a avaliação e com o cadastro, e acrescenta "assistiu
-  X% do vídeo de abertura" no rodapé das mensagens de WhatsApp. Pular para a frente
-  não conta. Perto do fim (80%) aparece no player o botão "Ver quanto custa a
-  licença" (`video_ver_licenca`). No /admin › Resultados, a tabela `#r-video`
-  ("Vídeo de abertura": pessoas, % das visitas e % de quem deu play) e a linha
-  "Vídeo de abertura" no cartão do lead. Política de Privacidade atualizada.
-- **Nomes dos produtos na comunicação** (pedido dele): "Assinatura de energia mais
-  barata" (Conexão Green), "iGreen Telecom (operadora móvel)", "Seguro automotivo
-  mensal" (Conexão Seguros), "Mercado Livre de Energia" (Conexão Livre) e "Venda de
-  energia solar" (Conexão Placas). O card de solar deixa claro que tudo antes dele é
-  cadastro com benefício na conta do cliente, e que ali é a venda do sistema físico
-  no telhado, única sem recorrência. Os nomes oficiais ficam só no FAQ, por causa da
-  busca. As opções do quiz não mudaram (são gravadas em `leads`).
-- **Licença (`#licenca`):** R$ 1.997 por ano à vista ou 12 parcelas de R$ 197,41 no
-  cartão (Connect Full), nunca "investimento único". Abaixo, o convite: "me chame no
-  WhatsApp e pergunte qual é a condição especial que eu tenho", com a mensagem
-  pronta (`msgCondicao`, evento `condicao_click`). A condição em si não é escrita no
-  site: ele diz na conversa.
-- **Ferramentas (`#ferramentas`):** "Ferramentas que eu mesmo criei para facilitar o
-  seu dia a dia", com oito itens reais (página com o nome do licenciado, painel de
-  contatos, apresentação pronta, biblioteca e aulas, mapa de captação, regras por
-  distribuidora, sala de apresentação online, captação de clientes de energia). São
-  da equipe, não vêm com a licença e não são sistemas oficiais da iGreen: a nota
-  embaixo diz isso. Só entra ferramenta que existe.
-- **Sistema visual:** `--ink #050607`; luz fria `--luz #EAF3FF`, `--luz-2 #BCD8FF`;
-  verde `--credit #21CA70` só em dinheiro e no botão do WhatsApp; botão principal em
-  pílula clara. Fontes Hepta Slab (`--marca`), Archivo Largo (`--display`, esticada) e
-  Outfit (`--body`), declaradas e pré-carregadas no próprio `home.html`
-  (`FONTES_HOME` no build tira a Raleway). Caixas em vidro por um seletor único
-  (`.stmt,.card,...,.num,.ganho`), separadores `.rule` em linha de luz, entrada
-  `.reveal`/`.armed`.
-- **/agendar da home:** mesma pele, por um `<style>` dentro de `<!--so:home-->` em
-  `agendar.html`. O da página de integradores não muda.
-- **Imagem de compartilhamento:** `media/og/home.jpg` refeita no mesmo visual
-  (carro + "Todo mundo já faz,").
-- **De onde vieram as imagens:** 17 imagens geradas na Higgsfield (Nano Banana, 2K;
-  12,75 créditos no total). O que tem produto real é montagem por script, em
-  `/Volumes/Sandisk/Claude/anovaprofissao-remodelagem/`: `tela_celular.py` (print na
-  tela do celular), `recarga.py`, `mobilidade.py` e `og/og.html`. Os brutos estão em
-  `bruto/` e os finais em `web/`.
-- **Como editar daqui para a frente:** `home.html` do repositório é a fonte. O
-  `montar.py` daquela pasta montou a página a partir da home de 18/12 (commit
-  `649a44f`) e só serve para refazer do zero; editar o `home.html` direto.
+- São **duas frentes distintas** e o texto não as mistura: a *venda do
+  eletroposto* (equipamento, ticket maior, projeto dimensionado) e a
+  *recarga* que a estação vende depois de instalada.
+- O argumento central é que é a única frente em que o licenciado entra na
+  empresa falando de um **ativo que ela vai operar**, não de uma conta que
+  ela já paga.
+- O texto **não afirma** percentuais, prazos, potências, modelos nem como
+  a remuneração do licenciado é calculada nessa frente — nada disso foi
+  informado. A ressalva padrão ("variam conforme o projeto, a análise
+  técnica do local e as condições vigentes") fecha o card e o FAQ.
+- O FAQ assume abertamente que essa frente exige mais estudo técnico. É
+  honesto e funciona como filtro — e vira vantagem no argumento seguinte
+  ("quase nenhum concorrente sabe ter essa conversa hoje").
 
-## Mobilidade elétrica na home
-
-Desde 19/12/2026 a mobilidade tem **seção própria** (`#mobilidade`, logo depois de
-`#ecossistema`) e é um dos quatro quadros da pergunta de abertura ("recarga de carro
-elétrico", antes de "e seguro?"). Pedido do Jimmy: "Coloque a parte de mobilidade
-elétrica em evidência. Traga números e destaque a recorrência que isso pode gerar." e
-"a recarga de carro elétrico também gera recorrência". O card `.prod--destaque` do
-ecossistema saiu.
-
-O que a seção mostra, e de onde vem cada número (todos já estavam nas apresentações
-dele; conferir antes de atualizar):
-
-- **Mercado:** mais de 1 milhão de carros eletrificados emplacados no Brasil no
-  acumulado até setembro/2026 e 21,8% das vendas de carros novos em agosto/2026
-  (ABVE). **339 eletropostos** no painel iGreen Mob em 20/11/2026, um mês depois do
-  lançamento (cadastrados, sem separar os ativos). A fonte fica escrita embaixo.
-- **Duas formas de ganhar, lado a lado:** "Uma vez" (10% na venda do eletroposto) e
-  "Todo mês" (2% + 2% em cada recarga: 2% do eletroposto que você vendeu e 2% do
-  motorista que você conectou), com o exemplo "recarga de R$ 100 = R$ 2 para você".
-  Os percentuais são do Manual de Negócio vigente e entraram **por pedido dele**; é
-  a exceção à regra antiga de não pôr percentual no site. Mudou o manual, corrige
-  aqui. A nota embaixo diz: licenciado PRO, ao menos 1 eletroposto ativo como direto,
-  "não é promessa de ganho".
-- **Modelos:** Mob 7 kW (até 5 carros por dia), Mob Fast 7 + 40 kW (até 30), Mob
-  Ultra Fast 80 kW (até 43). A capacidade é o limite do equipamento, e a nota diz
-  isso. **Preço de cada modelo e a divisão da receita da recarga (82/10/8) ficam
-  fora da home.**
-- **Foto:** `media/home/mobilidade.webp`, montagem com as fotos oficiais dos três
-  modelos (script `mobilidade.py`). IA nunca desenha o eletroposto, o cabo ou o
-  conector: só o cenário é gerado.
-
-Nenhuma marca de carregador e nenhum concorrente. Para quem já trabalha com energia,
-o link `eco_integradores` leva ao querovendercarregador.com.br.
-
-Aparece também: quadro 03 da abertura, lista do fechamento, opção do quiz
-(`solucao`) e FAQ.
+Aparece também: lede do hero, opção do quiz (`solucao`), listas de
+"Pequena empresa" e "Empresa de maior consumo", faixa de soluções e o FAQ
+"O que faz um licenciado iGreen?".
 
 ## Página de integradores — querovendercarregador.com.br (out/2026)
 
@@ -1196,15 +1107,7 @@ Santos/SP, licenciado desde dez/2025, qualificação Sênior, ID iGreen 114882).
   = WhatsApp; foro = cidade dele). O build **para** se sobrar no espelho nome
   visível, WhatsApp, ID de cadastro ou rede social do Jimmy. Ao editar a home,
   qualquer bloco novo que fale do Jimmy precisa de marcador, senão o build
-  trava (é a intenção). Desde 19/12/2026 há mais dois marcadores:
-  `<!--lic:ferramentas-->` (no espelho vira "Ferramentas próprias da equipe", sem
-  "criei" nem "sou especialista") e `<!--lic:condicao-->` (no espelho o convite é
-  "tire as suas dúvidas sobre o valor", sem "condição especial", que é oferta só
-  do Jimmy). O espelho também troca `celular.webp` por `celular-neutro.webp` (a
-  tela do celular na home mostra o canal dele no YouTube) e o aviso do hero fica
-  só "Esta página é de <nome>, licenciado independente da iGreen Energy em
-  <cidade>". **CSS conta como texto visível na checagem**: não escrever "Jimmy" nem
-  em comentário de estilo.
+  trava (é a intenção).
 - **Na home**, `LIC = window.ANP_LIC`: com ele, nada do painel (`site_config`)
   sobrepõe WhatsApp, link de cadastro, canal ou Pixel; o Pixel do Jimmy não
   carrega (usa o do licenciado, se houver); depoimentos não aparecem; o lead
