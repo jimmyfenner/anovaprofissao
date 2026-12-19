@@ -169,6 +169,42 @@ h1{font-size:clamp(2.1rem,6vw,3.2rem);font-weight:800}
 .rodape{max-width:640px;margin:2.2rem auto 0;text-align:center;font-size:.8rem;color:var(--muted-dim);line-height:1.6}
 .rodape a{color:var(--muted)}
 </style>
+<!--so:home--><style>
+/* Pele da variante da home (19/12/2026): a home passou ao visual "faróis" (preto, luz fria,
+   verde só para dinheiro e confirmação) e o agendamento que ela abre acompanha. A variante
+   de integradores continua no kit verde, igual à página dela. */
+@font-face{font-family:'Hepta Slab';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/hepta-slab.woff2) format('woff2')}
+@font-face{font-family:'Archivo Largo';font-style:normal;font-weight:500 900;font-stretch:100% 125%;font-display:swap;src:url(/fonts/archivo-largo.woff2) format('woff2')}
+:root{--ink:#050607;--text:#F2F4F6;--muted:#9AA4AE;--muted-dim:#6B747D;--luz:#EAF3FF;--luz-2:#BCD8FF;
+  --display:"Archivo Largo","Archivo","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
+:focus-visible{outline-color:var(--luz-2)}
+.aurora{background:radial-gradient(90% 44% at 50% -6%,rgba(150,195,255,.17),transparent 64%),radial-gradient(60% 30% at 50% 108%,rgba(150,195,255,.07),transparent 70%),var(--ink)}
+.aurora>span{display:none}
+.nav__in{background:linear-gradient(180deg,rgba(16,18,22,.82),rgba(9,10,12,.74))}
+.brand__ico{display:none}
+.brand__mark{font-family:"Hepta Slab",Georgia,serif;font-weight:600;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;padding-left:.4rem}
+.brand__mark em{color:inherit}
+.voltar:hover{box-shadow:inset 0 0 0 1px rgba(188,216,255,.45)}
+.eyebrow{color:var(--luz-2);background:rgba(188,216,255,.07);box-shadow:inset 0 0 0 1px rgba(188,216,255,.22)}
+.brilho{background-image:linear-gradient(100deg,#fff,#BCD8FF 40%,#fff 60%,#DCEAFF)}
+.caixa{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 120px -40px rgba(150,195,255,.32)}
+.passos li.passou::before{background:rgba(188,216,255,.4)}
+.passos li.atual{color:var(--luz)}
+.passos li.atual::before{background:linear-gradient(90deg,#BCD8FF,#fff);box-shadow:0 0 12px rgba(188,216,255,.6)}
+.aceite:hover,.opc:hover,.hora:hover{box-shadow:inset 0 0 0 1px rgba(188,216,255,.45)}
+.aceite input{accent-color:var(--luz-2)}
+.aceite.ok{background:rgba(188,216,255,.07);box-shadow:inset 0 0 0 1px rgba(188,216,255,.5)}
+.opc:hover{background:rgba(188,216,255,.05)}
+.opc[aria-pressed="true"],.dia[aria-pressed="true"]{background:rgba(188,216,255,.1);box-shadow:inset 0 0 0 1.5px var(--luz-2)}
+.campo input:focus{box-shadow:inset 0 0 0 1px rgba(188,216,255,.65),0 0 0 4px rgba(188,216,255,.14)}
+.progresso__barra i{background:linear-gradient(90deg,#BCD8FF,#fff)}
+.hora[aria-pressed="true"],.btn--primary{background:linear-gradient(180deg,#fff,#DCE9FA);color:#06080B;box-shadow:0 10px 34px -10px rgba(170,205,255,.6),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn--primary:hover:not([disabled]){box-shadow:0 16px 42px -12px rgba(170,205,255,.75),inset 0 1px 0 rgba(255,255,255,.7)}
+.feito .feito__quando{color:var(--text)}
+.feito a.meet,.quem__num a{color:var(--luz-2)}
+@media(max-width:420px){.brand__mark{font-size:.64rem;letter-spacing:.24em}}
+</style><!--/so:home-->
 
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grao" aria-hidden="true"></div>

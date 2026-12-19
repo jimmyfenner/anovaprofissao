@@ -20,7 +20,7 @@ const SITE = {
 
 /* Data de revisão dos textos jurídicos. É fixa de propósito: ela diz quando o
    texto mudou, não quando o site foi publicado. Atualize ao alterar legal/*. */
-const ATUALIZADO = '13 de dezembro de 2026';
+const ATUALIZADO = '19 de dezembro de 2026';
 /* Idem para as páginas do Publicador (publicador/*). */
 const ATUALIZADO_PUBLICADOR = '25 de outubro de 2026';
 
@@ -115,13 +115,18 @@ const FONTES = `<link rel="preload" href="/fonts/outfit.woff2" as="font" type="f
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-400.woff2) format('woff2');unicode-range:${UR_LATIN}}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-500.woff2) format('woff2');unicode-range:${UR_LATIN}}
 </style>`;
+/* A home e os espelhos dos licenciados (visual "faróis", 19/12/2026) usam Hepta Slab e
+   Archivo Largo, declaradas e pré-carregadas no próprio home.html. Raleway não entra mais
+   nelas: sem este corte, o navegador baixaria a fonte à toa. */
+const FONTES_HOME = FONTES.replace(/<link rel="preload" href="\/fonts\/raleway\.woff2"[^>]*>\n/, '');
 
 /* Imagem de compartilhamento (WhatsApp, Facebook, LinkedIn): uma por página,
    1200x630, em media/og/. Fundo gerado no Higgsfield (sem texto) e título
    composto por cima com as fontes e cores do site. Endereço absoluto no
    domínio canônico da própria página. */
 function documento({ body, title, desc, canonical, noindex, links = '', siteNome = SITE.nome, comSite = true, extras = [],
-                     autor = SITE.autor, og = SITE.url + '/media/og/home.jpg', ogAlt = 'A venda acontece uma vez. A conta do cliente chega todo mês. A Nova Profissão.' }) {
+                     autor = SITE.autor, og = SITE.url + '/media/og/home.jpg', ogAlt = 'A Nova Profissão. Todo mundo já faz, mas você ainda não ganha nada com isso.',
+                     fontes = FONTES }) {
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -134,7 +139,7 @@ function documento({ body, title, desc, canonical, noindex, links = '', siteNome
 ${noindex ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <link rel="canonical" href="${canonical}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(FAVICON)}">
-${FONTES}
+${fontes}
 ${links}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${siteNome}">
@@ -291,7 +296,7 @@ const home = separaCabeca(fs.readFileSync(path.join(__dirname, 'home.html'), 'ut
 home.body = colarCadastro(home.body, 'home.html');
 mkdir(out('home'));
 fs.writeFileSync(out('home', 'index.html'), documento({
-  body: home.body, links: home.links,
+  body: home.body, links: home.links, fontes: FONTES_HOME,
   title: SITE.title, desc: SITE.desc, canonical: SITE.url + '/',
 }));
 
@@ -666,9 +671,24 @@ function homeDoLicenciado(src, lic) {
       </div>
     </div>`;
   let h = src;
-  h = trocaBloco(h, 'ctx', `<p class="hero__ctx">Uma oportunidade profissional desenvolvida através do modelo de licenciamento da <b>iGreen Energy</b>.<br>Esta página é de <a href="#jimmy" style="color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)">${n}</a>, ${lo} independente da iGreen Energy em ${esc(lic.cidade)}/${esc(lic.uf)}.</p>`);
+  h = trocaBloco(h, 'ctx', `<p class="hero__ctx">Esta página é de <a href="#jimmy" style="color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)">${n}</a>, ${lo} independente da iGreen Energy em ${esc(lic.cidade)}/${esc(lic.uf)}.</p>`);
   h = trocaBloco(h, 'pessoa', pessoa);
   h = trocaBloco(h, 'redes', redes);
+  /* Blocos que na home falam do Jimmy em primeira pessoa (19/12/2026): a abertura das
+     ferramentas ("que eu mesmo criei") e o convite a perguntar a condição especial dele.
+     No espelho as ferramentas continuam, porque a equipe é a mesma, e o botão verde vira
+     um convite a conversar com o licenciado (a mensagem do WhatsApp vem do script, pelo LIC). */
+  h = trocaBloco(h, 'ferramentas', `<div class="ferr__head reveal">
+        <p class="eyebrow">Só na nossa equipe</p>
+        <h2>Ferramentas próprias da equipe, para facilitar o seu dia a dia.</h2>
+        <p class="lede">Quem entra para a equipe recebe sistemas criados dentro dela para organizar a rotina do licenciado. Elas não vêm com a licença: são da equipe.</p>
+      </div>`);
+  // o quadro do celular mostra o canal do Jimmy no YouTube: no espelho entra a mesma foto com a tela lisa
+  h = trocaExato(h, '/media/home/celular.webp', '/media/home/celular-neutro.webp');
+  h = trocaBloco(h, 'condicao', `<div class="lic__cond">
+        <p class="lic__cond-t">Antes de decidir, me chame no WhatsApp e tire as suas dúvidas sobre o valor.</p>
+        <a class="btn btn--wa btn--grande" id="wa-condicao" href="https://wa.me/${lic.whatsapp}?text=${zapMsg}" target="_blank" rel="noopener" data-ev="condicao_click">Falar com ${nc} no WhatsApp</a>
+      </div>`);
   // o marcador some na troca do bloco: o gênero do aviso do rodapé vem antes
   if (lic.feminino) h = trocaExato(h, '<!--/lic:dono-->, licenciado independente', '<!--/lic:dono-->, licenciada independente');
   h = trocaBloco(h, 'dono', esc(lic.nome_completo));
@@ -743,10 +763,10 @@ Object.entries(LICS).forEach(([slug, l]) => {
   conferirEspelho(corpo, slug);
   mkdir(out(slug));
   fs.writeFileSync(out(slug, 'index.html'), documento({
-    body: corpo, links: home.links,
+    body: corpo, links: home.links, fontes: FONTES_HOME,
     title: `${lic.nome} · A Nova Profissão | Licenciamento iGreen Energy`,
     desc: SITE.desc, canonical: SITE.url + '/' + slug, noindex: true, autor: lic.nome_completo,
-    ogAlt: `A venda acontece uma vez. A conta do cliente chega todo mês. ${lic.nome}, ${lic.feminino ? 'licenciada' : 'licenciado'} independente iGreen Energy.`,
+    ogAlt: `Todo mundo já faz, mas você ainda não ganha nada com isso. ${lic.nome}, ${lic.feminino ? 'licenciada' : 'licenciado'} independente iGreen Energy.`,
   }));
   LEGAIS.forEach(p => {
     const corpoLegal = paginaLegal(p, lic);

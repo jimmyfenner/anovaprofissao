@@ -678,6 +678,7 @@ textarea.inp{width:100%;min-height:92px;resize:vertical;font-family:var(--body);
           <h2>Onde as pessoas param</h2>
           <p class="sub" id="r-sub">Escolha uma página para ver as etapas dela.</p>
           <div class="tb-wrap"><table class="tb" id="r-funil"></table></div>
+          <div class="tb-wrap"><table class="tb tb--parte" id="r-video"></table></div>
           <div class="tb-wrap"><table class="tb tb--parte" id="r-parte"></table></div>
         </div>
         <div class="box">
@@ -1445,13 +1446,18 @@ var ETAPAS = {
   integradores: [["video_play","Deram play na apresentação"],["video_90","Assistiram 90% ou mais"],["form_inicio","Começaram o formulário"]],
   transicao: [["video_fundador_abgd","Viram o corte do fundador da ABGD"],["closing_avaliacao","Clicaram para a avaliação"]]
 };
+/* Vídeo de abertura da home (a animação desenhada), desde 19/12/2026: a página mede quanto
+   de fato tocou e marca cada faixa uma vez por pessoa. Fica numa tabela própria, porque não
+   é degrau do funil: dá para fazer a avaliação sem ter visto o vídeo. */
+var VIDEO_ABERTURA = [["video_play","Deram play"],["video_25","Assistiram 25%"],["video_50","Assistiram 50%"],["video_75","Assistiram 75%"],["video_90","Assistiram 90% ou mais"],["video_fim","Foram até o fim"]];
 // o que não é etapa, mas vale saber
 var A_PARTE = {
-  home: [["whatsapp_click","Clicaram no WhatsApp"],["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["cadastro_click","Clicaram em quero me cadastrar"],["video_start","Deram play em um vídeo"]],
+  home: [["whatsapp_click","Clicaram no WhatsApp"],["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["cadastro_click","Clicaram em quero me cadastrar"],["condicao_click","Clicaram em perguntar a condição especial"],["video_ver_licenca","Foram do vídeo para o valor da licença"],["video_start","Deram play em um vídeo (qualquer um)"]],
   integradores: [["cadastro_direto_abriu","Abriram o cadastro direto"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["whatsapp_click","Clicaram no WhatsApp"],["momento_somar","Cartão: somar ao que já vende"],["momento_vendas","Cartão: as vendas caíram"],["momento_mudar","Cartão: mudar de ramo"],["video_fundador_abgd","Viram o corte do Carlos"]],
   transicao: [["whatsapp_click","Clicaram no WhatsApp"],["orbita_integradores","Foram para integradores"],["orbita_querocarregador","Foram para o QueroCarregador"]]
 };
-A_PARTE.licenciados = A_PARTE.home;
+// no espelho do licenciado o botão verde do valor só chama para conversar (não fala em condição)
+A_PARTE.licenciados = A_PARTE.home.map(function(e){ return e[0] === "condicao_click" ? [e[0], "Clicaram no WhatsApp do valor da licença"] : e; });
 
 // Início do período em ms, no horário de Brasília (o dia começa às 00h de -03:00); 0 dias = tudo.
 function inicioPeriodo(dias){
@@ -1540,6 +1546,16 @@ function renderResultados(){
         (i === queda ? '<span class="tb__tag">maior queda</span>' : '') + '</td><td>' +
         (l[1] == null ? "—" : n(l[1])) + '</td><td>' + (vis ? pct(l[1] || 0, vis) : "—") + '</td></tr>';
     }).join("") + '</tbody>';
+  // vídeo de abertura: só na home e nos espelhos, e só depois que alguém der play
+  var plays = ev.video_play || 0, comVideo = !semMigracao && (pag === "home" || pag === "licenciados") && plays;
+  $("#r-video").innerHTML = comVideo
+    ? '<thead><tr><th>Vídeo de abertura</th><th>Pessoas</th><th>Das visitas</th><th>De quem deu play</th></tr></thead><tbody>' +
+      VIDEO_ABERTURA.map(function(e, i){
+        var q = ev[e[0]] || 0;
+        return '<tr><td>' + esc(e[1]) + '</td><td>' + n(q) + '</td><td>' + (vis ? pct(q, vis) : "—") + '</td><td>' +
+          (i ? pct(q, plays) : "—") + '</td></tr>';
+      }).join("") + '</tbody>'
+    : "";
   var parte = semMigracao ? [] : (A_PARTE[pag] || []).filter(function(e){ return ev[e[0]]; });
   $("#r-parte").innerHTML = parte.length
     ? '<thead><tr><th>À parte</th><th>Pessoas</th></tr></thead><tbody>' + parte.map(function(e){
@@ -1804,7 +1820,7 @@ function detalhe(l){
       linha("Perfil", l.perfil)+
       linha("Investimento", l.investimento)+
       linha("Momento", l.momento)+
-      (l.video_pct != null ? linha("Apresentação", textoVideo(l.video_pct)) : "")+
+      (l.video_pct != null ? linha(ehInteg(l) ? "Apresentação" : "Vídeo de abertura", textoVideo(l.video_pct)) : "")+
       linha("Recebido", new Date(l.criado_em).toLocaleString("pt-BR"))+
       linha("Origem", [l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(" / ") || "direto")+
       linha("Veio de", l.referrer || "—")+
