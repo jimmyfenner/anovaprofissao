@@ -8,7 +8,10 @@
    Visual de nov/2026: o mesmo kit da home e do querocarregador.com.br
    (verde-escuro com fundo vivo, vidro, Raleway nos títulos e Outfit no texto).
    As superfícies são translúcidas para o fundo vivo aparecer por trás.
-   O verde continua com sentido de extrato: crédito é verde, débito é cobre. */
+   O verde continua com sentido de extrato: crédito é verde, débito é cobre.
+   Leitura (19/12/2026, as mesmas melhorias do querocarregador.com.br/anuncio): o cinza dos
+   textos de apoio ficou mais claro, os textos miúdos passaram a 13 px, três seções viraram
+   claras em menta (.secao-clara), o botão secundário ficou branco e o cabeçalho, mais opaco. */
 :root{
   --ink:#09110E;
   --surface:rgba(255,255,255,.035);
@@ -16,8 +19,8 @@
   --line:rgba(255,255,255,.1);
   --line-soft:rgba(255,255,255,.065);
   --text:#F1F4F1;
-  --muted:#9CABA2;
-  --muted-dim:#6F8077;
+  --muted:#B6C3BC;      /* era #9CABA2: contraste de 8:1 para 10,5:1 sobre o fundo */
+  --muted-dim:#A3B2A9;  /* era #6F8077: notas, legendas e rodapé de 4,6:1 para 8,6:1 */
   --credit:#21CA70;
   --credit-hi:#3FE08A;
   --credit-dim:rgba(33,202,112,.4);
@@ -116,9 +119,11 @@ ol.roles{list-style:none;margin:0;padding:0}
 .btn--primary{background:linear-gradient(135deg,#2AD47A,#1DB86B);color:var(--on-credit);border-color:transparent;
   box-shadow:0 10px 32px -10px rgba(33,202,112,.65),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn--primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(33,202,112,.8),inset 0 1px 0 rgba(255,255,255,.3)}
-.btn--ghost{background:var(--vidro);color:var(--text);border-color:transparent;box-shadow:var(--vidro-borda)}
-.btn--ghost:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(33,202,112,.35)}
-.btn--ghost svg{color:var(--credit-hi)}
+/* secundário claro (19/12/2026), como os "Quero o …" do querocarregador.com.br/anuncio:
+   branco com texto escuro, aparece no fundo escuro sem disputar com o verde do cadastro */
+.btn--ghost{background:#fff;color:hsl(158 100% 6%);border-color:transparent;box-shadow:0 16px 36px -18px rgba(255,255,255,.55)}
+.btn--ghost:hover{transform:translateY(-2px);background:hsl(150 50% 91%);box-shadow:0 18px 40px -18px rgba(255,255,255,.6)}
+.btn--ghost svg{color:hsl(163 100% 24%)}
 /* terceira opção da linha: só texto, para não disputar com as duas de cima */
 .btn--texto{background:none;color:var(--muted);padding-inline:.9em}
 .btn--texto:hover{color:var(--text)}
@@ -135,7 +140,8 @@ ol.roles{list-style:none;margin:0;padding:0}
   display:flex;align-items:center;justify-content:space-between;gap:1.2rem;
   max-width:calc(var(--wrap) - 2 * 16px);margin-inline:max(12px,calc(var(--gutter) - 14px));
   padding:.5rem .55rem .5rem .75rem;border-radius:999px;min-height:52px;
-  background:linear-gradient(180deg,rgba(17,30,24,.82),rgba(12,22,18,.72));
+  /* mais opaca desde 19/12/2026: sobre as seções em menta ela ficava cinza */
+  background:linear-gradient(180deg,rgba(17,30,24,.96),rgba(12,22,18,.92));
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 50px -24px rgba(0,0,0,.8);
 }
@@ -205,7 +211,7 @@ ol.roles{list-style:none;margin:0;padding:0}
   .cmp__lbl{grid-column:auto}
   .cmp__head .sp{display:block}
 }
-.stmt__foot{padding:.85rem 1.35rem;border-top:1px solid var(--line-soft);font-size:.8rem;color:var(--muted-dim);font-family:var(--mono)}
+.stmt__foot{padding:.85rem 1.35rem;border-top:1px solid var(--line-soft);font-size:.8125rem;color:var(--muted-dim);font-family:var(--mono)}
 
 /* ---------- linhas de débito ---------- */
 .split{display:grid;gap:clamp(2.2rem,5vw,4rem)}
@@ -241,7 +247,7 @@ a.card{color:inherit;text-decoration:none}
   .model__spec{grid-column:auto}
 }
 .inclui{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem}
-.inclui span{font-family:var(--mono);font-size:.78rem;font-weight:500;letter-spacing:.04em;color:var(--text);border-radius:999px;padding:.42em .95em;background:var(--vidro);box-shadow:var(--vidro-borda)}
+.inclui span{font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.04em;color:var(--text);border-radius:999px;padding:.42em .95em;background:var(--vidro);box-shadow:var(--vidro-borda)}
 
 /* ---------- papéis ---------- */
 .roles{display:flex;flex-direction:column;border:1px solid var(--line);overflow:hidden}
@@ -280,7 +286,7 @@ a.card{color:inherit;text-decoration:none}
   transition:transform .4s var(--ease-suave);
 }
 .corte__vid:hover .corte__play{transform:translate(-50%,-50%) scale(1.07)}
-.corte__dur{position:absolute;right:.8rem;bottom:.8rem;z-index:1;font-family:var(--mono);font-size:.74rem;font-weight:600;color:var(--text);background:rgba(9,17,14,.75);padding:.25em .65em;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.corte__dur{position:absolute;right:.8rem;bottom:.8rem;z-index:1;font-family:var(--mono);font-size:.8125rem;font-weight:600;color:var(--text);background:rgba(9,17,14,.75);padding:.25em .65em;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .corte__vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000}
 .corte__leg{color:var(--muted-dim);font-size:.84rem;font-family:var(--mono);line-height:1.5}
 
@@ -308,8 +314,8 @@ a.card{color:inherit;text-decoration:none}
   transition:transform .4s var(--ease-suave);
 }
 .vid:hover .vid__play{transform:translate(-50%,-50%) scale(1.07)}
-@media(max-width:520px){.vid__play{width:3.6rem;height:3.6rem}.vid__cap{left:1rem;right:1rem;bottom:.85rem;font-size:.74rem}}
-.vid__cap{position:absolute;left:1.3rem;right:1.3rem;bottom:1.1rem;z-index:1;text-align:left;font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:.06em;color:var(--text)}
+@media(max-width:520px){.vid__play{width:3.6rem;height:3.6rem}.vid__cap{left:1rem;right:1rem;bottom:.85rem}}
+.vid__cap{position:absolute;left:1.3rem;right:1.3rem;bottom:1.1rem;z-index:1;text-align:left;font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.06em;color:var(--text)}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
 /* agenda logo abaixo do vídeo: secundária ao formulário */
 .agendar-pos{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.3rem;margin-top:1.6rem}
@@ -332,18 +338,19 @@ a.card{color:inherit;text-decoration:none}
 @media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
 .row2--uf{grid-template-columns:1fr 6.5rem}
 .row2--num{grid-template-columns:7rem 1fr}
-.cep-aviso{margin:.1rem 0 0;font-size:.8rem;line-height:1.4;color:var(--muted-dim)}
+.cep-aviso{margin:.1rem 0 0;font-size:.8125rem;line-height:1.4;color:var(--muted-dim)}
 .cep-aviso.erro{color:#FBBF24}
 .field{display:flex;flex-direction:column;gap:.45rem;min-width:0}
 .field label,.field legend{font-size:.86rem;font-weight:600;color:var(--text);padding:0}
-.field label small{font-weight:400;color:var(--muted-dim)}
+.field label small{font-size:.8125rem;font-weight:400;color:var(--muted-dim)}
 .field input,.field select{
   font:inherit;font-size:1rem;color:var(--text);background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.8em .95em;width:100%;min-width:0;
   transition:border-color .3s,box-shadow .3s,background .3s;
 }
 .field select option{background:#0F1C16;color:var(--text)}
-.field input::placeholder{color:var(--muted-dim)}
+/* o exemplo dentro do campo fica no cinza antigo, para não parecer já preenchido */
+.field input::placeholder{color:#6F8077}
 .field input:focus,.field select:focus{outline:none;border-color:rgba(33,202,112,.55);box-shadow:0 0 0 4px rgba(33,202,112,.12);background:rgba(255,255,255,.055)}
 fieldset.field{border:0;margin:0;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -359,7 +366,7 @@ fieldset.field{border:0;margin:0;padding:0}
 /* botão "SOU LICENCIADO" (13/12/2026): formulário e cadastro direto; o estilo vem de parciais/sou-licenciado.js */
 #cd-licenciado{margin:0 0 1rem}
 .form__erro{color:var(--debit);font-size:.88rem;min-height:1.2em}
-.form__nota{font-size:.78rem;color:var(--muted-dim);line-height:1.5}
+.form__nota{font-size:.8125rem;color:var(--muted-dim);line-height:1.5}
 .form__nota a{color:var(--muted)}
 .ok{display:flex;flex-direction:column;gap:1rem}
 .ok h3{font-size:clamp(1.3rem,3vw,1.7rem)}
@@ -415,7 +422,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 .foot__links{display:flex;flex-direction:column;gap:.55rem}
 .foot__links a{color:var(--muted);text-decoration:none;font-size:.92rem;transition:color .16s}
 .foot__links a:hover{color:var(--credit-hi)}
-.disc{margin-top:2.8rem;padding-top:1.8rem;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:.75rem;font-size:.8rem;color:var(--muted-dim);line-height:1.55}
+.disc{margin-top:2.8rem;padding-top:1.8rem;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:.75rem;font-size:.8125rem;color:var(--muted-dim);line-height:1.55}
 .disc b{color:var(--muted);font-weight:600}
 
 /* ---------- superfícies de vidro (todas as caixas da página) ---------- */
@@ -435,6 +442,32 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 120px -40px rgba(33,202,112,.45);
 }
 .form{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.025))}
+
+/* ---------- seções claras em menta (19/12/2026) ----------
+   As mesmas do querocarregador.com.br/anuncio (e das seções de leitura do tinderdocarregador.com.br),
+   para quebrar o escuro da página: "Por que o integrador sai na frente" (#vantagem), "O produto"
+   (#mob) e "Passo a passo" (#como-vender). As variáveis mudam só aqui dentro: título 15:1,
+   texto de apoio 7,2:1, notas 6,4:1 e verde 5,7:1 sobre a menta. */
+.secao-clara{
+  --text:hsl(158 100% 6%);
+  --muted:hsl(158 57% 22%);
+  --muted-dim:#2F5E4E;
+  --credit:hsl(163 100% 21%);
+  --credit-hi:hsl(163 100% 21%);
+  --line:rgba(0,31,19,.12);
+  --line-soft:rgba(0,31,19,.08);
+  --vidro:#fff;
+  --vidro-borda:inset 0 0 0 1px rgba(0,31,19,.12);
+  background:hsl(150 50% 91%);color:var(--text);color-scheme:light;
+}
+/* sem o fio de separação: a troca de cor já separa as seções */
+.secao-clara + section:not(.secao-clara){background:none}
+.secao-clara .card,.secao-clara .models,.secao-clara .roles{
+  border-color:var(--line);box-shadow:0 1px 0 rgba(0,31,19,.04),0 22px 44px -30px rgba(0,31,19,.3)}
+.secao-clara .card:hover{border-color:hsl(163 100% 24% / .35);box-shadow:0 1px 0 rgba(0,31,19,.04),0 26px 50px -28px hsl(163 100% 24% / .35)}
+.secao-clara .eyebrow{background:hsl(163 100% 24% / .08);box-shadow:inset 0 0 0 1px hsl(163 100% 24% / .3)}
+.secao-clara .eyebrow::before{box-shadow:none}
+.secao-clara .role__n{background:hsl(150 50% 91%);box-shadow:inset 0 0 0 1px hsl(163 100% 24% / .4)}
 
 /* ---------- cadastro direto (nov/2026): para quem já decidiu ----------
    Pedido do Jimmy em 20/11/2026: a página tinha muito para ler e os botões de destaque eram
@@ -475,7 +508,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 .cdbox .quem .btn{margin:.2rem 0}
 .cdbox__erro{color:var(--debit);font-size:.88rem;margin:.1rem 0 1rem;display:none}
 .cdbox__erro.on{display:block}
-.cdbox__nota{font-size:.8rem;color:var(--muted-dim);line-height:1.5;margin:1.1rem 0 0}
+.cdbox__nota{font-size:.8125rem;color:var(--muted-dim);line-height:1.5;margin:1.1rem 0 0}
 .cdbox__nota a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- reveal: sobe e aparece quando chega na tela ---------- */
@@ -619,7 +652,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 </section>
 
 <!-- VANTAGEM -->
-<section id="vantagem">
+<section id="vantagem" class="secao-clara">
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Por que o integrador sai na frente</p>
@@ -676,7 +709,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 </section>
 
 <!-- CONEXÃO MOB -->
-<section id="mob">
+<section id="mob" class="secao-clara">
   <div class="wrap split">
     <div class="reveal">
       <p class="eyebrow">O produto</p>
@@ -801,7 +834,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 </section>
 
 <!-- COMO VENDER (passo a passo; responde direto à busca "vender carregador de carro elétrico") -->
-<section id="como-vender">
+<section id="como-vender" class="secao-clara">
   <div class="wrap" style="max-width:920px">
     <div class="head reveal">
       <p class="eyebrow">Passo a passo</p>

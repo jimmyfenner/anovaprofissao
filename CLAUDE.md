@@ -179,7 +179,9 @@ com `--ease-suave` e um leve desfoque. Fontes **Raleway** (títulos, 800) e
 As superfícies (`--surface`, `--line`) são translúcidas para o fundo aparecer.
 A **linha de extrato** continua como elemento da home (`#ja-paga`). Não voltar ao
 grafite chapado nem aos cantos retos. Painel, transição e páginas jurídicas seguem com
-o visual antigo (Archivo/Instrument Sans/Plex Mono).
+o visual antigo (Archivo/Instrument Sans/Plex Mono). Na página de integradores (não no
+/agendar dela), desde 19/12/2026, o botão fantasma é branco, o cinza dos textos é mais
+claro e três seções são claras, em menta: ver "Leitura mais fácil" na seção da página.
 
 ## Roadmap combinado
 
@@ -915,6 +917,23 @@ banco recusar, a pessoa vê o erro e tenta de novo; nada vai para o localStorage
   Resultados, "Enviaram os dados do cadastro" e "Chamaram você depois do cadastro".
 - **Política de privacidade:** cita o CPF, o endereço e o ViaCEP em todos os pontos de coleta
   (`ATUALIZADO` foi para 6/12/2026).
+
+**Leitura mais fácil (19/12/2026).** Pedido do Jimmy: "as mesmas melhorias visuais do
+querocarregador.com.br" (os três ajustes do /anuncio de lá, commit `ae0e5f8` daquele repositório,
+feitos comparando com o tinderdocarregador.com.br). Só em `integradores.html`; o `/agendar`
+(`agendar.html`, que a home divide) não mudou.
+- **Cinza mais claro:** `--muted` #B6C3BC (era #9CABA2, 8:1 → 10,5:1) e `--muted-dim` #A3B2A9 (era
+  #6F8077, 4,6:1 → 8,6:1). O exemplo dentro dos campos (placeholder) ficou no cinza antigo, para
+  não parecer preenchido. Os textos miúdos em frase passaram a 13 px; os rótulos em caixa alta
+  continuam com 11 px, como a sobrancelha do querocarregador.
+- **Seções em menta:** `.secao-clara` em `#vantagem`, `#mob` e `#como-vender`, alternando com o
+  escuro. As variáveis mudam só ali dentro (título hsl(158 100% 6%), apoio hsl(158 57% 22%), verde
+  hsl(163 100% 21%), caixas brancas). Não pôr duas seções em menta coladas.
+- **Botão secundário claro:** `.btn--ghost` ("Agendar uma conversa") é branco com texto escuro e
+  ícone verde; o primário continua o verde do cadastro.
+- **Cabeçalho mais opaco** (.96/.92): mais transparente, ele fica cinza sobre a menta.
+- Conferido com o axe, fundos achatados no tom mais claro do fundo vivo: nenhum texto abaixo do
+  mínimo (307 textos medidos no celular, 312 no computador e a janela do cadastro).
 
 ## Dados do cadastro em todos os pontos de captação (06/12/2026)
 
