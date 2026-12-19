@@ -750,17 +750,19 @@ pessoas. O botão do menu é "Valor da licença".
   tela do celular), `recarga.py`, `mobilidade.py` e `og/og.html`. Os brutos estão em
   `bruto/` e os finais em `web/`.
 - **Quadro de recorrência (`.rc`, 19/12/2026, pedido dele: "animações mostrando ter
-  renda recorrente em todos os produtos"):** no pé de cada produto de `#ecossistema`
-  (energia, celular, seguro, mercado livre) e nas duas caixas de `#mobilidade`. "1
-  cadastro → comissão todo mês": doze pontos (J a D) acendem um a um, cada um é uma
-  conta paga pelo cliente, e a contagem verde de comissões sobe até 12; depois apaga e
-  recomeça. Solar e a venda do eletroposto usam `.rc--uma`: só o primeiro ponto paga
-  ("1 venda, comissão uma vez"); os outros meses passam em branco. Na recarga os
-  pontos não têm mês (`.rc--semmes`). **O iGreen Club não tem quadro** (não é fonte de
-  renda). **Nada de percentual nem de R$ no quadro**, só a palavra "comissão"; a nota
-  da seção diz que é ilustração, não promessa de ganho. Sem JavaScript ou com "reduzir
-  movimento" fica o quadro final (tudo aceso, 12). Roda só com o quadro na tela. O fio
-  antigo da mobilidade (`.rec`) saiu.
+  renda recorrente em todos os produtos", "com exceção da venda de placa solar"):** no
+  pé de cada produto de `#ecossistema` que tem recorrência (energia, celular, seguro,
+  mercado livre) e na caixa "Em cada recarga" de `#mobilidade`. "1 cadastro → comissão
+  todo mês": doze pontos (J a D) acendem um a um, cada um é uma conta paga pelo
+  cliente, e a contagem verde de comissões sobe até 12; depois apaga e recomeça. Na
+  recarga os pontos não têm mês (`.rc--semmes`). **A venda de energia solar não tem
+  quadro**: é a exceção, e o cartão segue com a etiqueta "Venda única, sem
+  recorrência". A caixa "Na venda do eletroposto" (10%, uma vez) e o iGreen Club (não é
+  fonte de renda) também ficam sem. Não desenhar animação de "comissão uma vez": existiu
+  por minutos e saiu. **Nada de percentual nem de R$ no quadro**, só a palavra
+  "comissão"; a nota da seção diz que é ilustração, não promessa de ganho. Sem
+  JavaScript ou com "reduzir movimento" fica o quadro final (tudo aceso, 12). Roda só
+  com o quadro na tela. O fio antigo da mobilidade (`.rec`) saiu.
 - **Como editar daqui para a frente:** `home.html` do repositório é a fonte. O
   `montar.py` daquela pasta montou a página a partir da home de 18/12 (commit
   `649a44f`) e só serve para refazer do zero; editar o `home.html` direto.

@@ -489,17 +489,11 @@ p{margin:0}
 .rc__n{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:baseline;gap:.32em}
 .rc__n b{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:1.3rem;line-height:1;color:var(--credit-hi);text-shadow:0 0 22px rgba(33,202,112,.3);font-variant-numeric:tabular-nums;display:inline-block;min-width:1.25em;text-align:right}
 .rc__mais{position:absolute;z-index:2;top:.5rem;left:0;font-family:var(--display);font-weight:800;font-size:.8rem;line-height:1;color:var(--credit-hi);text-shadow:0 0 10px rgba(63,224,138,.6);opacity:0;pointer-events:none;transform:translate(-50%,0)}
-/* venda única: só o primeiro ponto paga; os outros meses passam em branco */
-.rc--uma .rc__fio{--p:0}
-.rc--uma .rc__fio i:not(:first-child)::before{background:#2B3640;box-shadow:none}
-.rc--uma .rc__fio i:not(:first-child)::after{color:var(--muted-dim)}
 .rc--vivo .rc__fio i::before{background:#2B3640;box-shadow:none}
 .rc--vivo .rc__fio i::after{color:var(--muted-dim)}
 .rc--vivo .rc__fio i.on::before{background:var(--credit-hi);box-shadow:0 0 10px rgba(63,224,138,.55)}
 .rc--vivo .rc__fio i.on::after{color:#C9D4DF}
 .rc--vivo .rc__fio i.agora::before{animation:rc-acende .55s var(--ease-suave)}
-.rc--vivo .rc__fio i.passa::before{background:#55626E}
-.rc--vivo .rc__fio i.passa::after{color:#C9D4DF}
 .rc--vivo .rc__n b,.rc--vivo .rc__ev::before{transition:opacity .35s}
 .rc--vivo.rc--zero .rc__n b{opacity:.35}
 .rc--vivo.rc--zero .rc__ev::before{opacity:.3}
@@ -912,8 +906,6 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <h3>Venda de energia solar</h3>
         <p>Até aqui, nada era venda de placas: assinatura de energia, celular, seguro e mercado livre são <strong>cadastros</strong>, e o benefício chega na conta do cliente. Aqui é diferente: é a venda do <strong>sistema físico, instalado no telhado do cliente</strong>, para quem quer gerar a própria energia.</p>
         <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Projeto sob medida</span><span class="chip chip--dest">Venda única, sem recorrência</span></div>
-        <div class="rc rc--uma" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>comissão uma vez</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">sistema vendido</span><span class="rc__n"><b>1</b> <span class="rc__un">comissão</span></span></div></div>
-        <p class="sr">Uma venda, uma comissão: é a única solução sem recorrência.</p>
       </div>
       <div class="prod">
         <span class="prod__id">CLUB</span>
@@ -957,8 +949,6 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <h3>Na venda do eletroposto</h3>
         <p class="ganho__n">10%</p>
         <p>do valor da venda para quem vendeu. São três modelos, de 7 a 80 kW, para hotel, condomínio, mercado, estacionamento e posto de combustível.</p>
-        <div class="rc rc--uma rc--semmes" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>comissão uma vez</span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">eletroposto vendido</span><span class="rc__n"><b>1</b> <span class="rc__un">comissão</span></span></div></div>
-        <p class="sr">Uma venda de eletroposto, uma comissão.</p>
       </div>
       <div class="ganho ganho--rec">
         <span class="ganho__q">Todo mês</span>
@@ -2240,9 +2230,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
   /* ---- recorrência (.rc): em cada produto, as contas pagas acendem uma a uma ----
      Cada ponto é uma conta paga pelo cliente (um mês, ou uma recarga na mobilidade). Quando
-     ele acende, a contagem de comissões sobe. Nos quadros de venda única (.rc--uma) só o
-     primeiro ponto paga e os outros passam em branco. Roda só enquanto o quadro está na
-     tela; sem IntersectionObserver ou com "reduzir movimento", vale o quadro final do HTML. */
+     ele acende, a contagem de comissões sobe. A venda de energia solar não tem quadro: é a
+     única sem recorrência. Roda só enquanto o quadro está na tela; sem IntersectionObserver
+     ou com "reduzir movimento", vale o quadro final do HTML. */
   (function(){
     var blocos = $$(".rc");
     if(!blocos.length || reduce || !("IntersectionObserver" in window)) return;
@@ -2252,12 +2242,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     }
     blocos.forEach(function(b, idx){
       var fio = $(".rc__fio", b), nos = $$("i", fio), num = $(".rc__n b", b), un = $(".rc__un", b),
-          uma = b.classList.contains("rc--uma"), total = nos.length, k = 0, timer = null, naTela = false;
+          total = nos.length, k = 0, timer = null, naTela = false;
       var mais = document.createElement("span");
       mais.className = "rc__mais"; mais.textContent = "+";
       fio.appendChild(mais);
       function zera(){
-        nos.forEach(function(i){ i.classList.remove("on","agora","passa"); });
+        nos.forEach(function(i){ i.classList.remove("on","agora"); });
         fio.style.setProperty("--p", 0);
         num.textContent = "0"; un.textContent = "comissões";
         b.classList.add("rc--zero");
@@ -2268,28 +2258,24 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         if(!naTela) return;
         if(k < 0){ zera(); timer = setTimeout(passo, VAZIO); return; }
         if(k >= total){ k = -1; timer = setTimeout(passo, CHEIO); return; }
-        var no = nos[k], paga = !uma || k === 0;
-        nos.forEach(function(i){ i.classList.remove("agora","passa"); });
-        if(paga){
-          no.classList.add("on","agora");
-          b.classList.remove("rc--zero");
-          num.textContent = String(k + 1);
-          un.textContent = k === 0 ? "comissão" : "comissões";
-          if(!uma) fio.style.setProperty("--p", k / (total - 1));
-          pulso(num, 1.28);
-          if(mais.animate){
-            mais.style.left = (no.offsetLeft + no.offsetWidth / 2) + "px";
-            mais.animate([
-              {opacity:0, transform:"translate(-50%,-2px)"},
-              {opacity:1, transform:"translate(-50%,-13px)", offset:.35},
-              {opacity:0, transform:"translate(-50%,-22px)"}
-            ], {duration:620, easing:"ease-out"});
-          }
-        } else {
-          no.classList.add("passa");
+        var no = nos[k];
+        nos.forEach(function(i){ i.classList.remove("agora"); });
+        no.classList.add("on","agora");
+        b.classList.remove("rc--zero");
+        num.textContent = String(k + 1);
+        un.textContent = k === 0 ? "comissão" : "comissões";
+        fio.style.setProperty("--p", k / (total - 1));
+        pulso(num, 1.28);
+        if(mais.animate){
+          mais.style.left = (no.offsetLeft + no.offsetWidth / 2) + "px";
+          mais.animate([
+            {opacity:0, transform:"translate(-50%,-2px)"},
+            {opacity:1, transform:"translate(-50%,-13px)", offset:.35},
+            {opacity:0, transform:"translate(-50%,-22px)"}
+          ], {duration:620, easing:"ease-out"});
         }
         k++;
-        timer = setTimeout(passo, paga ? PASSO : PASSO * .6);
+        timer = setTimeout(passo, PASSO);
       }
       b.classList.add("rc--vivo");
       zera();
