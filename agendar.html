@@ -204,7 +204,17 @@ h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
 .feito .feito__quando{color:var(--text)}
 .feito a.meet,.quem__num a{color:var(--luz-2)}
 @media(max-width:420px){.brand__mark{font-size:.64rem;letter-spacing:.24em}}
-</style><!--/so:home-->
+</style><!--/so:home--><!--so:integ-->
+<style>
+/* Leitura mais fácil (19/12/2026), como na página de integradores: o cinza dos textos de apoio
+   fica mais claro e as letras miúdas de frase vão a 13 px (as etiquetas em caixa alta ficam como
+   estão). Só na agenda de integradores; a da home tem a pele "faróis", logo acima. O exemplo
+   dentro dos campos fica no cinza antigo, para não parecer texto já digitado. */
+:root{--muted:#B6C3BC;--muted-dim:#A3B2A9}
+.campo input::placeholder{color:#6F8077}
+.passos li,.campo small,.cep-aviso,.rodape{font-size:.8125rem}
+@media(max-width:420px){.voltar{font-size:.8125rem}}
+</style><!--/so:integ-->
 
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grao" aria-hidden="true"></div>

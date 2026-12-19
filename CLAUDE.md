@@ -179,9 +179,10 @@ com `--ease-suave` e um leve desfoque. Fontes **Raleway** (títulos, 800) e
 As superfícies (`--surface`, `--line`) são translúcidas para o fundo aparecer.
 A **linha de extrato** continua como elemento da home (`#ja-paga`). Não voltar ao
 grafite chapado nem aos cantos retos. Painel, transição e páginas jurídicas seguem com
-o visual antigo (Archivo/Instrument Sans/Plex Mono). Na página de integradores (não no
-/agendar dela), desde 19/12/2026, o botão fantasma é branco, o cinza dos textos é mais
-claro e três seções são claras, em menta: ver "Leitura mais fácil" na seção da página.
+o visual antigo (Archivo/Instrument Sans/Plex Mono). Na página de integradores, desde
+19/12/2026, o botão fantasma é branco, o cinza dos textos é mais claro e três seções são
+claras, em menta; o /agendar dela ganhou o mesmo cinza no mesmo dia: ver "Leitura mais
+fácil" na seção da página.
 
 ## Roadmap combinado
 
@@ -739,7 +740,8 @@ pessoas. O botão do menu é "Valor da licença".
   (`.stmt,.card,...,.num,.ganho`), separadores `.rule` em linha de luz, entrada
   `.reveal`/`.armed`.
 - **/agendar da home:** mesma pele, por um `<style>` dentro de `<!--so:home-->` em
-  `agendar.html`. O da página de integradores não muda.
+  `agendar.html`. O da página de integradores não leva essa pele: tem o próprio bloco
+  `<!--so:integ-->` (leitura mais fácil), que começa na mesma linha em que o da home fecha.
 - **Imagem de compartilhamento:** `media/og/home.jpg` refeita no mesmo visual
   (carro + "Todo mundo já faz,").
 - **De onde vieram as imagens:** 17 imagens geradas na Higgsfield (Nano Banana, 2K;
@@ -920,8 +922,9 @@ banco recusar, a pessoa vê o erro e tenta de novo; nada vai para o localStorage
 
 **Leitura mais fácil (19/12/2026).** Pedido do Jimmy: "as mesmas melhorias visuais do
 querocarregador.com.br" (os três ajustes do /anuncio de lá, commit `ae0e5f8` daquele repositório,
-feitos comparando com o tinderdocarregador.com.br). Só em `integradores.html`; o `/agendar`
-(`agendar.html`, que a home divide) não mudou.
+feitos comparando com o tinderdocarregador.com.br). Primeiro só em `integradores.html`; no
+mesmo dia ("Sim, aplicar") o cinza foi também para o `/agendar` de integradores (ver o último
+item). O `/agendar` da home não mudou.
 - **Cinza mais claro:** `--muted` #B6C3BC (era #9CABA2, 8:1 → 10,5:1) e `--muted-dim` #A3B2A9 (era
   #6F8077, 4,6:1 → 8,6:1). O exemplo dentro dos campos (placeholder) ficou no cinza antigo, para
   não parecer preenchido. Os textos miúdos em frase passaram a 13 px; os rótulos em caixa alta
@@ -934,6 +937,16 @@ feitos comparando com o tinderdocarregador.com.br). Só em `integradores.html`; 
 - **Cabeçalho mais opaco** (.96/.92): mais transparente, ele fica cinza sobre a menta.
 - Conferido com o axe, fundos achatados no tom mais claro do fundo vivo: nenhum texto abaixo do
   mínimo (307 textos medidos no celular, 312 no computador e a janela do cadastro).
+- **Agenda de integradores** (`agendar.html`, bloco `<!--so:integ--><style>` que começa na mesma
+  linha em que fecha o `<style>` da home: assim a agenda da home sai byte a byte igual): o mesmo
+  `--muted`/`--muted-dim`, o exemplo dentro dos campos no cinza antigo e os miúdos de frase a 13 px
+  (passos do topo, dicas dos campos, aviso do CEP, rodapé e o "Voltar ao site" do celular). O botão
+  "SOU LICENCIADO" (`parciais/sou-licenciado.js`, só nas duas páginas do querovendercarregador) foi
+  junto: texto e link "Não sou licenciado" no cinza novo, o "Conferir" a 13 px e o erro em #F1977E
+  (o #F08A6C dava 4,4:1 sobre a caixa). Conferido com o axe em todas as etapas (vídeo, as quatro
+  situações do SOU LICENCIADO, dados vazios, com erro e preenchidos, horário escolhido e
+  confirmação), no Chromium e no WebKit, celular e computador: 2.020 medidas, nenhuma abaixo do
+  mínimo (antes, 104 de 906 no Chromium).
 
 ## Dados do cadastro em todos os pontos de captação (06/12/2026)
 
