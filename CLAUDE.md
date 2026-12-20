@@ -859,10 +859,17 @@ ecossistema saiu.
 O que a seção mostra, e de onde vem cada número (todos já estavam nas apresentações
 dele; conferir antes de atualizar):
 
-- **Mercado:** mais de 1 milhão de carros eletrificados emplacados no Brasil no
-  acumulado até setembro/2026 e 21,8% das vendas de carros novos em agosto/2026
-  (ABVE). **339 eletropostos** no painel iGreen Mob em 20/11/2026, um mês depois do
-  lançamento (cadastrados, sem separar os ativos). A fonte fica escrita embaixo.
+- **Mercado (atualizado em 19/12/2026, a pedido dele: "fala de agosto, a gente já está
+  em dezembro"):** **+492 mil** eletrificados leves emplacados de janeiro a novembro de
+  2026 (492.889; mais que o dobro de 2025 inteiro, 223.912) e **21,6%** das vendas de
+  carros novos em novembro/2026 (9,3% um ano antes). Fonte: nota da ABVE de dezembro/2026
+  ("Produção nacionalizada… chega a 41% do total em novembro"), ABVE Data + Fenabrave,
+  sem micro-híbridos (com eles a imprensa publica 559 mil e "1 em cada 5": não misturar).
+  Dezembro só sai em janeiro/2027; a ABVE projeta cerca de 537 mil no ano. Quando sair,
+  trocar pelo ano fechado. **+500 pontos de recarga** comercializados pela iGreen Mob,
+  entre ativos e em instalação: número que ele passou em 19/12/2026 (antes eram os 339
+  eletropostos do painel da live de 20/11). A fonte fica escrita embaixo. Os decks
+  (`apresentacao/` e `apresentacao-integradores/`) ainda trazem os números antigos.
 - **Duas formas de ganhar, lado a lado:** "Uma vez" (10% na venda do eletroposto) e
   "Todo mês" (2% + 2% em cada recarga: 2% do eletroposto que você vendeu e 2% do
   motorista que você conectou), com o exemplo "recarga de R$ 100 = R$ 2 para você".
