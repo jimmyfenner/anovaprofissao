@@ -721,6 +721,19 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
   diz que o veículo e a chave não são produto da iGreen nem indicam vínculo com
   montadora. O aviso de site independente continua no hero (`<!--lic:ctx-->`) e no
   rodapé.
+- **Convite a rolar (`#role`, 2ª versão em 19/12/2026):** era o texto "Role para
+  acender" no pé da cena e o Jimmy mandou um print do iPhone com ele escondido atrás
+  da barra de endereço; pediu "algo mais intuitivo, tão elegante quanto e que deixe
+  claro que é pra rolar", e mais para cima. Agora fica logo abaixo dos faróis (a
+  posição sai de `--carro-top` e `--carro-w`): no toque, um anel de luz sobe por um fio
+  e o texto diz "Deslize para cima / para acender"; com mouse
+  (`hover:hover` + `pointer:fine`), vira a rodinha no pé da tela e diz "Role a
+  página". É um `<button>`: tocar nele rola a cena sozinha até as duas frases, e
+  qualquer gesto da pessoa interrompe. Some quando a rolagem começa (classe `.rolou`).
+  **Nada importante no pé da cena em celular:** medido no print (iPhone de 440 × 956),
+  o Safari novo dá `100svh` igual à tela inteira, a página começa 61 px abaixo, e a
+  barra de endereço flutua por cima de uns 145 px do pé da cena até a pessoa rolar.
+  Por isso as duas frases também sobem em celular alto (`min-height:740px`).
 - **Pergunta:** "E se você recebesse comissão quando pessoas e empresas pagam a
   conta de" + quatro quadros numerados: energia, celular, recarga de carro elétrico,
   e seguro? Imagens em `media/home/`: `energia.webp`, `celular.webp` (a tela mostra

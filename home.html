@@ -198,17 +198,54 @@ p{margin:0}
   opacity:var(--f2);transform:translateY(calc((1 - var(--f2)) * 22px))}
 .fala--2 b{color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
   background:linear-gradient(transparent 88%,rgba(190,216,255,.9) 88%);padding-bottom:.08em}
+/* celular alto: as frases sobem um pouco. No iPhone a barra de endereço flutua por cima do pé
+   da página (uns 145 px, medidos num print de 19/12/2026) e, enquanto ela não encolhe, cobria
+   a última linha. Em celular baixo fica como estava, senão o texto encosta nos faróis. */
+@media(max-width:759px) and (min-height:740px){.cena__fala{bottom:max(17svh,160px)}}
 @media(min-width:760px){
   .fala--1{font-size:clamp(3rem,6.3vw,6rem)}
   .fala--2{font-size:clamp(1.4rem,2.3vw,2.1rem)}
   .fala--1 br{display:none}
 }
-.cena__role{position:absolute;left:0;right:0;bottom:clamp(22px,4.5svh,44px);z-index:3;margin:0;text-align:center;opacity:var(--role);pointer-events:none;
-  font-family:var(--marca);font-weight:500;font-size:.62rem;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:#8A9299}
-@media(min-width:760px){.cena__role{font-size:.7rem}}
-.cena__role span{display:block;width:1px;height:34px;margin:12px auto 0;background:linear-gradient(180deg,rgba(234,243,255,.9),transparent);
-  animation:roleLinha 1.9s var(--ease-suave) infinite;transform-origin:50% 0}
-@keyframes roleLinha{0%{transform:scaleY(0);opacity:0}35%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(16px);opacity:0}}
+/* convite a rolar (2ª versão, 19/12/2026). Fica logo abaixo dos faróis, e não no pé da tela:
+   no iPhone a barra de endereço flutua por cima do pé da página e escondia o convite. A
+   altura sai da posição do carro (--carro-top e --carro-w), então acompanha qualquer tela.
+   No toque, um anel de luz sobe por um fio (o gesto do dedo) e o texto diz "Deslize para
+   cima"; com mouse, o desenho vira a rodinha e o texto diz "Role a página". Tocar no convite
+   rola a cena sozinha (script "cena"). Some assim que a pessoa rola (classe .rolou). */
+.cena__role{display:none}
+.js .cena__role{position:absolute;left:50%;top:calc(var(--carro-top) + var(--carro-w) * .36 + 1.5svh);z-index:4;transform:translateX(-50%);
+  display:block;margin:0;padding:14px 26px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;opacity:var(--role);
+  -webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.cena.rolou .cena__role{visibility:hidden;pointer-events:none}
+.cena__role:focus-visible{outline:1px solid rgba(234,243,255,.6);outline-offset:2px;border-radius:14px}
+.cena__role-in{display:flex;flex-direction:column;align-items:center;gap:15px;animation:roleEntra 1.1s .6s var(--ease-suave) both}
+@keyframes roleEntra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cena__role-t{display:block;text-align:center;font-family:var(--marca);text-transform:uppercase;white-space:nowrap;line-height:1}
+.cena__role-t b{display:block;font-weight:600;font-size:.72rem;letter-spacing:.3em;padding-left:.3em;color:#E3EAF2}
+.cena__role-t small{display:block;margin-top:.85em;font-weight:500;font-size:.6rem;letter-spacing:.34em;padding-left:.34em;color:#8A9299}
+.t-mouse{display:none!important}
+/* o gesto no toque: um fio e um anel de luz que sobe, como o dedo */
+.gesto{position:relative;display:block;width:30px;height:70px}
+.gesto::before{content:"";position:absolute;left:50%;top:0;bottom:6px;width:1px;margin-left:-.5px;
+  background:linear-gradient(180deg,transparent,rgba(234,243,255,.55) 28%,rgba(234,243,255,.55) 72%,transparent)}
+.gesto i{position:absolute;left:50%;bottom:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;
+  border:1.5px solid rgba(234,243,255,.92);background:rgba(190,216,255,.18);box-shadow:0 0 20px rgba(190,216,255,.5);
+  animation:gestoSobe 2.1s cubic-bezier(.45,0,.2,1) infinite;will-change:transform,opacity}
+@keyframes gestoSobe{0%{transform:translateY(6px) scale(.7);opacity:0}16%{transform:translateY(0) scale(1);opacity:1}
+  64%{transform:translateY(-46px) scale(1);opacity:1}84%,100%{transform:translateY(-54px) scale(.88);opacity:0}}
+/* com mouse: a rodinha, no pé da tela (ali nada cobre) */
+@media(hover:hover) and (pointer:fine){
+  .js .cena__role{top:auto;bottom:clamp(18px,3.4svh,40px)}
+  .cena__role-in{gap:13px}
+  .t-toque{display:none!important}
+  .t-mouse{display:block!important}
+  .gesto{width:26px;height:42px;border:1.5px solid rgba(234,243,255,.72);border-radius:14px}
+  .gesto::before{display:none}
+  .gesto i{top:8px;bottom:auto;width:3px;height:8px;margin-left:-1.5px;border:0;border-radius:2px;background:#EAF3FF;
+    box-shadow:0 0 10px rgba(190,216,255,.7);animation-name:gestoRoda;animation-duration:1.8s}
+}
+@keyframes gestoRoda{0%{transform:translateY(0);opacity:0}22%{opacity:1}70%{transform:translateY(13px);opacity:1}100%{transform:translateY(17px);opacity:0}}
 /* aviso de site independente: fecha o topo, logo abaixo da cena */
 .hero__pos{padding:clamp(6px,2vw,18px) var(--gutter) clamp(30px,5vw,54px);text-align:center;background:#000}
 .hero__ctx{font-family:var(--body);font-size:.8rem;color:var(--muted-dim);max-width:62ch;margin-inline:auto;line-height:1.6}
@@ -216,7 +253,7 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){
   .hero__trilho{height:auto}
   .cena,.js .cena{position:relative;--se:40%;--sd:40%;--on:1;--alto:.7;--m:1;--f1:1;--f2:1;--role:0;--zoom:1.04}
-  .cena__role span{animation:none}
+  .js .cena__role{display:none}
 }
 
 /* ---------- "E se...": quatro quadros que acendem quando chegam à tela ---------- */
@@ -831,7 +868,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <p class="fala fala--1">Todo mundo <br>já faz,</p>
         <p class="fala fala--2">mas você <b>ainda</b> não ganha nada com isso.</p>
       </div>
-      <p class="cena__role" aria-hidden="true">Role para acender<span></span></p>
+      <button class="cena__role" id="role" type="button" aria-label="Rolar a página para acender os faróis">
+        <span class="cena__role-in">
+          <span class="gesto" aria-hidden="true"><i></i></span>
+          <span class="cena__role-t"><b class="t-toque">Deslize para cima</b><b class="t-mouse">Role a página</b><small>para acender</small></span>
+        </span>
+      </button>
     </div>
   </div>
   <div class="hero__pos">
@@ -2215,6 +2257,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       st.setProperty("--f2", suave(f(p, .52, .66)).toFixed(3));
       st.setProperty("--alto", suave(f(p, .62, .92)).toFixed(3));
       st.setProperty("--role", (1 - f(p, 0, .05)).toFixed(3));
+      cena.classList.toggle("rolou", p > .05);
       st.setProperty("--zoom", (1 + .07 * p).toFixed(4));
     }
     function passo(){
@@ -2235,6 +2278,33 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     window.addEventListener("scroll", medir, {passive:true});
     window.addEventListener("resize", medir);
     medir();
+
+    /* tocar no convite rola a cena sozinha, devagar, até as duas frases aparecerem. Qualquer
+       gesto da pessoa (dedo, rodinha, tecla) devolve o controle a ela na hora. */
+    var role = $("#role"), auto = 0;
+    function pararAuto(){
+      if(!auto) return;
+      cancelAnimationFrame(auto); auto = 0;
+      raiz.style.scrollBehavior = "";
+    }
+    if(role){
+      role.addEventListener("click", function(){
+        var r = trilho.getBoundingClientRect(), total = r.height - window.innerHeight;
+        if(total <= 0 || auto) return;
+        var de = window.pageYOffset, ate = de + r.top + total * .7, t0 = 0, dur = 3600;
+        raiz.style.scrollBehavior = "auto";   // senão o navegador amacia cada passo e engasga
+        function quadro(agora){
+          if(!t0) t0 = agora;
+          var k = Math.min(1, (agora - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          window.scrollTo(0, de + (ate - de) * e);
+          if(k < 1) auto = requestAnimationFrame(quadro); else { auto = 0; raiz.style.scrollBehavior = ""; }
+        }
+        auto = requestAnimationFrame(quadro);
+      });
+      ["wheel", "touchstart", "keydown"].forEach(function(ev){
+        window.addEventListener(ev, function(e){ if(ev !== "keydown" || e.target !== role) pararAuto(); }, {passive:true});
+      });
+    }
   })();
 
   /* ---- "E se...": cada quadro acende quando chega à tela ---- */
