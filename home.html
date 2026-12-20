@@ -361,12 +361,11 @@ p{margin:0}
 .tslot__bar--s{width:45%}
 .tslot__note{font-size:.71rem;letter-spacing:.08em;color:var(--muted-dim);margin-top:auto;line-height:1.5}
 
-/* ---------- extrato (a ideia central): vermelho-terra saindo, verde entrando ---------- */
+/* ---------- quadro em linhas numeradas (hoje só em #piramide; a seção do extrato mensal saiu em 19/12/2026) ---------- */
 .stmt{overflow:hidden}
 .stmt__top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.05rem 1.35rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
 .stmt__title{font-family:var(--marca);font-size:.62rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 .stmt__title b{color:var(--text);font-weight:600}
-.stmt__badge{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.3em .8em;border-radius:999px;border:1px solid var(--line);color:var(--muted-dim)}
 .row{display:flex;align-items:center;gap:1rem;padding:1.02rem 1.35rem;border-bottom:1px solid var(--line-soft)}
 .row:last-child{border-bottom:0}
 .row__dir{
@@ -378,13 +377,6 @@ p{margin:0}
 .row__dir--n{background:rgba(190,216,255,.08);color:var(--luz-2);border-color:rgba(190,216,255,.28);font-family:var(--marca);font-size:.7rem;font-weight:600}
 .row__name{flex:1;min-width:0;font-size:.97rem;font-weight:500}
 .row__name small{display:block;font-size:.8rem;color:var(--muted-dim);font-weight:400;margin-top:.12em}
-.row__val{font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .35s}
-.stmt.is-flipped{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(33,202,112,.3),0 30px 90px -50px rgba(33,202,112,.55)}
-.stmt.is-flipped .row__dir{background:rgba(33,202,112,.12);color:var(--credit-hi);border-color:rgba(33,202,112,.3)}
-.stmt.is-flipped .row__val{color:var(--credit-hi)}
-.stmt__foot{padding:1.1rem 1.35rem;border-top:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.stmt__caption{font-size:.9rem;color:var(--muted);max-width:46ch}
-.stmt.is-flipped .stmt__caption b{color:var(--credit-hi)}
 .flip-grid{display:grid;gap:clamp(2rem,4vw,3rem);align-items:start}
 @media(min-width:900px){.flip-grid{grid-template-columns:1fr 1fr}}
 
@@ -429,6 +421,27 @@ p{margin:0}
 .prod strong{color:var(--text);font-weight:600}
 .prod__sub{display:block;font-family:var(--body);font-stretch:100%;font-size:.78em;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:.2em}
 .prod--solar{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(190,216,255,.2)}
+/* recarga de carro elétrico: o primeiro cartão da lista, de ponta a ponta, com a foto do eletroposto */
+.prod--recarga{grid-column:1/-1;padding:0;gap:0;
+  background:linear-gradient(180deg,rgba(190,216,255,.09),rgba(255,255,255,.015) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(190,216,255,.26),0 40px 110px -60px rgba(150,190,255,.6)}
+.prod__foto{margin:0;position:relative;aspect-ratio:16/10;background:#07090B;overflow:hidden}
+.prod__foto img{width:100%;height:100%;object-fit:cover;display:block}
+.prod__foto::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 52%,rgba(5,6,7,.86))}
+.prod__foto figcaption{position:absolute;z-index:1;left:1.35rem;right:1.35rem;bottom:.9rem;font-family:var(--marca);font-size:.56rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:rgba(234,243,255,.8)}
+.prod__corpo{display:flex;flex-direction:column;gap:.7rem;padding:1.35rem 1.35rem 1.5rem;min-width:0}
+.prod__topo{display:flex;align-items:center;gap:.55rem .8rem;flex-wrap:wrap}
+.prod--recarga h3{font-size:clamp(1.34rem,5.6vw,2.05rem);line-height:1.14;margin-top:.15rem}
+.prod--recarga h3 em{font-style:normal;color:var(--luz);text-shadow:0 0 28px var(--luz-halo)}
+.prod--recarga p{font-size:1rem;max-width:62ch}
+.prod--recarga .prod__link{margin-top:.6rem}
+@media(min-width:900px){
+  .prod--recarga{display:grid;grid-template-columns:.9fr 1.1fr}
+  .prod__foto{aspect-ratio:auto;min-height:100%}
+  .prod__foto img{position:absolute;inset:0}
+  .prod__foto::after{background:linear-gradient(90deg,transparent 58%,rgba(5,6,7,.5)),linear-gradient(180deg,transparent 70%,rgba(5,6,7,.7))}
+  .prod__corpo{padding:clamp(1.8rem,3vw,2.6rem);gap:.8rem}
+}
 
 /* ---------- mobilidade elétrica, em evidência ---------- */
 .mob{position:relative;overflow:clip}
@@ -499,6 +512,21 @@ p{margin:0}
 .rc--vivo.rc--zero .rc__ev::before{opacity:.3}
 @keyframes rc-acende{0%{background:#fff;box-shadow:0 0 16px var(--credit-hi),0 0 5px #fff;transform:scale(1.9)}100%{transform:scale(1)}}
 .ganho .rc{margin-top:.55rem;background:rgba(5,6,7,.35)}
+/* quadro grande (recarga em destaque): a contagem é o que mais aparece e cada raio é uma recarga paga */
+.rc--grande{margin-top:.55rem;padding:1.15rem 1.15rem 1.05rem;gap:.9rem;
+  background:linear-gradient(180deg,rgba(33,202,112,.075),rgba(5,6,7,.4) 68%);box-shadow:inset 0 0 0 1px rgba(63,224,138,.24),inset 0 1px 0 rgba(255,255,255,.07)}
+.rc__placar{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.rc--grande .rc__n{margin-left:0;gap:.55em;font-size:1.02rem;color:var(--muted)}
+.rc--grande .rc__n b{font-size:clamp(3.3rem,17vw,5.2rem);font-stretch:122%;letter-spacing:-.03em;line-height:.88;min-width:1.25em;text-align:left;text-shadow:0 0 40px rgba(33,202,112,.34)}
+.rc--grande .rc__fio{row-gap:.6rem;padding-top:0}
+.rc--grande .rc__fio::before,.rc--grande .rc__fio::after{content:none}
+.rc--grande .rc__fio i{transition:filter .4s;filter:drop-shadow(0 0 5px rgba(63,224,138,.6))}
+.rc--grande .rc__fio i::before{width:16px;height:19px;border-radius:0;box-shadow:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9z'/%3E%3C/svg%3E") center/contain no-repeat}
+.rc--grande.rc--vivo .rc__fio i{filter:none}
+.rc--grande.rc--vivo .rc__fio i.on{filter:drop-shadow(0 0 5px rgba(63,224,138,.6))}
+.rc--grande.rc--vivo .rc__fio i.on::before{box-shadow:none}
+.rc__dn{margin-left:auto;color:var(--muted-dim);white-space:nowrap}
 .mob__modelos{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:1px;border-radius:var(--r);overflow:hidden;background:var(--line-soft);box-shadow:inset 0 0 0 1px var(--line-soft)}
 @media(min-width:760px){.mob__modelos{grid-template-columns:repeat(3,1fr)}}
 .mob__modelos li{background:#07090B;padding:1rem 1.25rem;display:grid;grid-template-columns:1fr auto;gap:.1rem .9rem;align-items:baseline}
@@ -819,54 +847,30 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
 <hr class="rule">
 
-<!-- VOCÊ JÁ PAGA -->
-<section id="ja-paga">
-  <div class="wrap">
-    <div class="flip-grid">
-      <div>
-        <div class="head reveal">
-          <p class="eyebrow">A grande ideia</p>
-          <h2>Você provavelmente já paga por tudo isso.</h2>
-          <p class="lede">Todo mês, no mesmo dia, a mesma lista de serviços sai da sua conta. Energia, telefone, seguro, os serviços da empresa. Você é o lado que paga.</p>
-        </div>
-        <div class="prose reveal">
-          <p>Um licenciado aprende a estar <strong>do outro lado dessa mesma relação comercial</strong>. Não precisa fabricar produto, manter estoque ou abrir loja: a atividade é identificar quem se beneficia de qual solução, apresentar e acompanhar.</p>
-        </div>
-      </div>
-
-      <div class="reveal">
-        <div class="stmt" id="stmt">
-          <div class="stmt__top">
-            <span class="stmt__title" id="stmt-title">Extrato mensal — <b>o que você paga</b></span>
-            <span class="stmt__badge" id="stmt-badge">Recorrente</span>
-          </div>
-          <div class="row"><span class="row__dir" aria-hidden="true">↓</span><span class="row__name">Energia elétrica<small>Distribuidora local</small></span><span class="row__val">todo mês</span></div>
-          <div class="row"><span class="row__dir" aria-hidden="true">↓</span><span class="row__name">Telefonia e internet<small>Plano móvel + fixo</small></span><span class="row__val">todo mês</span></div>
-          <div class="row"><span class="row__dir" aria-hidden="true">↓</span><span class="row__name">Seguro do carro<small>Mensalidade</small></span><span class="row__val">todo mês</span></div>
-          <div class="row"><span class="row__dir" aria-hidden="true">↓</span><span class="row__name">Seguro da moto<small>Mensalidade</small></span><span class="row__val">todo mês</span></div>
-          <div class="row"><span class="row__dir" aria-hidden="true">↓</span><span class="row__name">Serviços da empresa<small>Energia, telecom, seguros</small></span><span class="row__val">todo mês</span></div>
-          <div class="stmt__foot">
-            <p class="stmt__caption" id="stmt-cap">Do jeito que está hoje, <b>você é o cliente</b> de todas essas linhas.</p>
-            <button class="btn btn--primary" id="flip" type="button" data-ev="flip_statement">Ver o outro lado</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="rule">
-
 <!-- ECOSSISTEMA -->
 <section id="ecossistema">
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">O ecossistema</p>
       <h2>Você não estará trabalhando com apenas uma solução.</h2>
-      <p class="lede">São contas que pessoas e empresas já pagam todo mês. Você faz o cadastro uma vez e o ecossistema cresce conforme a iGreen lança novos serviços.</p>
+      <p class="lede">São contas que pessoas e empresas já pagam todo mês, e agora também a recarga do carro elétrico. Você faz o cadastro uma vez e o ecossistema cresce conforme a iGreen lança novos serviços.</p>
     </div>
 
     <div class="prods reveal">
+      <div class="prod prod--recarga">
+        <figure class="prod__foto">
+          <img src="/media/home/recarga.webp" alt="Eletroposto da iGreen Mob em um estacionamento, à noite" width="1120" height="840" loading="lazy" decoding="async">
+          <figcaption>Eletroposto iGreen Mob</figcaption>
+        </figure>
+        <div class="prod__corpo">
+          <div class="prod__topo"><span class="prod__id">RECARGA DE CARRO ELÉTRICO</span><span class="prod__novo">Em destaque</span></div>
+          <h3>Você vende o eletroposto uma vez. <em>A comissão volta a cada recarga.</em></h3>
+          <p>Hotel, condomínio, mercado, estacionamento, posto de combustível: cada carro que carrega no <strong>eletroposto que você vendeu</strong> gera uma nova comissão para você. Hoje, amanhã e no mês que vem. E você também recebe pelas recargas do motorista que conectou, em qualquer eletroposto da rede.</p>
+          <div class="rc rc--grande rc--semmes" data-passo="300" aria-hidden="true"><div class="rc__top"><b>1 eletroposto vendido</b><span>comissão a cada recarga</span></div><div class="rc__placar"><span class="rc__n"><b>24</b> <span class="rc__un">comissões</span></span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">recarga paga</span><span class="rc__dn">e de novo na próxima</span></div></div>
+          <p class="sr">Um eletroposto vendido: a comissão se repete a cada recarga paga.</p>
+          <a class="prod__link" href="#mobilidade" data-ev="eco_mobilidade">Ver os percentuais, os modelos e os números da mobilidade ↓</a>
+        </div>
+      </div>
       <div class="prod">
         <span class="prod__id">ENERGIA</span>
         <h3>Assinatura de energia mais barata</h3>
@@ -915,7 +919,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       </div>
     </div>
 
-    <p class="faq-note reveal">Nos quadros, cada ponto aceso é uma conta paga pelo cliente: a comissão se repete enquanto ele segue ativo e em dia, conforme as regras vigentes e a sua qualificação no mês. É uma ilustração de como funciona, não promessa de ganho. Novos serviços entram no ecossistema ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
+    <p class="faq-note reveal">Nos quadros, cada ponto aceso é uma conta paga pelo cliente (ou uma recarga, no eletroposto): a comissão se repete enquanto ele segue ativo e em dia, conforme as regras vigentes e a sua qualificação no mês. É uma ilustração de como funciona, não promessa de ganho. Novos serviços entram no ecossistema ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
   </div>
 </section>
 
@@ -2128,21 +2132,6 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     return api("depoimentos?select=*&ativo=eq.true&order=ordem.asc,criado_em.asc").then(montarDepoimentos);
   });
 
-  /* ---- extrato: virar o lado ---- */
-  var stmt = $("#stmt"), flip = $("#flip");
-  flip.addEventListener("click", function(){
-    var on = stmt.classList.toggle("is-flipped");
-    $$(".row__dir", stmt).forEach(function(d){ d.textContent = on ? "↑" : "↓"; });
-    $("#stmt-title").innerHTML = on
-      ? "Extrato mensal — <b>o outro lado</b>"
-      : "Extrato mensal — <b>o que você paga</b>";
-    $("#stmt-badge").textContent = on ? "Relação comercial" : "Recorrente";
-    $("#stmt-cap").innerHTML = on
-      ? "As mesmas linhas, vistas de onde <b>você é quem conecta o cliente à solução</b>."
-      : "Do jeito que está hoje, <b>você é o cliente</b> de todas essas linhas.";
-    flip.textContent = on ? "Voltar ao meu extrato" : "Ver o outro lado";
-  });
-
   /* ---- reveal ---- */
   var reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
   if("IntersectionObserver" in window && !reduce){
@@ -2242,7 +2231,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     }
     blocos.forEach(function(b, idx){
       var fio = $(".rc__fio", b), nos = $$("i", fio), num = $(".rc__n b", b), un = $(".rc__un", b),
-          total = nos.length, k = 0, timer = null, naTela = false;
+          total = nos.length, ritmo = +b.getAttribute("data-passo") || PASSO, k = 0, timer = null, naTela = false;
       var mais = document.createElement("span");
       mais.className = "rc__mais"; mais.textContent = "+";
       fio.appendChild(mais);
@@ -2268,6 +2257,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         pulso(num, 1.28);
         if(mais.animate){
           mais.style.left = (no.offsetLeft + no.offsetWidth / 2) + "px";
+          mais.style.top = no.offsetTop + "px";
           mais.animate([
             {opacity:0, transform:"translate(-50%,-2px)"},
             {opacity:1, transform:"translate(-50%,-13px)", offset:.35},
@@ -2275,7 +2265,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
           ], {duration:620, easing:"ease-out"});
         }
         k++;
-        timer = setTimeout(passo, PASSO);
+        timer = setTimeout(passo, ritmo);
       }
       b.classList.add("rc--vivo");
       zera();

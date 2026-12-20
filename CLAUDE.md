@@ -177,7 +177,8 @@ com `--ease-suave` e um leve desfoque. Fontes **Raleway** (títulos, 800) e
 **Outfit** (texto e rótulos), servidas pelo próprio site; o body tem
 `font-variant-numeric: lining-nums` porque a Raleway traz algarismos antigos.
 As superfícies (`--surface`, `--line`) são translúcidas para o fundo aparecer.
-A **linha de extrato** continua como elemento da home (`#ja-paga`). Não voltar ao
+A **linha de extrato** (`.stmt`) segue só no quadro numerado de `#piramide`: a seção
+`#ja-paga` ("Extrato mensal") saiu em 19/12/2026, a pedido dele. Não voltar ao
 grafite chapado nem aos cantos retos. Painel, transição e páginas jurídicas seguem com
 o visual antigo (Archivo/Instrument Sans/Plex Mono). Na página de integradores, desde
 19/12/2026, o botão fantasma é branco, o cinza dos textos é mais claro e três seções são
@@ -681,11 +682,12 @@ Profissão") e quer saber que profissão é essa. A home antiga "entrava com tud
 da hora" e não gerava curiosidade. A nova abre no escuro e só explica depois do play.
 
 **Ordem da página:** hero (faróis) → `#pergunta` (quatro quadros) → `#video` ("Dê o
-play.") → `#ja-paga` (extrato) → `#ecossistema` → `#mobilidade` → `#piramide` →
+play.") → `#ecossistema` (abre com o cartão grande da recarga) → `#mobilidade` → `#piramide` →
 `#jimmy` (com `#ferramentas`) → `#licenca` → `#apresentacao` → `#avaliacao` (quiz +
 "para quem não é indicada") → `#depoimentos` → `#perguntas` → fechamento → rodapé.
 Saíram as seções `#atividade`, `#formas`, `#clientes` e `#depois` e a prova das 6.900
-pessoas. O botão do menu é "Valor da licença".
+pessoas. Em 19/12/2026 saiu também `#ja-paga` (o extrato mensal que virava de lado):
+ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais bonitos". O botão do menu é "Valor da licença".
 
 - **Hero:** letreiro "A NOVA PROFISSÃO" em Hepta Slab espaçada (alusão ao letreiro da
   Volvo, sem usar marca nem logo dela) sobre fundo preto, com os faróis "martelo de
@@ -749,19 +751,29 @@ pessoas. O botão do menu é "Valor da licença".
   `/Volumes/Sandisk/Claude/anovaprofissao-remodelagem/`: `tela_celular.py` (print na
   tela do celular), `recarga.py`, `mobilidade.py` e `og/og.html`. Os brutos estão em
   `bruto/` e os finais em `web/`.
+- **Recarga em destaque (`.prod--recarga`, 19/12/2026):** ele não viu a recarga entre
+  as receitas e pediu "um destaque bem grande, porque esse produto é muito importante,
+  tem sido destaque na empresa". É o **primeiro cartão** de `#ecossistema`, de ponta a
+  ponta, com a foto oficial do eletroposto (`/media/home/recarga.webp`), o selo "Em
+  destaque", o título "Você vende o eletroposto uma vez. A comissão volta a cada
+  recarga." e o quadro grande (`.rc--grande`): contagem enorme em verde e 24 raios que
+  acendem, cada um uma recarga paga no eletroposto vendido pelo licenciado. O cartão
+  leva a `#mobilidade` (evento `eco_mobilidade`), onde ficam os percentuais. Não
+  rebaixar a recarga para um cartão comum nem tirá-la do topo da lista.
 - **Quadro de recorrência (`.rc`, 19/12/2026, pedido dele: "animações mostrando ter
   renda recorrente em todos os produtos", "com exceção da venda de placa solar"):** no
   pé de cada produto de `#ecossistema` que tem recorrência (energia, celular, seguro,
-  mercado livre) e na caixa "Em cada recarga" de `#mobilidade`. "1 cadastro → comissão
-  todo mês": doze pontos (J a D) acendem um a um, cada um é uma conta paga pelo
-  cliente, e a contagem verde de comissões sobe até 12; depois apaga e recomeça. Na
-  recarga os pontos não têm mês (`.rc--semmes`). **A venda de energia solar não tem
+  mercado livre), no cartão grande da recarga e na caixa "Em cada recarga" de
+  `#mobilidade`. "1 cadastro → comissão todo mês": doze pontos (J a D) acendem um a
+  um, cada um é uma conta paga pelo cliente, e a contagem verde de comissões sobe até
+  12; depois apaga e recomeça. Na recarga os pontos não têm mês (`.rc--semmes`); o
+  quadro grande usa `data-passo` para o ritmo. **A venda de energia solar não tem
   quadro**: é a exceção, e o cartão segue com a etiqueta "Venda única, sem
   recorrência". A caixa "Na venda do eletroposto" (10%, uma vez) e o iGreen Club (não é
   fonte de renda) também ficam sem. Não desenhar animação de "comissão uma vez": existiu
   por minutos e saiu. **Nada de percentual nem de R$ no quadro**, só a palavra
   "comissão"; a nota da seção diz que é ilustração, não promessa de ganho. Sem
-  JavaScript ou com "reduzir movimento" fica o quadro final (tudo aceso, 12). Roda só
+  JavaScript ou com "reduzir movimento" fica o quadro final (tudo aceso). Roda só
   com o quadro na tela. O fio antigo da mobilidade (`.rec`) saiu.
 - **Como editar daqui para a frente:** `home.html` do repositório é a fonte. O
   `montar.py` daquela pasta montou a página a partir da home de 18/12 (commit
