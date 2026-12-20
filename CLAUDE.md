@@ -59,6 +59,27 @@ Para alterar o site: edite `home.html`, rode `node build.js` para conferir,
   e melhorar a aceitação dos demais produtos. Existe a possibilidade de
   vender avulso a R$ 19,90/mês, mas é último recurso. Ele tem bloco próprio
   na página, separado da lista de produtos — não devolva ele para a lista.
+- **O ganho vem das contas dos clientes, nunca do consumo do licenciado**
+  (regra do Jimmy, 19/12/2026): "não pode dar a entender que o ganho virá de
+  consumo dele" nem que "é um negócio em que ele tem que contratar". Desde o
+  começo da página tem que ficar evidente que a comissão vem dos clientes do
+  licenciado e dos clientes da **equipe comercial** que ele construir, por
+  serviços que quase todos já consomem, só que de outros fornecedores. Evitar
+  "você já paga por isso", "a sua conta" e qualquer frase em que o visitante
+  seja o pagador. Nos quadros de recorrência o sujeito é o cliente ("1 cliente",
+  "ele paga a conta de luz").
+- **Gratuito para o cliente:** a assinatura de energia (não paga adesão, não faz
+  obra, não instala nada) e o iGreen Club. Os dois levam a etiqueta "Gratuito
+  para o cliente" na home.
+- **Vantagens para o cliente** (a home mostra em "Por que o cliente escolhe"):
+  Telecom = as cinco que o Jimmy passou (GB que acumulam, planos flexíveis,
+  descontos em mais de 30 mil parceiros pelo Club, link de indicação para zerar
+  a fatura, atendimento 24h pelo WhatsApp). Seguro = mensal sem fidelidade,
+  qualquer pessoa habilitada pode dirigir, sem consulta a SPC e Serasa,
+  mensalidade no boleto ou no cartão sem tomar o limite, assistência 24h
+  conforme o plano; vieram da base das lives (`/Volumes/Sandisk/Claude/Conexao
+  Seguros/README.md`, tabela "O que vale hoje"): se a regra mudar lá, muda aqui.
+  Não citar seguradora concorrente.
 - Qualificação do Jimmy na iGreen: **Acionista**. Licenciado desde 2022.
 - WhatsApp que recebe os leads: **48 99106-7007**.
 
@@ -751,6 +772,18 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
   `/Volumes/Sandisk/Claude/anovaprofissao-remodelagem/`: `tela_celular.py` (print na
   tela do celular), `recarga.py`, `mobilidade.py` e `og/og.html`. Os brutos estão em
   `bruto/` e os finais em `web/`.
+- **De quem são as contas (19/12/2026):** a pergunta de abertura virou "toda vez que
+  os **seus clientes** pagam a conta de…" e, sob os quatro quadros, a frase `.ese__de`
+  ("A comissão não vem do que você consome…"). `#ecossistema` abre com três caixas
+  (`.papeis`): quem paga (o cliente), o que você faz (apresenta, cadastra e acompanha)
+  e quem recebe (você, pelos seus clientes e pelos da equipe comercial), mais a linha
+  "A sua comissão não depende do seu consumo". Celular e seguro têm a lista `.porque`
+  ("Por que o cliente escolhe"). Duas perguntas novas no FAQ: "Preciso contratar os
+  serviços para ganhar comissão?" e "O cliente paga alguma coisa para ter o desconto
+  na conta de luz?". A frase do hero ("Todo mundo já faz…") é dele e ficou. A
+  animação de abertura foi conferida pela transcrição
+  (`studio/projetos/Animação/transcricao/transcript.md`) e já fala de clientes e de
+  equipe, sem consumo próprio.
 - **Recarga em destaque (`.prod--recarga`, 19/12/2026):** ele não viu a recarga entre
   as receitas e pediu "um destaque bem grande, porque esse produto é muito importante,
   tem sido destaque na empresa". É o **primeiro cartão** de `#ecossistema`, de ponta a

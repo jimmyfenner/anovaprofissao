@@ -223,7 +223,11 @@ p{margin:0}
 .ese{padding-block:clamp(44px,8vw,96px) clamp(56px,8vw,110px);background:linear-gradient(180deg,#000,rgba(0,0,0,0))}
 .ese__pre{font-family:var(--display);font-stretch:108%;font-weight:600;font-size:clamp(1.4rem,4.7vw,2.7rem);line-height:1.16;letter-spacing:-.016em;max-width:22ch;text-wrap:balance;color:#D5DAE0}
 .ese__pre b{color:#fff;font-weight:800;background:linear-gradient(transparent 90%,rgba(190,216,255,.9) 90%);padding-bottom:.06em}
+.ese__pre strong{color:#fff;font-weight:800}
 .ese__tres{display:grid;gap:12px;margin-top:clamp(1.6rem,4vw,2.8rem)}
+/* de quem são as contas: dos clientes, não do licenciado (19/12/2026) */
+.ese__de{margin-top:clamp(1.5rem,3.6vw,2.4rem);max-width:44ch;font-size:clamp(1.04rem,2.4vw,1.3rem);line-height:1.5;color:#C6CDD5;text-wrap:pretty}
+.ese__de strong{color:#fff;font-weight:600}
 @media(min-width:700px){.ese__tres{grid-template-columns:1fr 1fr;gap:14px}}
 @media(min-width:1040px){.ese__tres{grid-template-columns:repeat(4,1fr);gap:14px}}
 .tile{position:relative;overflow:hidden;border-radius:var(--r);aspect-ratio:4/3;margin:0;background:#07090B;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);isolation:isolate}
@@ -328,7 +332,7 @@ p{margin:0}
 .vmodal__x:hover{border-color:var(--muted-dim);background:rgba(255,255,255,.1)}
 
 /* ---------- caixas: vidro escuro com um fio de luz no alto ---------- */
-.stmt,.card,.prova,.gift,.depo,.notfor,.quem,.result__sum,.result__porta,.person__photo,.tslot,.prod,.tool,.lic__caixa,.num,.ganho{
+.stmt,.card,.prova,.gift,.depo,.notfor,.quem,.result__sum,.result__porta,.person__photo,.tslot,.prod,.tool,.lic__caixa,.num,.ganho,.papel{
   border:0;border-radius:var(--r);background:var(--vidro);box-shadow:var(--vidro-borda);
 }
 
@@ -396,6 +400,20 @@ p{margin:0}
 .prova a:hover{border-bottom-color:var(--luz-2)}
 .prova__nota{font-size:.82rem;color:var(--muted-dim);margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line-soft);line-height:1.55}
 
+/* ---------- quem paga, o que você faz, quem recebe (19/12/2026) ----------
+   A comissão vem das contas dos clientes, e dos clientes da equipe comercial; nunca
+   dar a entender que o ganho vem do consumo do próprio licenciado. */
+.head:has(+.papeis){margin-bottom:0}
+.papeis{display:grid;gap:12px;margin-top:clamp(1.7rem,4vw,2.6rem)}
+@media(min-width:820px){.papeis{grid-template-columns:repeat(3,1fr)}}
+.papel{padding:1.2rem 1.3rem 1.35rem;display:flex;flex-direction:column;gap:.6rem}
+.papel__q{font-family:var(--marca);font-size:.6rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#B9C4CF}
+.papel p{font-size:.95rem;line-height:1.5;color:var(--muted)}
+.papel p strong{display:block;font-family:var(--display);font-stretch:108%;font-size:1.14rem;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--text);margin-bottom:.35rem}
+.papel--ganho{background:linear-gradient(180deg,rgba(33,202,112,.085),rgba(255,255,255,.012) 78%);box-shadow:inset 0 0 0 1px rgba(63,224,138,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.papel--ganho .papel__q,.papel--ganho p strong{color:var(--credit-hi)}
+.papeis__nota{margin:1.1rem 0 clamp(2rem,4.6vw,3.2rem);font-size:1rem;color:var(--text);max-width:60ch}
+
 /* ---------- produtos ---------- */
 .prods{display:grid;gap:12px}
 @media(min-width:700px){.prods{grid-template-columns:1fr 1fr}}
@@ -408,6 +426,12 @@ p{margin:0}
 .prod__link{display:inline-block;margin-top:.5rem;color:var(--luz-2);font-weight:600;font-size:.9rem;text-decoration:none;border-bottom:1px solid rgba(190,216,255,.35);padding-bottom:1px;align-self:flex-start}
 .prod__link:hover{border-bottom-color:var(--luz-2)}
 .prod__nota{font-size:.82rem !important;color:var(--muted-dim) !important}
+.porque{margin-top:.25rem;display:grid;gap:.55rem}
+.porque__t{font-family:var(--marca);font-size:.56rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--luz-2)}
+.porque ul{list-style:none;margin:0;padding:0;display:grid;gap:.42rem}
+.porque li{position:relative;padding-left:1.45rem;font-size:.9rem;line-height:1.4;color:#DCE2E8}
+.porque li::before{content:"";position:absolute;left:0;top:.2em;width:.95rem;height:.95rem;border-radius:50%;background:rgba(190,216,255,.14);box-shadow:inset 0 0 0 1px rgba(190,216,255,.4)}
+.porque li::after{content:"";position:absolute;left:.3rem;top:.42em;width:.36rem;height:.2rem;border-left:1.5px solid var(--luz);border-bottom:1.5px solid var(--luz);transform:rotate(-45deg)}
 .prod--destaque{grid-column:1/-1;padding:clamp(1.5rem,3.4vw,2.2rem);
   background:linear-gradient(180deg,rgba(190,216,255,.09),rgba(255,255,255,.015) 70%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(190,216,255,.26),0 40px 110px -60px rgba(150,190,255,.6)}
@@ -497,7 +521,8 @@ p{margin:0}
 .rc__fio i::after{content:attr(data-m);font-family:var(--marca);font-size:.5rem;font-weight:600;line-height:1;color:#C9D4DF;transition:color .4s}
 .rc--semmes .rc__fio i::after{content:none}
 .rc__base{font-size:.82rem;color:var(--muted);line-height:1.3}
-.rc__ev{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
+.rc__ev{display:inline-flex;align-items:center;gap:.45em;min-width:0}
+.rc:not(.rc--grande) .rc__base{flex-wrap:nowrap}
 .rc__ev::before{content:"✓";display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;font-size:.74em;font-weight:700;color:#06090C;background:var(--luz-2);flex:none}
 .rc__n{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:baseline;gap:.32em}
 .rc__n b{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:1.3rem;line-height:1;color:var(--credit-hi);text-shadow:0 0 22px rgba(33,202,112,.3);font-variant-numeric:tabular-nums;display:inline-block;min-width:1.25em;text-align:right}
@@ -817,14 +842,15 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 <!-- E SE...: a pergunta, com quatro quadros que acendem quando chegam à tela -->
 <section class="ese" id="pergunta">
   <div class="wrap">
-    <h2 class="sr">E se você recebesse comissão quando pessoas e empresas pagam a conta de energia, celular, recarga de carro elétrico e seguro?</h2>
-    <p class="ese__pre reveal" aria-hidden="true">E se você recebesse <b>comissão</b> quando pessoas e empresas pagam a conta de</p>
+    <h2 class="sr">E se você recebesse comissão toda vez que os seus clientes pagam a conta de energia, celular, recarga de carro elétrico e seguro?</h2>
+    <p class="ese__pre reveal" aria-hidden="true">E se você recebesse <b>comissão</b> toda vez que os <strong>seus clientes</strong> pagam a conta de</p>
     <div class="ese__tres" aria-hidden="true">
       <figure class="tile" data-acende><img src="/media/home/energia.webp" alt="" width="1120" height="840" loading="lazy" decoding="async"><span class="tile__n">01</span><span class="tile__t">energia,</span></figure>
       <figure class="tile" data-acende><img src="/media/home/celular.webp" alt="" width="1120" height="840" loading="lazy" decoding="async"><span class="tile__n">02</span><span class="tile__t">celular,</span></figure>
       <figure class="tile" data-acende><img src="/media/home/recarga.webp" alt="" width="1120" height="840" loading="lazy" decoding="async"><span class="tile__n">03</span><span class="tile__t tile__t--longo">recarga de <br>carro elétrico</span></figure>
       <figure class="tile" data-acende><img src="/media/home/seguro.webp" alt="" width="1120" height="840" loading="lazy" decoding="async"><span class="tile__n">04</span><span class="tile__t">e seguro?</span></figure>
     </div>
+    <p class="ese__de reveal">A comissão não vem do que você consome. Vem do que os <strong>seus clientes</strong>, e os clientes da <strong>equipe comercial</strong> que você construir, já pagam todo mês: quase sempre, a outro fornecedor.</p>
   </div>
 </section>
 
@@ -853,8 +879,15 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="head reveal">
       <p class="eyebrow">O ecossistema</p>
       <h2>Você não estará trabalhando com apenas uma solução.</h2>
-      <p class="lede">São contas que pessoas e empresas já pagam todo mês, e agora também a recarga do carro elétrico. Você faz o cadastro uma vez e o ecossistema cresce conforme a iGreen lança novos serviços.</p>
+      <p class="lede">O seu trabalho é levar estas soluções a clientes. Quase todos já pagam por energia, celular e seguro todo mês, só que a outro fornecedor. Quando passam a pagar pela iGreen, a comissão vem para você, e se repete.</p>
     </div>
+
+    <div class="papeis reveal">
+      <div class="papel"><span class="papel__q">Quem paga</span><p><strong>O cliente.</strong> É a conta que ele já tinha, agora com desconto ou com mais vantagens.</p></div>
+      <div class="papel"><span class="papel__q">O que você faz</span><p><strong>Apresenta, cadastra e acompanha.</strong> Você leva o benefício até o cliente.</p></div>
+      <div class="papel papel--ganho"><span class="papel__q">Quem recebe</span><p><strong>Você, a cada conta paga.</strong> Pelos seus clientes e pelos clientes da equipe comercial que você construir.</p></div>
+    </div>
+    <p class="papeis__nota reveal">A sua comissão não depende do seu consumo: ela vem das contas dos clientes.</p>
 
     <div class="prods reveal">
       <div class="prod prod--recarga">
@@ -865,45 +898,45 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <div class="prod__corpo">
           <div class="prod__topo"><span class="prod__id">RECARGA DE CARRO ELÉTRICO</span><span class="prod__novo">Em destaque</span></div>
           <h3>Você vende o eletroposto uma vez. <em>A comissão volta a cada recarga.</em></h3>
-          <p>Hotel, condomínio, mercado, estacionamento, posto de combustível: cada carro que carrega no <strong>eletroposto que você vendeu</strong> gera uma nova comissão para você. Hoje, amanhã e no mês que vem. E você também recebe pelas recargas do motorista que conectou, em qualquer eletroposto da rede.</p>
-          <div class="rc rc--grande rc--semmes" data-passo="300" aria-hidden="true"><div class="rc__top"><b>1 eletroposto vendido</b><span>comissão a cada recarga</span></div><div class="rc__placar"><span class="rc__n"><b>24</b> <span class="rc__un">comissões</span></span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">recarga paga</span><span class="rc__dn">e de novo na próxima</span></div></div>
-          <p class="sr">Um eletroposto vendido: a comissão se repete a cada recarga paga.</p>
+          <p>Hotel, condomínio, mercado, estacionamento, posto de combustível: cada motorista que paga uma recarga no <strong>eletroposto que você vendeu</strong> gera uma nova comissão para você. Hoje, amanhã e no mês que vem. E você também recebe pelas recargas do motorista que conectou, em qualquer eletroposto da rede.</p>
+          <div class="rc rc--grande rc--semmes" data-passo="300" aria-hidden="true"><div class="rc__top"><b>1 eletroposto vendido</b><span>comissão a cada recarga</span></div><div class="rc__placar"><span class="rc__n"><b>24</b> <span class="rc__un">comissões</span></span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">um motorista paga a recarga</span><span class="rc__dn">e de novo na próxima</span></div></div>
+          <p class="sr">Um eletroposto vendido: a comissão se repete a cada recarga que um motorista paga.</p>
           <a class="prod__link" href="#mobilidade" data-ev="eco_mobilidade">Ver os percentuais, os modelos e os números da mobilidade ↓</a>
         </div>
       </div>
       <div class="prod">
         <span class="prod__id">ENERGIA</span>
         <h3>Assinatura de energia mais barata</h3>
-        <p>O cliente elegível passa a pagar menos na conta de luz, todo mês, sem obra e sem instalar nada no imóvel. É um cadastro: a economia chega na fatura.</p>
-        <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Elegibilidade conforme distribuidora</span></div>
+        <p><strong>Para o cliente é gratuito.</strong> Ele não paga nada para aderir, não faz obra e não instala nada no imóvel: só passa a pagar menos na conta de luz, todo mês. Você faz o cadastro dele e a economia chega na fatura.</p>
+        <div class="prod__chips"><span class="chip chip--dest">Gratuito para o cliente</span><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Elegibilidade conforme distribuidora</span></div>
         <a class="prod__link" href="https://descontoporassinatura.com.br/?utm_source=anovaprofissao&amp;utm_medium=site" target="_blank" rel="noopener" data-ev="eco_desconto">Veja o site onde o cliente simula o desconto →</a>
-        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">conta de luz paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
-        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada conta de luz paga pelo cliente.</p>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cliente</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ele paga a conta de luz</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cliente cadastrado: a comissão se repete todo mês, a cada conta de luz que ele paga.</p>
       </div>
       <div class="prod">
         <span class="prod__id">CELULAR</span>
         <h3>iGreen Telecom <span class="prod__sub">(operadora móvel)</span></h3>
-        <p>A operadora de celular do ecossistema. O cliente troca de operadora, ou pede uma linha nova, e passa a pagar a conta do celular dentro da mesma carteira.</p>
-        <div class="prod__chips"><span class="chip">GB que acumulam</span><span class="chip">Planos flexíveis</span><span class="chip">Atendimento 24h pelo WhatsApp</span></div>
-        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">conta do celular paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
-        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada conta do celular paga pelo cliente.</p>
+        <p>A operadora de celular do ecossistema. O cliente traz o número que já tem, ou pede uma linha nova, e passa a pagar à iGreen a conta que hoje paga a outra operadora.</p>
+        <div class="porque"><span class="porque__t">Por que o cliente escolhe</span><ul><li>GB que acumulam de um mês para o outro</li><li>Planos flexíveis</li><li>Descontos em mais de 30 mil parceiros, pelo iGreen Club</li><li>Link de indicação para zerar a fatura</li><li>Atendimento 24h pelo WhatsApp</li></ul></div>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cliente</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ele paga o celular</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cliente cadastrado: a comissão se repete todo mês, a cada conta do celular que ele paga.</p>
       </div>
       <div class="prod">
         <span class="prod__id">SEGURO</span>
         <h3>Seguro automotivo mensal</h3>
-        <p>Seguro de carro e moto pago por mês, com contratação digital, para veículos elegíveis. É o produto que deixa mais evidente que a profissão não gira só em torno de energia.</p>
-        <div class="prod__chips"><span class="chip">Carros</span><span class="chip">Motos</span><span class="chip">Contratação digital</span></div>
+        <p>Seguro de carro e moto pago por mês, com contratação digital, para veículos elegíveis. Para muito cliente é a mensalidade que ele já paga a outra seguradora; para outros, o seguro que ainda não conseguiu ter.</p>
+        <div class="porque"><span class="porque__t">Por que o cliente escolhe</span><ul><li>Mensal, sem fidelidade</li><li>Qualquer pessoa habilitada pode dirigir</li><li>Sem consulta a SPC e Serasa</li><li>Mensalidade no boleto ou no cartão, sem tomar o limite</li><li>Assistência 24h, conforme o plano</li></ul></div>
         <p class="prod__nota">Coberturas, valores, assistências e elegibilidade variam conforme o plano contratado, análise, aceitação e condições vigentes.</p>
-        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">mensalidade paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
-        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada mensalidade do seguro paga pelo cliente.</p>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cliente</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ele paga o seguro</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Um cliente cadastrado: a comissão se repete todo mês, a cada mensalidade do seguro que ele paga.</p>
       </div>
       <div class="prod">
         <span class="prod__id">EMPRESAS</span>
         <h3>Mercado Livre de Energia</h3>
         <p>Para empresas de maior consumo, que podem escolher de quem comprar a energia. Você apresenta a empresa; a análise define as condições.</p>
         <div class="prod__chips"><span class="chip">Empresas</span><span class="chip">Maior consumo</span><span class="chip">Condições conforme análise</span></div>
-        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cadastro</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">fatura da empresa paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
-        <p class="sr">Um cadastro: a comissão se repete todo mês, a cada fatura de energia paga pela empresa.</p>
+        <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 empresa</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ela paga a energia</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <p class="sr">Uma empresa cadastrada: a comissão se repete todo mês, a cada fatura de energia que ela paga.</p>
       </div>
       <div class="prod prod--solar">
         <span class="prod__id">SOLAR</span>
@@ -914,7 +947,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <div class="prod">
         <span class="prod__id">CLUB</span>
         <h3>iGreen Club</h3>
-        <p>O clube de benefícios <strong>não é de onde vem a sua renda</strong>. É o que você entrega, sem custo, a todo cliente de energia, celular e seguro: descontos e vantagens numa rede de empresas credenciadas.</p>
+        <p>O clube de benefícios <strong>não é de onde vem a sua renda</strong>. É o que o seu cliente de energia, celular e seguro <strong>ganha de graça</strong>: um aplicativo com descontos em mais de 30 mil empresas parceiras, de farmácias a cinemas e lojas.</p>
+        <div class="prod__chips"><span class="chip chip--dest">Gratuito para o cliente</span></div>
         <p class="prod__nota">Pode ser comercializado avulso a um cliente final, por R$ 19,90 mensais conforme condições vigentes — mas esse é o último recurso.</p>
       </div>
     </div>
@@ -959,7 +993,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <h3>Em cada recarga</h3>
         <p class="ganho__n">2% <i>+</i> 2%</p>
         <p><strong>2%</strong> de cada recarga feita no eletroposto que você vendeu e <strong>2%</strong> de cada recarga do motorista que você conectou, em qualquer eletroposto da rede.</p>
-        <div class="rc rc--semmes" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>recarga após recarga</span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">recarga paga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
+        <div class="rc rc--semmes" aria-hidden="true"><div class="rc__top"><b>1 venda</b><span>recarga após recarga</span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">um motorista paga a recarga</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
         <p class="sr">Uma venda de eletroposto: a comissão se repete a cada recarga paga.</p>
         <p class="ganho__ex">Numa recarga de R$ 100, são <strong>R$ 2 para você</strong>. E de novo na próxima.</p>
       </div>
@@ -992,7 +1026,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <div class="stmt">
           <div class="stmt__top"><span class="stmt__title">De onde vem a <b>atividade comercial</b></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">1</span><span class="row__name">Existe uma empresa<small>iGreen Energy</small></span></div>
-          <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">2</span><span class="row__name">Que oferece produtos e serviços<small>Energia, telecom, seguros, energia solar</small></span></div>
+          <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">2</span><span class="row__name">Que oferece produtos e serviços<small>Energia, celular, seguro, recarga de carro elétrico, energia solar</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">3</span><span class="row__name">Contratados por clientes reais<small>Consumidores e empresas</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">4</span><span class="row__name">O licenciado faz a atividade comercial<small>Prospecta, apresenta, acompanha</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">5</span><span class="row__name">E é remunerado conforme as regras vigentes<small>Sobre produtos e serviços comercializados</small></span></div>
@@ -1000,7 +1034,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       </div>
 
       <div class="prose reveal">
-        <p>A resposta honesta começa reconhecendo de onde vem o dinheiro: <strong>existe comercialização de produtos e serviços para clientes finais</strong>. Pessoas e empresas contratam energia, telefonia, seguro, energia solar — e pagam por isso porque usam.</p>
+        <p>A resposta honesta começa reconhecendo de onde vem o dinheiro: <strong>existe comercialização de produtos e serviços para clientes finais</strong>. Pessoas e empresas contratam energia, telefonia, seguro, energia solar — e pagam por isso porque usam. Quem paga é o cliente final: o licenciado é remunerado por atender esse cliente, não por consumir.</p>
         <p>Alguns licenciados focam exclusivamente em atender clientes. Outros, além disso, também desenvolvem organizações comerciais. As duas coisas existem e nenhuma delas precisa ser escondida.</p>
         <p>O que eu sugiro é simples: <strong>entenda o modelo inteiro antes de decidir</strong>. Veja os produtos, entenda quem paga, entenda como se é remunerado, e só então avalie se faz sentido para você.</p>
         <div class="btn-row" style="margin-top:.6rem">
@@ -1243,12 +1277,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     </div>
     <div class="faq reveal">
       <details><summary>O que faz um licenciado iGreen?</summary><div>Atua comercialmente identificando pessoas e empresas que podem se beneficiar das soluções do ecossistema — energia, recarga de veículos elétricos, telecom, seguros, energia solar e soluções empresariais — apresentando essas soluções e acompanhando os clientes ao longo do relacionamento.</div></details>
+      <details><summary>Preciso contratar os serviços para ganhar comissão?</summary><div>Não. A comissão não depende do seu consumo. Ela vem das contas que os seus clientes pagam todo mês por energia, celular, seguro e recarga de carro elétrico, e das contas dos clientes atendidos pela equipe comercial que você vier a construir.<br><br>São serviços que quase todo mundo já usa: a diferença é que hoje o cliente paga a outro fornecedor.</div></details>
+      <details><summary>O cliente paga alguma coisa para ter o desconto na conta de luz?</summary><div>Não. A assinatura de energia é gratuita para o cliente: ele não paga adesão, não faz obra e não instala nada no imóvel. Só passa a pagar menos na conta de luz, conforme a elegibilidade na distribuidora dele. O iGreen Club, o aplicativo de descontos, também vem de graça para o cliente de energia, celular e seguro.</div></details>
       <details><summary>Preciso entender de energia?</summary><div>Não para começar. O conhecimento técnico necessário é aprendido nos treinamentos. O que ajuda de verdade é disposição para aprender e para conversar com pessoas.</div></details>
       <details><summary>Preciso saber vender?</summary><div>Não é pré-requisito, mas é a habilidade central da atividade. Quem nunca vendeu começa aprendendo; quem já vende costuma avançar mais rápido no início.</div></details>
       <details><summary>Preciso trabalhar exclusivamente com isso?</summary><div>Não. Muita gente começa conciliando com outra atividade e define depois quanto tempo quer dedicar.</div></details>
       <details><summary>Preciso recrutar pessoas?</summary><div>Não. É possível atuar apenas fazendo clientes. Desenvolver outros licenciados é um caminho adicional para quem quiser, não uma obrigação.</div></details>
       <details><summary>Existe salário ou renda garantida?</summary><div>Não. Não existe salário, piso nem renda garantida. A remuneração vem da atividade comercial realizada, conforme as regras vigentes do plano comercial.</div></details>
-      <details><summary>Como funciona a remuneração?</summary><div>A remuneração está ligada aos produtos e serviços comercializados e às regras vigentes da iGreen Energy, que incluem percentuais, qualificações e critérios específicos por produto. Esses números são definidos pela empresa e podem mudar — na nossa conversa eu apresento as condições vigentes no momento.</div></details>
+      <details><summary>Como funciona a remuneração?</summary><div>Ela vem das contas pagas pelos clientes que você atende e pelos clientes da equipe comercial que você vier a construir, não do seu consumo. A remuneração está ligada aos produtos e serviços comercializados e às regras vigentes da iGreen Energy, que incluem percentuais, qualificações e critérios específicos por produto. Esses números são definidos pela empresa e podem mudar — na nossa conversa eu apresento as condições vigentes no momento.</div></details>
       <details><summary>Quanto custa começar?</summary><div>A licença Connect Full — a que dá acesso a energia, telecom, seguros e à Conexão Mob, de eletropostos — custa <strong>R$ 1.997 por ano, à vista, ou 12 parcelas de R$ 197,41 no cartão</strong>.<br><br>Vale olhar esse número ao lado do que ele substitui. Abrir um negócio com ponto comercial costuma envolver aluguel, luvas, reforma, estoque, funcionário e capital de giro — dezenas de milhares de reais antes do primeiro cliente, e contas que continuam chegando mesmo nos meses em que não se vende nada. Aqui não existe ponto, não existe estoque e não existe folha de pagamento. O custo é o da licença, e o que você constrói com ela é uma carteira de clientes.<br><br>Isso não faz de R$ 1.997 um valor pequeno, e não é dinheiro que se coloca sem pensar. Mas é uma ordem de grandeza bem diferente da de montar qualquer negócio próprio — e essa é a comparação honesta a se fazer.<br><br>Valores, formas de pagamento e o que está incluso são definidos pela iGreen Energy e podem mudar. Confirmo as condições vigentes na nossa conversa.</div></details>
       <details><summary>Preciso abrir empresa?</summary><div>Depende do seu caso e do volume da sua atuação. É um ponto que vale conversar considerando sua situação específica.</div></details>
       <details><summary>Posso atuar de qualquer cidade?</summary><div>A atuação comercial pode ser desenvolvida remotamente e presencialmente. A elegibilidade de alguns produtos, porém, depende da distribuidora de energia e da região do cliente.</div></details>
@@ -1270,7 +1306,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="reveal" style="display:flex;flex-direction:column;align-items:center">
       <p class="eyebrow">Último ponto</p>
       <h2>Talvez você não esteja procurando outro emprego. Talvez esteja procurando uma nova profissão.</h2>
-      <p class="lede" style="margin-top:1.5rem">Uma atividade onde você aprende a identificar oportunidades em serviços que pessoas e empresas já utilizam todos os meses.</p>
+      <p class="lede" style="margin-top:1.5rem">Uma atividade em que você leva a clientes os serviços que eles já usam e já pagam todos os meses, e recebe comissão a cada conta paga.</p>
       <div class="stack">
         <span>Energia</span><span>Celular</span><span>Recarga de carro elétrico</span><span>Seguro</span><span>Energia solar</span><span>Soluções empresariais</span>
       </div>
