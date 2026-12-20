@@ -146,7 +146,8 @@ p{margin:0}
 .nav__links{display:none;gap:1.5rem;align-items:center}
 .nav__links a{color:var(--muted);text-decoration:none;font-size:.88rem;white-space:nowrap;transition:color .16s}
 .nav__links a:hover{color:var(--text)}
-@media(min-width:1040px){.nav__links{display:flex}}
+@media(min-width:1100px){.nav__links{display:flex;gap:1.05rem}}
+@media(min-width:1180px){.nav__links{gap:1.5rem}}
 
 /* ---------- topo: a cena dos faróis ----------
    Um trilho alto com a cena presa na tela. O script lê quanto do trilho já passou (0 a 1) e
@@ -254,6 +255,68 @@ p{margin:0}
   .hero__trilho{height:auto}
   .cena,.js .cena{position:relative;--se:40%;--sd:40%;--on:1;--alto:.7;--m:1;--f1:1;--f2:1;--role:0;--zoom:1.04}
   .js .cena__role{display:none}
+}
+
+/* ---------- liderança: a equipe comercial em órbita, sem teto (19/12/2026) ----------
+   Você no centro; 1ª órbita, os seus clientes; 2ª, os licenciados da sua equipe, cada um
+   com os próprios clientes; 3ª, a equipe deles, que some no escuro (sem limite). Em órbita
+   de propósito: nada de desenho de cima para baixo em triângulo. Verde só nas fichas de
+   comissão, na contagem e no "ganhos ilimitados". A animação é do script "liderança"; sem
+   ele (ou com movimento reduzido) fica o desenho parado, com tudo à mostra. */
+.lid__topo{display:grid;gap:clamp(1.5rem,4vw,2.4rem)}
+.lid .head{margin-bottom:0}
+.lid h2 em{font-style:normal;color:var(--luz);text-shadow:0 0 28px var(--luz-halo)}
+.orb{position:relative;width:100%;max-width:540px;margin-inline:auto;min-width:0}
+.orb__svg{display:block;width:calc(100% + 28px);max-width:none;margin-inline:-14px;height:auto;
+  -webkit-mask-image:radial-gradient(circle closest-side,#000 84%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 84%,transparent 100%)}
+.orb__anel{fill:none;stroke:rgba(190,216,255,.18);stroke-width:1}
+.orb__anel--3{stroke-dasharray:2 5}
+.orb__anel--4{stroke-dasharray:1 7;stroke:rgba(190,216,255,.15)}
+.orb__o,.orb__anel{transition:opacity 1.1s var(--ease-suave)}
+.orb__o--3{opacity:.8}
+.orb__o--4{opacity:.6}
+.cli{fill:#DCE9FF;transition:fill .3s,transform .3s var(--ease-suave);transform-box:fill-box;transform-origin:center}
+.cli--m{fill:rgba(214,229,255,.74)}
+.cli.pago{fill:var(--credit-hi);transform:scale(1.8)}
+.lic__halo{fill:rgba(170,205,255,.22);opacity:0;transition:opacity .3s}
+.lic__c{fill:#07090C;stroke:var(--luz-2);stroke-width:1.6;transition:stroke .3s}
+.lic__p{fill:var(--luz)}
+.recebe .lic__halo{opacity:1}
+.recebe .lic__c{stroke:#fff}
+.orb__eu-halo{fill:url(#orbHalo)}
+.orb__eu-c{fill:#0A0D11;stroke:var(--luz);stroke-width:1.8}
+.orb__eu text{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:13.5px;letter-spacing:.12em;fill:#fff;text-anchor:middle}
+.orb__onda{fill:none;stroke:var(--credit-hi);stroke-width:1.8;opacity:0;transform-box:fill-box;transform-origin:center}
+.ficha__g{fill:rgba(63,224,138,.26)}
+.ficha__c{fill:var(--credit-hi)}
+/* entrada em etapas: primeiro os clientes, depois a equipe, depois a equipe da equipe */
+.orb--vivo:not(.orb--e2) .orb__o--2,.orb--vivo:not(.orb--e2) .orb__anel--2,
+.orb--vivo:not(.orb--e3) .orb__o--3,.orb--vivo:not(.orb--e3) .orb__anel--3,
+.orb--vivo:not(.orb--e3) .orb__o--4,.orb--vivo:not(.orb--e3) .orb__anel--4{opacity:0}
+.orb__placar{display:none}
+.orb--vivo .orb__placar{display:flex;align-items:baseline;justify-content:center;gap:.65rem;flex-wrap:wrap;margin-top:.1rem;font-size:.95rem;color:var(--muted);line-height:1.3}
+.orb__placar b{font-family:var(--display);font-stretch:122%;font-weight:800;font-size:clamp(2.3rem,9.4vw,3.1rem);line-height:1;letter-spacing:-.02em;color:var(--credit-hi);
+  text-shadow:0 0 34px rgba(33,202,112,.34);font-variant-numeric:tabular-nums;display:inline-block;min-width:1.3em;text-align:right}
+.orb__leg{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;gap:.6rem}
+.orb__leg li{display:grid;grid-template-columns:20px 1fr;align-items:center;column-gap:.75rem;font-size:.93rem;color:var(--muted);line-height:1.4;transition:opacity .9s}
+.orb__leg b{color:var(--text);font-weight:600}
+.lg{justify-self:center;display:block;border-radius:50%}
+.lg--cli{width:9px;height:9px;background:#DCE9FF}
+.lg--lic{width:16px;height:16px;border:1.6px solid var(--luz-2);background:radial-gradient(circle,var(--luz) 0 2.2px,transparent 3px)}
+.lg--mais{width:16px;height:16px;border:1.4px dashed rgba(190,216,255,.62)}
+.orb--vivo:not(.orb--e2) .orb__leg li:nth-child(2),.orb--vivo:not(.orb--e3) .orb__leg li:nth-child(3){opacity:.3}
+.teto{padding:clamp(1.35rem,3.2vw,1.9rem);display:flex;flex-direction:column;gap:.6rem;border-radius:var(--r);
+  background:linear-gradient(180deg,rgba(33,202,112,.09),rgba(255,255,255,.012) 78%);box-shadow:inset 0 0 0 1px rgba(63,224,138,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.teto__q{font-family:var(--marca);font-size:.6rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--credit-hi)}
+.teto__n{font-family:var(--display);font-stretch:122%;font-weight:800;font-size:clamp(2.3rem,10.6vw,3.5rem);line-height:.98;letter-spacing:-.03em;color:var(--credit-hi);
+  text-shadow:0 0 40px rgba(33,202,112,.32);text-wrap:balance}
+.teto p:last-child{font-size:1rem;color:var(--muted);line-height:1.55}
+@media(min-width:900px){
+  .lid__topo{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-areas:"head orb" "teto orb";column-gap:clamp(2rem,5vw,4.5rem);row-gap:1.8rem}
+  .lid .head{grid-area:head;align-self:end}
+  .orb{grid-area:orb;align-self:center}
+  .orb__svg{width:100%;margin-inline:0}
+  .teto{grid-area:teto;align-self:start}
 }
 
 /* ---------- "E se...": quatro quadros que acendem quando chegam à tela ---------- */
@@ -839,6 +902,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="nav__links">
       <a href="#video">O vídeo</a>
       <a href="#ecossistema">Ecossistema</a>
+      <a href="#lideranca">Liderança</a>
       <a href="#piramide">Isso é pirâmide?</a>
       <a href="#jimmy">Quem acompanha</a>
       <a href="#licenca">A licença</a>
@@ -1049,6 +1113,138 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
     <p class="mob__nota reveal">Percentuais do Manual de Negócio vigente, para licenciado com a qualificação PRO ativa no mês; a comissão das recargas exige ao menos um eletroposto ativo como direto. Não é promessa de ganho: o resultado depende das suas vendas e do uso de cada eletroposto. Carros por dia é o limite do equipamento, não a procura esperada. Modelos, prazos e condições comerciais variam conforme o projeto e a análise técnica do local.</p>
     <a class="prod__link reveal" href="https://querovendercarregador.com.br/?utm_source=anovaprofissao&amp;utm_medium=site" target="_blank" rel="noopener" data-ev="eco_integradores">Já trabalha com energia solar? Veja como vender carregador de carro elétrico →</a>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- LIDERANÇA (19/12/2026): ser líder de uma equipe comercial própria, sem teto de ganho.
+     O desenho é em órbitas de propósito: nada de cima para baixo em triângulo. -->
+<section id="lideranca" class="lid">
+  <div class="wrap">
+    <div class="lid__topo">
+      <div class="head reveal">
+        <p class="eyebrow">Liderança</p>
+        <h2>Você pode liderar a sua <em>própria equipe comercial</em>.</h2>
+        <p class="lede">Além de atender os seus clientes, você pode formar outros licenciados. Cada um atende os próprios clientes e, a cada conta paga por eles, você também recebe comissão.</p>
+      </div>
+
+      <div class="orb reveal" id="orb">
+        <svg class="orb__svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <defs><radialGradient id="orbHalo"><stop offset="0" stop-color="#BCD8FF" stop-opacity=".42"/><stop offset=".55" stop-color="#BCD8FF" stop-opacity=".1"/><stop offset="1" stop-color="#BCD8FF" stop-opacity="0"/></radialGradient></defs>
+          <circle class="orb__anel orb__anel--1" cx="200" cy="200" r="64"/>
+          <circle class="orb__anel orb__anel--2" cx="200" cy="200" r="122"/>
+          <circle class="orb__anel orb__anel--3" cx="200" cy="200" r="170"/>
+          <circle class="orb__anel orb__anel--4" cx="200" cy="200" r="196"/>
+          <g class="orb__o orb__o--1" data-r="64" data-w="5.2">
+            <circle class="cli orb__no" data-a="14" cx="262.1" cy="215.5" r="4.7"/>
+            <circle class="cli orb__no" data-a="86" cx="204.5" cy="263.8" r="4.7"/>
+            <circle class="cli orb__no" data-a="158" cx="140.7" cy="224" r="4.7"/>
+            <circle class="cli orb__no" data-a="230" cx="158.9" cy="151" r="4.7"/>
+            <circle class="cli orb__no" data-a="302" cx="233.9" cy="145.7" r="4.7"/>
+          </g>
+          <g class="orb__o orb__o--2" data-r="122" data-w="-3.4" data-ws="26">
+            <g class="lic orb__no" data-a="40" transform="translate(293.5 278.4)">
+              <circle class="lic__halo" r="15"/><circle class="lic__c" r="8.6"/><circle class="lic__p" r="2.5"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="19" data-b="0" cx="19" cy="0" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="120" cx="-9.5" cy="16.5" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="240" cx="-9.5" cy="-16.5" r="2.8"/></g>
+            </g>
+            <g class="lic orb__no" data-a="112" transform="translate(154.3 313.1)">
+              <circle class="lic__halo" r="15"/><circle class="lic__c" r="8.6"/><circle class="lic__p" r="2.5"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="19" data-b="47" cx="13" cy="13.9" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="167" cx="-18.5" cy="4.3" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="287" cx="5.6" cy="-18.2" r="2.8"/></g>
+            </g>
+            <g class="lic orb__no" data-a="184" transform="translate(78.3 191.5)">
+              <circle class="lic__halo" r="15"/><circle class="lic__c" r="8.6"/><circle class="lic__p" r="2.5"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="19" data-b="94" cx="-1.3" cy="19" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="214" cx="-15.8" cy="-10.6" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="334" cx="17.1" cy="-8.3" r="2.8"/></g>
+            </g>
+            <g class="lic orb__no" data-a="256" transform="translate(170.5 81.6)">
+              <circle class="lic__halo" r="15"/><circle class="lic__c" r="8.6"/><circle class="lic__p" r="2.5"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="19" data-b="141" cx="-14.8" cy="12" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="261" cx="-3" cy="-18.8" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="21" cx="17.7" cy="6.8" r="2.8"/></g>
+            </g>
+            <g class="lic orb__no" data-a="328" transform="translate(303.5 135.3)">
+              <circle class="lic__halo" r="15"/><circle class="lic__c" r="8.6"/><circle class="lic__p" r="2.5"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="19" data-b="188" cx="-18.8" cy="-2.6" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="308" cx="11.7" cy="-15" r="2.8"/><circle class="cli cli--m" data-rs="19" data-b="68" cx="7.1" cy="17.6" r="2.8"/></g>
+            </g>
+          </g>
+          <g class="orb__o orb__o--3" data-r="170" data-w="2.3" data-ws="34">
+            <g class="lic orb__no" data-a="8" transform="translate(368.3 223.7)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="0" cx="13" cy="0" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="180" cx="-13" cy="0" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="48" transform="translate(313.8 326.3)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="47" cx="8.9" cy="9.5" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="227" cx="-8.9" cy="-9.5" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="88" transform="translate(205.9 369.9)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="94" cx="-0.9" cy="13" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="274" cx="0.9" cy="-13" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="128" transform="translate(95.3 334)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="141" cx="-10.1" cy="8.2" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="321" cx="10.1" cy="-8.2" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="168" transform="translate(33.7 235.3)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="188" cx="-12.9" cy="-1.8" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="8" cx="12.9" cy="1.8" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="208" transform="translate(49.9 120.2)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="235" cx="-7.5" cy="-10.6" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="55" cx="7.5" cy="10.6" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="248" transform="translate(136.3 42.4)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="282" cx="2.7" cy="-12.7" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="102" cx="-2.7" cy="12.7" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="288" transform="translate(252.5 38.3)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="329" cx="11.1" cy="-6.7" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="149" cx="-11.1" cy="6.7" r="2.3"/></g>
+            </g>
+            <g class="lic orb__no" data-a="328" transform="translate(344.2 109.9)">
+              <circle class="lic__halo" r="11"/><circle class="lic__c" r="6"/><circle class="lic__p" r="1.8"/>
+              <g class="orb__s"><circle class="cli cli--m" data-rs="13" data-b="16" cx="12.5" cy="3.6" r="2.3"/><circle class="cli cli--m" data-rs="13" data-b="196" cx="-12.5" cy="-3.6" r="2.3"/></g>
+            </g>
+          </g>
+          <g class="orb__o orb__o--4" data-r="196" data-w="-1.4">
+            <circle class="lic__p" cx="394.9" cy="220.5" r="2"/>
+            <circle class="lic__p" cx="366.7" cy="303" r="2"/>
+            <circle class="lic__p" cx="305.5" cy="365.2" r="2"/>
+            <circle class="lic__p" cx="223.4" cy="394.6" r="2"/>
+            <circle class="lic__p" cx="136.7" cy="385.5" r="2"/>
+            <circle class="lic__p" cx="62.4" cy="339.6" r="2"/>
+            <circle class="lic__p" cx="15.5" cy="266.1" r="2"/>
+            <circle class="lic__p" cx="5.1" cy="179.5" r="2"/>
+            <circle class="lic__p" cx="33.3" cy="97" r="2"/>
+            <circle class="lic__p" cx="94.5" cy="34.8" r="2"/>
+            <circle class="lic__p" cx="176.6" cy="5.4" r="2"/>
+            <circle class="lic__p" cx="263.3" cy="14.5" r="2"/>
+            <circle class="lic__p" cx="337.6" cy="60.4" r="2"/>
+            <circle class="lic__p" cx="384.5" cy="133.9" r="2"/>
+          </g>
+          <g class="orb__fichas"></g>
+          <g class="orb__eu"><circle class="orb__eu-halo" cx="200" cy="200" r="58"/><circle class="orb__onda" cx="200" cy="200" r="31"/><circle class="orb__eu-c" cx="200" cy="200" r="31"/><text x="200" y="204.8">VOCÊ</text></g>
+        </svg>
+        <p class="sr">Ilustração em órbitas: você no centro. Na primeira órbita, os seus clientes. Na segunda, os licenciados da sua equipe comercial, cada um com os próprios clientes. Na terceira, a equipe deles, e assim por diante, sem limite. Cada conta paga por um cliente gera uma comissão que chega até você.</p>
+        <p class="orb__placar" aria-hidden="true"><b>0</b><span>comissões chegando até você</span></p>
+        <ul class="orb__leg">
+          <li><i class="lg lg--cli" aria-hidden="true"></i><span><b>Seus clientes.</b> Pagam as contas deles e você recebe comissão.</span></li>
+          <li><i class="lg lg--lic" aria-hidden="true"></i><span><b>Sua equipe comercial.</b> Licenciados que você formou, cada um com os próprios clientes.</span></li>
+          <li><i class="lg lg--mais" aria-hidden="true"></i><span><b>A equipe deles.</b> E assim por diante, sem limite de profundidade.</span></li>
+        </ul>
+      </div>
+
+      <div class="teto reveal">
+        <span class="teto__q">Sem teto</span>
+        <p class="teto__n">Ganhos ilimitados</p>
+        <p>Não há limite de clientes, de pessoas na equipe nem de profundidade. O ganho acompanha as contas pagas: quanto mais clientes a sua equipe atende, mais comissões chegam até você.</p>
+      </div>
+    </div>
+
+    <div class="papeis lid__passos reveal">
+      <div class="papel"><span class="papel__q">Primeiro</span><p><strong>Atenda os seus clientes.</strong> A comissão chega a cada conta paga. É por aqui que todo mundo começa.</p></div>
+      <div class="papel"><span class="papel__q">Depois</span><p><strong>Forme a sua equipe comercial.</strong> Você apresenta a atividade, ensina e acompanha. Cada licenciado atende os próprios clientes.</p></div>
+      <div class="papel papel--ganho"><span class="papel__q">E então</span><p><strong>Lidere.</strong> A cada conta paga pelos clientes da equipe, você também recebe. E a equipe pode crescer sem limite.</p></div>
+    </div>
+
+    <p class="mob__nota reveal">Ilustração de como funciona. A remuneração pela equipe segue a sua qualificação no plano de carreira e as regras vigentes da iGreen Energy, que eu explico na conversa. Ilimitado quer dizer sem teto, não garantido: não é promessa de ganho, e o resultado depende do seu trabalho e do trabalho da equipe. Liderar é opcional: dá para atuar só com os seus clientes.</p>
   </div>
 </section>
 
@@ -1325,6 +1521,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <details><summary>Preciso saber vender?</summary><div>Não é pré-requisito, mas é a habilidade central da atividade. Quem nunca vendeu começa aprendendo; quem já vende costuma avançar mais rápido no início.</div></details>
       <details><summary>Preciso trabalhar exclusivamente com isso?</summary><div>Não. Muita gente começa conciliando com outra atividade e define depois quanto tempo quer dedicar.</div></details>
       <details><summary>Preciso recrutar pessoas?</summary><div>Não. É possível atuar apenas fazendo clientes. Desenvolver outros licenciados é um caminho adicional para quem quiser, não uma obrigação.</div></details>
+      <details><summary>Posso ter a minha própria equipe comercial?</summary><div>Pode. Além de atender os seus clientes, você pode formar e acompanhar outros licenciados e liderar a sua própria equipe comercial. Cada licenciado atende os próprios clientes e, a cada conta paga por eles, você também é remunerado, conforme a sua qualificação e as regras vigentes do plano comercial. Não é obrigatório: é um caminho para quem quer liderar.</div></details>
+      <details><summary>Existe limite para os ganhos?</summary><div>Não existe teto. Não há limite de clientes, de pessoas na equipe nem de profundidade, então os ganhos são ilimitados: eles acompanham as contas pagas pelos seus clientes e pelos clientes da sua equipe comercial. Ilimitado não quer dizer garantido: não existe renda garantida, e o resultado depende do seu trabalho e do trabalho da equipe.</div></details>
       <details><summary>Existe salário ou renda garantida?</summary><div>Não. Não existe salário, piso nem renda garantida. A remuneração vem da atividade comercial realizada, conforme as regras vigentes do plano comercial.</div></details>
       <details><summary>Como funciona a remuneração?</summary><div>Ela vem das contas pagas pelos clientes que você atende e pelos clientes da equipe comercial que você vier a construir, não do seu consumo. A remuneração está ligada aos produtos e serviços comercializados e às regras vigentes da iGreen Energy, que incluem percentuais, qualificações e critérios específicos por produto. Esses números são definidos pela empresa e podem mudar — na nossa conversa eu apresento as condições vigentes no momento.</div></details>
       <details><summary>Quanto custa começar?</summary><div>A licença Connect Full — a que dá acesso a energia, telecom, seguros e à Conexão Mob, de eletropostos — custa <strong>R$ 1.997 por ano, à vista, ou 12 parcelas de R$ 197,41 no cartão</strong>.<br><br>Vale olhar esse número ao lado do que ele substitui. Abrir um negócio com ponto comercial costuma envolver aluguel, luvas, reforma, estoque, funcionário e capital de giro — dezenas de milhares de reais antes do primeiro cliente, e contas que continuam chegando mesmo nos meses em que não se vende nada. Aqui não existe ponto, não existe estoque e não existe folha de pagamento. O custo é o da licença, e o que você constrói com ela é uma carteira de clientes.<br><br>Isso não faz de R$ 1.997 um valor pequeno, e não é dinheiro que se coloca sem pensar. Mas é uma ordem de grandeza bem diferente da de montar qualquer negócio próprio — e essa é a comparação honesta a se fazer.<br><br>Valores, formas de pagamento e o que está incluso são definidos pela iGreen Energy e podem mudar. Confirmo as condições vigentes na nossa conversa.</div></details>
@@ -1348,7 +1546,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="reveal" style="display:flex;flex-direction:column;align-items:center">
       <p class="eyebrow">Último ponto</p>
       <h2>Talvez você não esteja procurando outro emprego. Talvez esteja procurando uma nova profissão.</h2>
-      <p class="lede" style="margin-top:1.5rem">Uma atividade em que você leva a clientes os serviços que eles já usam e já pagam todos os meses, e recebe comissão a cada conta paga.</p>
+      <p class="lede" style="margin-top:1.5rem">Uma atividade em que você leva a clientes os serviços que eles já usam e já pagam todos os meses, recebe comissão a cada conta paga e pode liderar a sua própria equipe comercial.</p>
       <div class="stack">
         <span>Energia</span><span>Celular</span><span>Recarga de carro elétrico</span><span>Seguro</span><span>Energia solar</span><span>Soluções empresariais</span>
       </div>
@@ -1382,6 +1580,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <div class="foot__links">
           <a href="#video">O vídeo de abertura</a>
           <a href="#ecossistema">Ecossistema</a>
+      <a href="#lideranca">Liderança</a>
           <a href="#piramide">Isso é pirâmide?</a>
           <a href="#licenca">O valor da licença</a>
           <a href="#nao-indicada">Para quem não é indicada</a>
@@ -2321,6 +2520,97 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       });
     }, {rootMargin: "0px 0px -22% 0px", threshold: .3});
     quadros.forEach(function(q){ io.observe(q); });
+  })();
+
+  /* ---- liderança (#orb): você no centro, clientes e equipe comercial em órbita ----
+     Cada conta paga solta uma ficha verde que viaja até o centro; quando o cliente é de alguém
+     da equipe, a ficha passa antes pelo licenciado dele, que também recebe. A contagem não
+     zera: é a ideia de "sem teto". As órbitas entram em etapas (clientes, equipe, equipe da
+     equipe). Roda só com o desenho na tela; sem IntersectionObserver ou com "reduzir
+     movimento", vale o desenho parado do HTML. */
+  (function(){
+    var orb = $("#orb");
+    if(!orb || reduce || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
+    var svg = $("svg", orb), camada = $(".orb__fichas", svg), onda = $(".orb__onda", svg), num = $(".orb__placar b", orb),
+        C = 200, RAD = Math.PI / 180, NS = "http://www.w3.org/2000/svg";
+    var orbitas = $$(".orb__o", svg).map(function(g, i){
+      return {g:g, i:i + 1, r:+g.getAttribute("data-r"), w:+g.getAttribute("data-w"), ws:+g.getAttribute("data-ws") || 0, ang:0, angS:0, sats:$$(".orb__s", g)};
+    });
+    // cada cliente sabe dizer onde está agora e, se for de alguém da equipe, onde está o licenciado dele
+    var clientes = [];
+    function noCentro(){ return [C, C]; }
+    orbitas.forEach(function(o){
+      $$(".orb__no", o.g).forEach(function(no){
+        var a = +no.getAttribute("data-a") * RAD, bx = o.r * Math.cos(a), by = o.r * Math.sin(a);
+        function gira(x, y){ var g = o.ang * RAD, c = Math.cos(g), s = Math.sin(g); return [C + x * c - y * s, C + x * s + y * c]; }
+        if(no.classList.contains("cli")){
+          clientes.push({el:no, o:o.i, pos:function(){ return gira(bx, by); }});
+          return;
+        }
+        var lic = function(){ return gira(bx, by); };
+        $$(".cli", no).forEach(function(c){
+          var rs = +c.getAttribute("data-rs"), b = +c.getAttribute("data-b") * RAD;
+          clientes.push({el:c, o:o.i, lic:lic, licEl:no, pos:function(){
+            var q = b + o.angS * RAD; return gira(bx + rs * Math.cos(q), by + rs * Math.sin(q));
+          }});
+        });
+      });
+    });
+    var fichas = [], total = 0, vida = 0, prox = .5, etapa = 1, antes = 0, raf = 0, naTela = false;
+    function suave(k){ return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+    function marca(el, cls, ms){ el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, ms); }
+    function paga(){
+      var ativos = clientes.filter(function(c){ return c.o <= etapa; });
+      // quanto mais longe, mais gente: a equipe pesa mais que a carteira própria
+      var c = ativos[Math.floor(Math.random() * ativos.length)];
+      if(!c || fichas.length > 9) return;
+      marca(c.el, "pago", 700);
+      var g = document.createElementNS(NS, "g"), halo = document.createElementNS(NS, "circle"), miolo = document.createElementNS(NS, "circle");
+      halo.setAttribute("class", "ficha__g"); halo.setAttribute("r", "7.5");
+      miolo.setAttribute("class", "ficha__c"); miolo.setAttribute("r", "3.3");
+      g.appendChild(halo); g.appendChild(miolo); camada.appendChild(g);
+      var trechos = c.lic ? [{de:c.pos, ate:c.lic, dur:.42, aoFim:function(){ marca(c.licEl, "recebe", 520); }}, {de:c.lic, ate:noCentro, dur:c.o === 2 ? .95 : 1.15}]
+                          : [{de:c.pos, ate:noCentro, dur:.9}];
+      fichas.push({g:g, trechos:trechos, k:0, t:0});
+    }
+    function chegou(){
+      total++;
+      num.textContent = total.toLocaleString("pt-BR");
+      if(num.animate) num.animate([{transform:"scale(1.16)"},{transform:"scale(1)"}], {duration:300, easing:"cubic-bezier(.22,1,.36,1)"});
+      if(onda.animate) onda.animate([{opacity:.9, transform:"scale(1)"},{opacity:0, transform:"scale(1.85)"}], {duration:720, easing:"ease-out"});
+    }
+    function quadro(agora){
+      raf = 0;
+      if(!naTela) return;
+      var dt = Math.min(.05, (agora - antes) / 1000); antes = agora; vida += dt;
+      if(etapa === 1 && vida > 1.8){ etapa = 2; orb.classList.add("orb--e2"); }
+      if(etapa === 2 && vida > 4){ etapa = 3; orb.classList.add("orb--e3"); }
+      orbitas.forEach(function(o){
+        o.ang += o.w * dt; o.angS += o.ws * dt;
+        o.g.setAttribute("transform", "rotate(" + o.ang.toFixed(2) + " 200 200)");
+        var s = "rotate(" + o.angS.toFixed(1) + ")";
+        for(var i = 0; i < o.sats.length; i++) o.sats[i].setAttribute("transform", s);
+      });
+      prox -= dt;
+      if(prox <= 0){ paga(); prox = etapa === 1 ? .78 : etapa === 2 ? .54 : .4; }
+      for(var i = fichas.length - 1; i >= 0; i--){
+        var f = fichas[i], tr = f.trechos[f.k];
+        f.t += dt;
+        var k = Math.min(1, f.t / tr.dur), e = suave(k), a = tr.de(), b = tr.ate();
+        f.g.setAttribute("transform", "translate(" + (a[0] + (b[0] - a[0]) * e).toFixed(1) + " " + (a[1] + (b[1] - a[1]) * e).toFixed(1) + ")");
+        if(k >= 1){
+          if(tr.aoFim) tr.aoFim();
+          f.k++; f.t = 0;
+          if(f.k >= f.trechos.length){ camada.removeChild(f.g); fichas.splice(i, 1); chegou(); }
+        }
+      }
+      raf = requestAnimationFrame(quadro);
+    }
+    orb.classList.add("orb--vivo");
+    new IntersectionObserver(function(en){
+      naTela = en[0].isIntersecting;
+      if(naTela && !raf){ antes = performance.now(); raf = requestAnimationFrame(quadro); }
+    }, {threshold: .12}).observe(svg);
   })();
 
   /* ---- recorrência (.rc): em cada produto, as contas pagas acendem uma a uma ----

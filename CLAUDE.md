@@ -703,7 +703,7 @@ Profissão") e quer saber que profissão é essa. A home antiga "entrava com tud
 da hora" e não gerava curiosidade. A nova abre no escuro e só explica depois do play.
 
 **Ordem da página:** hero (faróis) → `#pergunta` (quatro quadros) → `#video` ("Dê o
-play.") → `#ecossistema` (abre com o cartão grande da recarga) → `#mobilidade` → `#piramide` →
+play.") → `#ecossistema` (abre com o cartão grande da recarga) → `#mobilidade` → `#lideranca` → `#piramide` →
 `#jimmy` (com `#ferramentas`) → `#licenca` → `#apresentacao` → `#avaliacao` (quiz +
 "para quem não é indicada") → `#depoimentos` → `#perguntas` → fechamento → rodapé.
 Saíram as seções `#atividade`, `#formas`, `#clientes` e `#depois` e a prova das 6.900
@@ -821,6 +821,28 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
   "comissão"; a nota da seção diz que é ilustração, não promessa de ganho. Sem
   JavaScript ou com "reduzir movimento" fica o quadro final (tudo aceso). Roda só
   com o quadro na tela. O fio antigo da mobilidade (`.rec`) saiu.
+- **Liderança (`#lideranca`, 19/12/2026):** pedido dele: "Destaque a liderança,
+  deixando claro que é possível ser líder de uma equipe comercial própria com ganhos
+  ilimitados." Seção própria entre `#mobilidade` e `#piramide` (antes da objeção), com
+  link "Liderança" no menu e no rodapé. Título "Você pode liderar a sua própria equipe
+  comercial."; desenho **em órbitas** (`#orb`, nunca de cima para baixo em triângulo):
+  VOCÊ no centro, 1ª órbita os seus clientes, 2ª os licenciados da equipe comercial
+  (cada um com os próprios clientes girando em volta), 3ª a equipe deles, que some no
+  escuro ("sem limite de profundidade"). Cada conta paga solta uma ficha verde que vai
+  ao centro; se o cliente é de alguém da equipe, a ficha passa antes pelo licenciado
+  dele, que também recebe. A contagem "comissões chegando até você" **não zera**: é a
+  ideia de sem teto. Depois vem a caixa verde `.teto` ("Sem teto / Ganhos ilimitados")
+  e três passos (atender os clientes → formar a equipe comercial → liderar).
+  **"Ganhos ilimitados" é expressão pedida por ele e aparece sempre como "sem teto"**
+  (sem limite de clientes, de pessoas na equipe nem de profundidade), nunca com R$,
+  percentual, nome de qualificação ou prazo; a nota da seção e o FAQ dizem que
+  ilimitado não é garantido e que liderar é opcional, o que mantém a regra 3 (nenhuma
+  promessa de renda). GP, GI e royalties não são citados aqui: linguagem de leigo, os
+  royalties seguem só na pergunta própria do FAQ. Duas perguntas novas: "Posso ter a
+  minha própria equipe comercial?" e "Existe limite para os ganhos?" (FAQ com 20).
+  Sem JavaScript ou com "reduzir movimento" fica o desenho parado, com as três órbitas
+  à mostra e sem a contagem. Roda só com o desenho na tela. Com sete links, o menu do
+  topo só abre a partir de 1100 px (antes 1040) e fica mais junto até 1180.
 - **Como editar daqui para a frente:** `home.html` do repositório é a fonte. O
   `montar.py` daquela pasta montou a página a partir da home de 18/12 (commit
   `649a44f`) e só serve para refazer do zero; editar o `home.html` direto.
