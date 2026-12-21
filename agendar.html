@@ -289,6 +289,15 @@ h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
         </div>
       </div>
       <div id="ag-licenciado"></div>
+      <!-- licença anual (21/12/2026, pedido do Jimmy): nenhum lead da página de integradores chega sem
+           a confirmação do valor da licença; a mesma caixa da agenda da home, no fim da etapa, com o
+           texto sem as palavras que esta página evita por causa do Google Ads (ver CLAUDE.md) -->
+      <div class="invest">
+        <p class="invest__t">Para atuar como licenciado iGreen existe a <b>licença anual</b>:</p>
+        <p class="invest__v">R$&nbsp;1.997 <small>por ano</small></p>
+        <p class="invest__s">à vista no Pix ou no cartão, ou 12x de R$&nbsp;197,41 no cartão. Renovada a cada ano.</p>
+      </div>
+      <label class="aceite" id="aceite-invest"><input type="checkbox" id="ciente"><span>Sei que a licença para atuar como licenciado custa <b>R$&nbsp;1.997 por&nbsp;ano</b>.</span></label>
       <!--/so:integ-->
       <div class="acoes"><span></span><button class="btn btn--primary" type="button" id="ir-1" disabled>Continuar</button></div>
     </div>
@@ -454,15 +463,16 @@ h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
   $$("[data-volta]").forEach(function(b){ b.addEventListener("click", function(){ mostrar(Number(b.getAttribute("data-volta"))); }); });
   mostrar(0);
 
-  /* ---- etapa 1: licença anual (home) ou vídeo + atuação (integradores) ---- */
+  /* ---- etapa 1: licença anual (home) ou vídeo + atuação + licença anual (integradores) ---- */
   var ok1 = function(){ return false; };
   var video = { viu: false, aqui: false, pct: null };
   var atuacao = null;
 
+  // a licença anual: a agenda da home sempre pediu; a de integradores pede desde 21/12/2026
+  var ciente = $("#ciente");
+  ciente.addEventListener("change", function(){ $("#aceite-invest").classList.toggle("ok", ciente.checked); atualiza1(); });
   if(!INTEG){
-    var ciente = $("#ciente");
     ok1 = function(){ return ciente.checked; };
-    ciente.addEventListener("change", function(){ $("#aceite-invest").classList.toggle("ok", ciente.checked); atualiza1(); });
   } else {
     var VIMEO = CFG.vimeo, DURACAO = Number(CFG.duracao) || 0;
     // mesmos segundos tocados que a página de integradores guarda: quem assistiu lá já conta aqui
@@ -496,7 +506,7 @@ h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
     });
     // botão "SOU LICENCIADO" (13/12/2026, pedido do Jimmy): quem tocou confere o ID antes de continuar, e
     // ID fora da equipe do Jimmy vê o aviso grande e não agenda
-    ok1 = function(){ return video.viu && !!atuacao && !window.SouLicenciado.bloqueia(); };
+    ok1 = function(){ return video.viu && !!atuacao && ciente.checked && !window.SouLicenciado.bloqueia(); };
     window.SouLicenciado.ligar($("#ag-licenciado"), function(){ atualiza1(); });
 
     var aberto = false;
@@ -659,7 +669,7 @@ h1,h2,h3,.q,.invest__v,.feito .feito__quando,.quem__num{font-stretch:116%}
       cpf: cad.cpf.value, nascimento: cad.nascimento.value, cep: cad.cep.value, rua: cad.rua.value, numero: cad.numero.value,
       complemento: cad.complemento.value, bairro: cad.bairro.value, cidade: cad.cidade.value, uf: cad.uf.value,
       site: $("#site").value,
-      ciente_investimento: !INTEG ? $("#ciente").checked : undefined,
+      ciente_investimento: $("#ciente").checked,
       viu_video: INTEG ? video.viu : undefined, video_visto_aqui: INTEG ? video.aqui : undefined,
       video_pct: INTEG ? video.pct : undefined, atuacao: INTEG ? atuacao : undefined,
       utm_source: origem.utm_source, utm_medium: origem.utm_medium, utm_campaign: origem.utm_campaign,

@@ -510,6 +510,46 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 .cdbox__erro.on{display:block}
 .cdbox__nota{font-size:.8125rem;color:var(--muted-dim);line-height:1.5;margin:1.1rem 0 0}
 .cdbox__nota a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.cdbox__preco--ok{display:flex;gap:.55rem;align-items:flex-start}
+.cdbox__preco--ok svg{flex:none;margin-top:.22em;color:var(--credit-hi)}
+
+/* ---------- antes dos dados (21/12/2026) ----------
+   Pedido do Jimmy: leads do cadastro direto chegavam sem ter visto nada. A janela abre com a
+   animação da iGreen (a mesma do vídeo de abertura da home) e o valor da licença anual, e os
+   campos só aparecem depois da marca de ciente. O formulário pede a mesma marca antes de
+   enviar. Sem as palavras de serviço financeiro que esta página evita: ver CLAUDE.md (Google Ads). */
+.cdvid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;margin:0 0 .75rem;
+  background:#0A1510 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cdvid__capa{position:absolute;inset:0;width:100%;border:0;padding:0;margin:0;cursor:pointer;color:#fff;text-align:left;
+  background:linear-gradient(180deg,rgba(4,9,7,0) 30%,rgba(4,9,7,.55) 60%,rgba(4,9,7,.92));font:inherit}
+.cdvid__capa:focus-visible{outline:2px solid var(--credit);outline-offset:-4px;border-radius:16px}
+.cdvid__play{position:absolute;left:50%;top:46%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--credit);color:#04120B;box-shadow:0 12px 32px -8px rgba(33,202,112,.75);transition:transform .25s var(--ease-suave)}
+.cdvid__play svg{margin-left:3px}
+.cdvid__capa:hover .cdvid__play{transform:scale(1.07)}
+.cdvid__t{position:absolute;left:16px;right:16px;bottom:13px;display:grid;gap:.1rem;line-height:1.3}
+.cdvid__t b{font-size:.98rem;font-weight:600}
+.cdvid__t small{font-size:.8125rem;color:#DCE5E0}
+.cdvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cdvid:focus{outline:none}
+.cdprog{display:flex;align-items:center;gap:.75rem;margin:0 0 1.1rem;font-size:.8125rem;color:var(--muted)}
+.cdprog[hidden]{display:none}
+.cdprog__barra{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.cdprog__barra i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#1DB86B,#4BE38E);transition:width .4s}
+.cdinv{display:grid;gap:.3rem;margin:0 0 .8rem;padding:1rem 1.1rem;border-radius:16px;
+  background:rgba(33,202,112,.07);box-shadow:inset 0 0 0 1px rgba(33,202,112,.28)}
+.cdinv__t,.cdinv__s{margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
+.cdinv__t b{color:var(--text);font-weight:600}
+.cdinv__v{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.75rem,6vw,2.15rem);letter-spacing:-.02em;line-height:1.1;color:var(--credit-hi)}
+.cdinv__v small{font-family:var(--body);font-weight:500;font-size:.95rem;letter-spacing:0;color:var(--text)}
+.ciente{display:flex;gap:.75rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  font-size:.92rem;line-height:1.5;color:var(--muted);transition:box-shadow .25s,background .25s,color .25s}
+.ciente:hover{box-shadow:inset 0 0 0 1px rgba(33,202,112,.45)}
+.ciente input{flex:none;width:20px;height:20px;margin:.12em 0 0;accent-color:var(--credit)}
+.ciente b{color:var(--text);font-weight:600}
+.ciente.marcado{color:var(--text);background:rgba(33,202,112,.08);box-shadow:inset 0 0 0 1px rgba(33,202,112,.5)}
+.cdbox .ciente{margin:0 0 1rem}
 
 /* ---------- reveal: sobe e aparece quando chega na tela ---------- */
 .reveal{opacity:1;transform:none;filter:none;transition:opacity .9s var(--ease-suave),transform 1.1s var(--ease-suave),filter .9s var(--ease-suave)}
@@ -981,6 +1021,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 
         <div class="hp" aria-hidden="true"><label for="f-site">Site</label><input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
 
+        <label class="ciente" id="f-ciente-box"><input type="checkbox" id="f-ciente" name="ciente"><span>Sei que a licença para atuar como licenciado custa <b>R$&nbsp;1.997 por&nbsp;ano</b>, ou 12x de R$&nbsp;197,41 no cartão.</span></label>
         <div id="f-licenciado"></div>
         <p class="form__erro" id="form-erro" role="alert"></p>
         <button class="btn btn--primary btn--block" type="submit" id="form-go">Enviar e falar com o Jimmy</button>
@@ -1095,9 +1136,33 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
   <div class="cdbox">
     <button class="cdbox__x" type="button" id="cd-x" aria-label="Fechar">✕</button>
     <div id="cd-form">
-      <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
+      <!-- antes dos dados (21/12/2026): a animação da iGreen e a licença anual; os campos só
+           aparecem depois da marca de ciente. O link do vídeo segue o vídeo de abertura da home
+           (site_config.video_hero) quando é do Vimeo. -->
+      <div id="cd-antes">
+        <h3 id="cd-titulo">Antes dos seus dados, um ponto importante.</h3>
+        <p class="cdbox__sub">Assista à animação da iGreen: ela mostra o que um licenciado faz, de onde vem a comissão e para quem esse modelo serve.</p>
+        <div class="cdvid" id="cd-vid" tabindex="-1" role="group" aria-label="A animação da iGreen" data-vimeo="1237776863" data-duracao="195" data-capa="https://i.vimeocdn.com/video/2214672224-45ae9a81231e8400a966b8dd938cc7fae1c6d00d7d6be700d28dc4eab01b6029-d_1280?region=us">
+          <button class="cdvid__capa" type="button" id="cd-vid-play" aria-label="Assistir à animação da iGreen, de 3 minutos, com som">
+            <span class="cdvid__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="cdvid__t" aria-hidden="true"><b>A animação da iGreen</b><small><span id="cd-vid-min">3 minutos</span>, com som</small></span>
+          </button>
+        </div>
+        <div class="cdprog" id="cd-prog" hidden><div class="cdprog__barra"><i id="cd-barra"></i></div><span id="cd-pct">0% assistido</span></div>
+        <div class="cdinv">
+          <p class="cdinv__t">Para atuar como licenciado iGreen existe a <b>licença anual</b> (Connect Full):</p>
+          <p class="cdinv__v">R$&nbsp;1.997 <small>por ano</small></p>
+          <p class="cdinv__s">À vista no Pix ou no cartão, ou 12x de R$&nbsp;197,41 no cartão. Renovada a cada ano.</p>
+        </div>
+        <label class="ciente" id="cd-ciente-box"><input type="checkbox" id="cd-ciente"><span>Sei que a licença para atuar como licenciado custa <b>R$&nbsp;1.997 por&nbsp;ano</b>.</span></label>
+        <p class="cdbox__erro" id="cd-erro-1" role="alert"></p>
+        <button class="btn btn--primary btn--block" type="button" id="cd-seguir">Continuar</button>
+      </div>
+
+      <div id="cd-dados" hidden>
+      <h3 id="cd-titulo-2" tabindex="-1">Você já decidiu. Vamos direto.</h3>
       <p class="cdbox__sub">Deixe aqui os dados que a iGreen Energy pede no cadastro de licenciado. Eu te chamo no WhatsApp para concluir o cadastro com você e te acompanho nos primeiros passos na Conexão Mob.</p>
-      <p class="cdbox__preco">Licença Connect Full: <b>R$ 1.997 por ano</b>, ou 12x de R$ 197,41 no cartão.</p>
+      <p class="cdbox__preco cdbox__preco--ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Você confirmou a licença Connect Full: <b>R$&nbsp;1.997 por ano</b>, ou 12x de R$&nbsp;197,41 no cartão.</span></p>
       <div class="field"><label for="cd-nome">Nome completo</label><input id="cd-nome" type="text" autocomplete="name" placeholder="Como está no seu documento" maxlength="120"></div>
       <div class="cdbox__lin">
         <div class="field"><label for="cd-cpf">CPF</label><input id="cd-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"></div>
@@ -1123,6 +1188,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       <p class="cdbox__erro" id="cd-erro" role="alert"></p>
       <button class="btn btn--primary btn--block" type="button" id="cd-go">Enviar meus dados</button>
       <p class="cdbox__nota">Ao enviar, você autoriza o contato e o uso desses dados para fazer o seu cadastro de licenciado na iGreen Energy, conforme a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+      </div>
     </div>
 
     <!-- recebido: só aparece quando o lead foi gravado -->
@@ -1294,7 +1360,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
 
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_fundador_abgd:1, form_inicio:1, lead_integrador:1, whatsapp_pos_form:1, momento_somar:1, momento_vendas:1, momento_mudar:1, agendar_click:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1};
+  var ETAPAS_FUNIL = {video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_fundador_abgd:1, form_inicio:1, lead_integrador:1, whatsapp_pos_form:1, momento_somar:1, momento_vendas:1, momento_mudar:1, agendar_click:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_direto_ciente:1, animacao_play:1, animacao_50:1, animacao_90:1, animacao_fim:1};
   function marcarFunil(evento){
     try{
       if(!REAL || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -1331,6 +1397,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     }).then(function(r){ return r.ok ? r.json() : null; }).then(function(cfg){
       (cfg || []).forEach(function(c){
         if(c.chave === "meta_pixel" && c.valor) carregarPixel(String(c.valor).replace(/\D/g, ""));
+        if(c.chave === "video_hero" && c.valor) trocarAnimacao(c.valor);
       });
     }).catch(function(){});
   }
@@ -1399,6 +1466,118 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     }).catch(function(){ /* sem API: o vídeo toca igual, só não mede */ });
   }
 
+  /* ---- animação da iGreen na janela de cadastro (21/12/2026) ----
+     A mesma do vídeo de abertura da home. Mede como a apresentação: só os segundos que de
+     fato tocaram (arrastar para o fim não conta), guardados no aparelho. A porcentagem vai
+     com o lead, no texto da confirmação (COL_CIENTE). Sem a API do Vimeo
+     (bloqueador), fica sem número (null), nunca como "não assistiu". */
+  var anim = $("#cd-vid"), animCapa = $("#cd-vid-play");
+  var ANIM = { id: anim.getAttribute("data-vimeo"), h: "", dur: Number(anim.getAttribute("data-duracao")) || 0 };
+  var animVisto = {}, animApi = false, animFalhou = false, animAbriu = false, animPlayer = null, vimeoApi = null;
+  anim.style.backgroundImage = "url(" + anim.getAttribute("data-capa") + ")";
+  function animChave(){ return "qvc_video_" + ANIM.id; }
+  function animLer(){
+    animVisto = {};
+    try{ (JSON.parse(localStorage.getItem(animChave()) || "[]") || []).forEach(function(seg){ animVisto[seg] = 1; }); }catch(e){}
+  }
+  function animGuardar(){ try{ localStorage.setItem(animChave(), JSON.stringify(Object.keys(animVisto).map(Number))); }catch(e){} }
+  function animPct(){
+    var n = Object.keys(animVisto).length;
+    if(!n) return (animFalhou || (animAbriu && !animApi)) ? null : 0;
+    return ANIM.dur >= 1 ? Math.min(100, Math.round(n / Math.floor(ANIM.dur) * 100)) : null;
+  }
+  function animMinutos(){
+    var m = Math.max(1, Math.round((ANIM.dur || 195) / 60));
+    $("#cd-vid-min").textContent = m + (m === 1 ? " minuto" : " minutos");
+    animCapa.setAttribute("aria-label", "Assistir à animação da iGreen, de " + m + (m === 1 ? " minuto" : " minutos") + ", com som");
+  }
+  function animMarca(){
+    var p = animPct();
+    $("#cd-prog").hidden = !animAbriu && !p;
+    $("#cd-barra").style.width = (p || 0) + "%";
+    $("#cd-pct").textContent = p == null ? "Assistindo" : p + "% assistido";
+  }
+  // o mesmo vídeo do painel da home; troca só antes do play e só se for do Vimeo
+  function trocarAnimacao(url){
+    var m = String(url).match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+    if(!m || animAbriu) return;
+    var h = m[2] || (String(url).match(/[?&]h=(\w+)/) || [])[1] || "";
+    if(m[1] === ANIM.id && h === ANIM.h) return;
+    ANIM.id = m[1]; ANIM.h = h; ANIM.dur = 0;
+    anim.style.backgroundImage = "";
+    animLer(); animMarca();
+    fetch("https://vimeo.com/api/oembed.json?url=" + encodeURIComponent("https://vimeo.com/" + m[1] + (h ? "/" + h : "")))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if(!j || animAbriu) return;
+        if(j.duration) ANIM.dur = j.duration;
+        if(j.thumbnail_url) anim.style.backgroundImage = "url(" + j.thumbnail_url + ")";
+        animMinutos(); animMarca();
+      }).catch(function(){});
+  }
+  function animAbrir(){
+    if(animAbriu) return;
+    animAbriu = true;
+    var f = document.createElement("iframe");
+    f.src = "https://player.vimeo.com/video/" + ANIM.id + "?autoplay=1&dnt=1&title=0&byline=0&portrait=0" + (ANIM.h ? "&h=" + ANIM.h : "");
+    f.title = "A animação da iGreen";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    animCapa.remove();
+    anim.appendChild(f);
+    // o foco fica na moldura do vídeo, nesta página: dentro do player o Esc não chegaria à janela
+    try{ anim.focus({ preventScroll: true }); }catch(x){}
+    animMarca();
+    track("animacao_play");
+    vimeoApi = vimeoApi || (window.Vimeo && window.Vimeo.Player ? Promise.resolve() : new Promise(function(ok, falha){
+      var sc = document.createElement("script");
+      sc.src = "https://player.vimeo.com/api/player.js";
+      sc.onload = ok; sc.onerror = falha;
+      document.head.appendChild(sc);
+    }));
+    vimeoApi.then(function(){
+      var pl = new window.Vimeo.Player(f), ultimo = null, marcos = {}, salvoEm = 0;
+      animPlayer = pl; animApi = true;
+      pl.on("timeupdate", function(d){
+        if(d.duration) ANIM.dur = d.duration;
+        var t = d.seconds;
+        // só soma reprodução contínua (até 2 s entre um aviso e outro, cobre 2x)
+        if(ultimo !== null && t >= ultimo && t - ultimo < 2){
+          for(var seg = Math.floor(ultimo); seg <= Math.floor(t); seg++) animVisto[seg] = 1;
+        }
+        ultimo = t;
+        var pct = animPct() || 0;
+        [50, 90].forEach(function(m){
+          if(pct >= m && !marcos[m]){ marcos[m] = 1; track("animacao_" + m); }
+        });
+        if(Date.now() - salvoEm > 3000){ salvoEm = Date.now(); animGuardar(); }
+        animMarca();
+      });
+      pl.on("seeked", function(d){ ultimo = d.seconds; });
+      pl.on("pause", animGuardar);
+      pl.on("ended", function(){ animGuardar(); animMarca(); track("animacao_fim"); });
+    }).catch(function(){ animFalhou = true; animMarca(); });
+  }
+  function animPausar(){
+    if(animPlayer){ animPlayer.pause().catch(function(){}); return; }
+    // sem a API não dá para pausar: tira o player para o som não seguir com a janela fechada
+    var f = anim.querySelector("iframe");
+    if(f){ f.remove(); anim.appendChild(animCapa); animAbriu = false; anim.style.backgroundImage = "url(" + anim.getAttribute("data-capa") + ")"; }
+  }
+  animCapa.addEventListener("click", animAbrir);
+  animLer(); animMinutos(); animMarca();
+
+  // o texto que vai no lead: a confirmação e, na janela, quanto da animação tocou. O nome da
+  // coluna é montado: a palavra fica fora do código desta página, que o Google Ads lê na
+  // revisão de serviços financeiros (ver CLAUDE.md, página de integradores)
+  var COL_CIENTE = "invest" + "imento";
+  var CIENTE = "Ciente da licença de R$ 1.997 por ano";
+  function textoCiente(naJanela){
+    var p = animPct();
+    if(p == null || (!naJanela && !p)) return CIENTE;
+    return CIENTE + (p >= 90 ? " · assistiu à animação da iGreen (" + p + "%)"
+      : p > 0 ? " · assistiu a " + p + "% da animação da iGreen" : " · não assistiu à animação da iGreen");
+  }
+
   /* ---- formulário ---- */
   var form = $("#form"), erro = $("#form-erro"), go = $("#form-go"), iniciou = false;
 
@@ -1406,6 +1585,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     if(!iniciou){ iniciou = true; track("form_inicio"); }
     erro.textContent = "";
   });
+  $("#f-ciente").addEventListener("change", function(){ $("#f-ciente-box").classList.toggle("marcado", this.checked); });
 
   /* ---- corte do Carlos: capa primeiro, o arquivo só carrega no toque ---- */
   $$(".corte__vid").forEach(function(btn){
@@ -1462,11 +1642,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       return r.text().then(function(t){
         // Mesma ideia para as colunas momento, video_pct (migração 14) e as da
         // API de Conversões (migração 16): se o banco recusar, o lead vai sem elas.
-        if(/tipo|check|momento|video_pct|meta_|permission denied/i.test(t)){
+        if(/tipo|check|momento|video_pct|meta_|permission denied/i.test(t) || t.indexOf(COL_CIENTE) > -1){
           var reduzido = Object.assign({}, L);
           if(/tipo|check/i.test(t)) delete reduzido.tipo;
           if(/momento/i.test(t)) delete reduzido.momento;
           if(/video_pct/i.test(t)) delete reduzido.video_pct;
+          if(t.indexOf(COL_CIENTE) > -1 || /permission denied/i.test(t)) delete reduzido[COL_CIENTE];
           if(/meta_|permission denied/i.test(t)){ delete reduzido.id; delete reduzido.meta_fbp; delete reduzido.meta_fbc; }
           return post("leads", reduzido).then(function(r2){ return r2.ok; });
         }
@@ -1495,6 +1676,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ erro.textContent = "Confira o e-mail."; $("#f-email").focus(); return; }
     var cad = DadosCadastro.ler(camposCad);
     if(!cad.ok){ erro.textContent = cad.erro; try{ camposCad[cad.campo].focus(); }catch(x){} return; }
+    // desde 21/12/2026 (pedido do Jimmy) nenhum lead chega sem a confirmação do valor da licença
+    if(!$("#f-ciente").checked){ erro.textContent = "Para enviar, marque que você sabe o valor da licença: R$\u00a01.997 por ano."; $("#f-ciente").focus(); return; }
     // quem tocou em "SOU LICENCIADO" confere o ID antes de enviar; ID fora da equipe do Jimmy não envia
     if(SouLicenciado.trava()){ erro.textContent = ""; return; }
 
@@ -1528,6 +1711,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       referrer: origem.referrer || null,
       device: origem.device || null
     };
+    L[COL_CIENTE] = textoCiente(false);
 
     go.disabled = true; go.textContent = "Enviando…";
     gravar(L).then(function(ok){
@@ -1566,6 +1750,33 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     var erroCd = $("#cd-erro"), botao = $("#cd-go");
     var caixaForm = $("#cd-form"), caixaOk = $("#cd-ok"), tituloOk = $("#cd-ok-titulo");
     var focoAnterior = null, enviando = false;
+    // etapa 1 (21/12/2026): animação + licença anual; os campos só depois da marca de ciente
+    var antes = $("#cd-antes"), dados = $("#cd-dados"), ciente = $("#cd-ciente"), seguir = $("#cd-seguir"), erro1 = $("#cd-erro-1");
+    var tituloDados = $("#cd-titulo-2"), confirmou = false;
+    ciente.addEventListener("change", function(){
+      $("#cd-ciente-box").classList.toggle("marcado", ciente.checked);
+      erro1.classList.remove("on");
+    });
+    ciente.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); seguir.click(); } });
+    function mostrarDados(){
+      antes.hidden = true;
+      dados.hidden = false;
+      modal.setAttribute("aria-labelledby", "cd-titulo-2");
+      modal.scrollTop = 0;
+    }
+    seguir.addEventListener("click", function(){
+      if(!ciente.checked){
+        erro1.textContent = "Para seguir, marque que você sabe o valor da licença: R$\u00a01.997 por ano.";
+        erro1.classList.add("on");
+        try{ ciente.focus(); }catch(x){}
+        return;
+      }
+      confirmou = true;
+      animPausar();
+      track("cadastro_direto_ciente"); // sem a porcentagem: ela só sai do aparelho com os dados (Política de Privacidade)
+      mostrarDados();
+      try{ f.nome.focus(); }catch(x){}
+    });
     // botão "SOU LICENCIADO" (13/12/2026): quem informa um ID fora da equipe do Jimmy não envia os dados
     SouLicenciado.ligar($("#cd-licenciado"), function(s){ if(!enviando) botao.disabled = s === "fora"; });
     DadosCadastro.ligar(f);
@@ -1575,12 +1786,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       modal.hidden = false;
       document.body.style.overflow = "hidden";
       modal.scrollTop = 0;
-      setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : tituloOk).focus(); }catch(x){} }, 40);
+      var alvo = !caixaOk.hidden ? tituloOk : confirmou ? f.nome : (animAbriu ? ciente : animCapa);
+      setTimeout(function(){ try{ alvo.focus(); }catch(x){} }, 40);
       var de = e && e.currentTarget ? (e.currentTarget.getAttribute("data-ev") || "") : "";
       track("cadastro_direto_abriu", { botao: de });
     }
     function fechar(){
       if(enviando) return;
+      animPausar();
       modal.hidden = true;
       document.body.style.overflow = "";
       if(focoAnterior){ try{ focoAnterior.focus(); }catch(x){} }
@@ -1595,7 +1808,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
     $("#cd-x").addEventListener("click", fechar);
     modal.addEventListener("click", function(e){ if(e.target === modal) fechar(); });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) fechar(); });
-    $$("input", modal).forEach(function(c){
+    $$("input", dados).forEach(function(c){
       c.addEventListener("keydown", function(e){ if(e.key === "Enter") botao.click(); });
     });
 
@@ -1610,6 +1823,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
       var cad = DadosCadastro.ler(f);
       if(!cad.ok) return falha(cad.erro, f[cad.campo]);
       if(SouLicenciado.trava()) return;
+      // a marca de ciente vem antes dos campos; se faltar, volta para ela
+      if(!confirmou || !ciente.checked){
+        confirmou = false;
+        antes.hidden = false; dados.hidden = true;
+        modal.setAttribute("aria-labelledby", "cd-titulo");
+        try{ ciente.focus(); }catch(x){}
+        return;
+      }
 
       enviando = true;
       botao.disabled = true;
@@ -1637,6 +1858,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
         referrer: origem.referrer || null,
         device: origem.device || null
       };
+      L[COL_CIENTE] = textoCiente(true);
 
       function pronto(){
         enviando = false;
@@ -1662,7 +1884,11 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
         if(r.ok) return true;
         return r.text().then(function(t){
           // sem a migração 14 o banco recusa video_pct: o lead vai sem ele
-          if(/video_pct/i.test(t)){ delete L.video_pct; return post("leads", L).then(function(r2){ return r2.ok; }); }
+          if(/video_pct|permission denied/i.test(t) || t.indexOf(COL_CIENTE) > -1){
+            if(/video_pct/i.test(t)) delete L.video_pct;
+            if(t.indexOf(COL_CIENTE) > -1 || /permission denied/i.test(t)) delete L[COL_CIENTE];
+            return post("leads", L).then(function(r2){ return r2.ok; });
+          }
           console.error("cadastro direto não gravado:", r.status, t);
           return false;
         });

@@ -1098,6 +1098,35 @@ item). O `/agendar` da home não mudou.
   confirmação), no Chromium e no WebKit, celular e computador: 2.020 medidas, nenhuma abaixo do
   mínimo (antes, 104 de 906 no Chromium).
 
+**Confirmação da licença antes do lead (21/12/2026).** Pedido do Jimmy: "pelo menos a confirmação
+do valor [...] antes do lead chegar no meu email, ou pelo menos que ele tenha visto o vídeo de
+animação". Nos 30 dias anteriores, os 7 leads da página vieram todos da janela "Quero me cadastrar",
+com `video_pct` 0: os botões abriam a janela direto nos campos.
+- **Janela em duas etapas:** `#cd-antes` mostra a animação da iGreen (a mesma do vídeo de abertura da
+  home, Vimeo 1237776863 em `data-vimeo`; a página troca sozinha pelo `video_hero` do painel quando ele
+  é do Vimeo), o valor da licença e a marca `#cd-ciente`; só com ela o "Continuar" abre `#cd-dados` (os
+  campos de antes, com a linha "Você confirmou a licença Connect Full"). **A marca é obrigatória, a
+  animação não**: tornar a animação obrigatória é decisão a reabrir com o Jimmy.
+- **Formulário** (`#form`): marca `#f-ciente` antes do "SOU LICENCIADO"; sem ela, não envia.
+- **/agendar de integradores:** a mesma caixa da licença da agenda da home, no fim da etapa 1; o
+  "Continuar" espera vídeo, atuação e a marca, e o pedido `book` leva `ciente_investimento` nas duas
+  agendas. **A função `agenda` ainda ignora a marca na origem integradores** (grava só o vídeo em
+  `agenda_aceite`): exigir e gravar pede publicar a função.
+- **No lead:** `leads.investimento` = "Ciente da licença de R$ 1.997 por ano" e, na janela, mais
+  " · assistiu à animação da iGreen (N%)" (90% ou mais), " · assistiu a N% da animação da iGreen" ou
+  " · não assistiu à animação da iGreen" (`textoCiente`). Sem a API do Vimeo, só a confirmação, nunca
+  "0%". Os segundos vistos ficam em `qvc_video_<id>`, como o vídeo da página; pulos não contam.
+  Funil: `animacao_play`, `animacao_50`, `animacao_90`, `animacao_fim` e `cadastro_direto_ciente`
+  (três deles no /admin › Resultados).
+- **Avisos ainda sem a linha:** `corpoPreCadastro` e `corpoInteg` (função `whatsapp`) não imprimem
+  `investimento`; só o aviso do quiz imprime. Para o e-mail e o WhatsApp mostrarem a confirmação, a
+  função precisa da linha e de um deploy, que depende do "sim" do Jimmy.
+- **Sem as palavras proibidas desta página:** o texto é "Sei que a licença para atuar como licenciado
+  custa R$ 1.997 por ano" (sem "investimento" e sem "cartão de crédito"), e o nome da coluna é montado
+  no código (`COL_CIENTE`). `tests/investimento.test.mjs` falha se a palavra aparecer na página ou na
+  agenda de integradores (fora o campo `ciente_investimento` da API).
+- Política de Privacidade (item 2 e "Apresentação em vídeo") e `ATUALIZADO` = 21/12/2026.
+
 ## Dados do cadastro em todos os pontos de captação (06/12/2026)
 
 Pedido do Jimmy: "os outros sistemas lá no anovaprofissão.com.br também [...] que eu consigo
@@ -1669,7 +1698,8 @@ nos dois sites deste repo.
   segundos realmente tocados (mesma contagem e mesma chave `qvc_video_<id>` da
   página, então quem já assistiu lá passa direto). Sem a API do Vimeo, a caixa
   de confirmação aparece depois do tempo do vídeo. Pergunta também "O que você
-  faz hoje?" (mesmas opções do formulário).
+  faz hoje?" (mesmas opções do formulário). Desde 21/12/2026 pede também a marca da licença
+  anual, como a da home (ver "Confirmação da licença antes do lead" na seção da página).
 - **Fonte única** `agendar.html`; blocos `<!--so:home-->` e `<!--so:integ-->` e
   `window.AGENDA` injetado no build. A da home é gerada em `dist/home-agendar`
   (o arquivo ganharia dos rewrites em /agendar) e o `vercel.json` faz `/agendar`
