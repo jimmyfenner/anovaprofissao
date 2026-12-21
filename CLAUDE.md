@@ -1106,7 +1106,8 @@ com `video_pct` 0: os botões abriam a janela direto nos campos.
   home, Vimeo 1237776863 em `data-vimeo`; a página troca sozinha pelo `video_hero` do painel quando ele
   é do Vimeo), o valor da licença e a marca `#cd-ciente`; só com ela o "Continuar" abre `#cd-dados` (os
   campos de antes, com a linha "Você confirmou a licença Connect Full"). **A marca é obrigatória, a
-  animação não**: tornar a animação obrigatória é decisão a reabrir com o Jimmy.
+  animação não**, por decisão do Jimmy em 21/12/2026 ("Deixar opcional"): não oferecer de novo
+  tornar a animação obrigatória; só mudar se ele pedir.
 - **Formulário** (`#form`): marca `#f-ciente` antes do "SOU LICENCIADO"; sem ela, não envia.
 - **/agendar de integradores:** a mesma caixa da licença da agenda da home, no fim da etapa 1; o
   "Continuar" espera vídeo, atuação e a marca, e o pedido `book` leva `ciente_investimento` nas duas
