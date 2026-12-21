@@ -720,6 +720,27 @@ p{margin:0}
 .lic__outros a,.lic__outros button{font:inherit;background:none;border:0;padding:0 0 1px;cursor:pointer;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
 .lic__outros a:hover,.lic__outros button:hover{color:var(--text);border-bottom-color:var(--muted)}
 .lic__nota{margin:1.6rem auto 0;font-size:.8rem;color:var(--muted-dim);max-width:60ch;text-align:center}
+.lic__pag{margin-top:.45rem;font-size:.86rem;color:var(--muted)}
+/* para quem ainda não pode pagar: o canal do WhatsApp (link_grupo), só aparece se houver link */
+.lic__espera{margin-top:1.7rem;padding-top:1.5rem;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.lic__espera[hidden]{display:none}
+.lic__espera-t{font-size:.98rem;color:var(--muted);max-width:46ch;line-height:1.55}
+.lic__espera-t b{color:var(--text);font-weight:600}
+.lic__espera-n{font-size:.78rem;color:var(--muted-dim)}
+/* conta de exemplo da energia (21/12/2026) */
+.conta{max-width:1060px;margin:clamp(2.4rem,6vw,3.8rem) auto 0}
+.conta__head{text-align:center;max-width:640px;margin:0 auto clamp(1.4rem,3.4vw,2.1rem);display:flex;flex-direction:column;align-items:center}
+.conta__head .eyebrow{align-self:center}
+.conta__head h3{font-size:clamp(1.35rem,3.4vw,2rem);text-wrap:balance}
+.conta__head p:last-child{margin-top:.6rem;color:var(--muted)}
+.conta__grid{display:grid;gap:12px}
+@media(min-width:900px){.conta__grid{grid-template-columns:repeat(3,1fr)}}
+.conta .ganho h3{font-size:clamp(1.05rem,2.1vw,1.22rem)}
+.conta .ganho .ganho__n{font-size:clamp(2.7rem,11vw,3.7rem)}
+.conta .ganho__n i{font-size:.42em;vertical-align:.3em;margin-left:.15em;font-stretch:normal;font-family:var(--body)}
+.conta__pro{max-width:68ch;margin:1.3rem auto 0;text-align:center;font-size:.92rem;color:var(--muted);line-height:1.6}
+.conta__pro b{color:var(--text);font-weight:600}
+.conta__nota{max-width:68ch;margin:.9rem auto 0;text-align:center;font-size:.8rem;color:var(--muted-dim);line-height:1.55}
 
 /* ---------- avaliação ---------- */
 .quiz{border:0;border-radius:calc(var(--r) + 2px);overflow:hidden;
@@ -730,6 +751,12 @@ p{margin:0}
 .quiz__in{padding:clamp(1.5rem,4vw,2.6rem)}
 .quiz__meta{display:flex;justify-content:space-between;gap:1rem;font-family:var(--marca);font-size:.6rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-dim);margin-bottom:1.4rem}
 .quiz__q{font-family:var(--display);font-stretch:108%;font-weight:700;font-size:clamp(1.25rem,2.8vw,1.75rem);letter-spacing:-.016em;line-height:1.18;margin-bottom:1.6rem;text-wrap:balance}
+/* por que pedimos os dados (topo do último passo) */
+.quiz__por{margin:-.8rem 0 1.5rem;font-size:.92rem;color:var(--muted);line-height:1.58;max-width:62ch}
+/* aviso "não é emprego" (opção "Estou sem trabalho") */
+.quiz__aviso p{font-size:.98rem;color:var(--muted);line-height:1.6;max-width:60ch;margin-bottom:.9rem}
+.quiz__aviso p b{color:var(--text);font-weight:600}
+.quiz__aviso .quiz__nav{margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center}
 .opts{display:flex;flex-direction:column;gap:.6rem}
 .opt{
   display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;cursor:pointer;
@@ -901,7 +928,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <a class="brand" href="#topo" aria-label="A Nova Profissão: voltar ao topo"><span class="brand__mark">A Nova Profissão</span></a>
     <div class="nav__links">
       <a href="#video">O vídeo</a>
-      <a href="#ecossistema">Ecossistema</a>
+      <a href="#ecossistema">Serviços</a>
       <a href="#lideranca">Liderança</a>
       <a href="#piramide">Isso é pirâmide?</a>
       <a href="#jimmy">Quem acompanha</a>
@@ -941,7 +968,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     </div>
   </div>
   <div class="hero__pos">
-    <!--lic:ctx--><p class="hero__ctx">Este site é de <a href="#jimmy" style="color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)">Jimmy Fenner</a>, licenciado independente da <b>iGreen Energy</b> — <b style="color:var(--text);font-weight:600">primeiro Acionista do Brasil a chegar à qualificação atuando 100% online</b>.</p><!--/lic:ctx-->
+    <!--lic:ctx--><p class="hero__ctx">Este site é de <a href="#jimmy" style="color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)">Jimmy Fenner</a>, licenciado independente da <b>iGreen Energy</b> — <b style="color:var(--text);font-weight:600">primeiro do Brasil a chegar ao nível Acionista do plano de carreira atuando 100% online</b>.</p><!--/lic:ctx-->
   </div>
 </section>
 
@@ -983,9 +1010,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 <section id="ecossistema">
   <div class="wrap">
     <div class="head reveal">
-      <p class="eyebrow">O ecossistema</p>
+      <p class="eyebrow">Os serviços</p>
       <h2>Você não estará trabalhando com apenas uma solução.</h2>
-      <p class="lede">O seu trabalho é levar estas soluções a clientes. Quase todos já pagam por energia, celular e seguro todo mês, só que a outro fornecedor. Quando passam a pagar pela iGreen, a comissão vem para você, e se repete.</p>
+      <p class="lede">Ser licenciado é trabalhar por conta própria, levando estes serviços a clientes. Quase todos já pagam por energia, celular e seguro todo mês, só que a outro fornecedor. Quando passam a pagar pela iGreen, a comissão vem para você, e se repete.</p>
     </div>
 
     <div class="papeis reveal">
@@ -1004,7 +1031,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <div class="prod__corpo">
           <div class="prod__topo"><span class="prod__id">RECARGA DE CARRO ELÉTRICO</span><span class="prod__novo">Em destaque</span></div>
           <h3>Você vende o eletroposto uma vez. <em>A comissão volta a cada recarga.</em></h3>
-          <p>Hotel, condomínio, mercado, estacionamento, posto de combustível: cada motorista que paga uma recarga no <strong>eletroposto que você vendeu</strong> gera uma nova comissão para você. Hoje, amanhã e no mês que vem. E você também recebe pelas recargas do motorista que conectou, em qualquer eletroposto da rede.</p>
+          <p>Eletroposto é o ponto de recarga de carro elétrico. Hotel, condomínio, mercado, estacionamento, posto de combustível: cada motorista que paga uma recarga no <strong>eletroposto que você vendeu</strong> gera uma nova comissão para você. Hoje, amanhã e no mês que vem. E você também recebe pelas recargas do motorista que conectou, em qualquer eletroposto da rede.</p>
           <div class="rc rc--grande rc--semmes" data-passo="300" aria-hidden="true"><div class="rc__top"><b>1 eletroposto vendido</b><span>comissão a cada recarga</span></div><div class="rc__placar"><span class="rc__n"><b>24</b> <span class="rc__un">comissões</span></span></div><div class="rc__fio"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rc__base"><span class="rc__ev">um motorista paga a recarga</span><span class="rc__dn">e de novo na próxima</span></div></div>
           <p class="sr">Um eletroposto vendido: a comissão se repete a cada recarga que um motorista paga.</p>
           <a class="prod__link" href="#mobilidade" data-ev="eco_mobilidade">Ver os percentuais, os modelos e os números da mobilidade ↓</a>
@@ -1022,7 +1049,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <div class="prod">
         <span class="prod__id">CELULAR</span>
         <h3>iGreen Telecom <span class="prod__sub">(operadora móvel)</span></h3>
-        <p>A operadora de celular do ecossistema. O cliente traz o número que já tem, ou pede uma linha nova, e passa a pagar à iGreen a conta que hoje paga a outra operadora.</p>
+        <p>A operadora de celular da iGreen. O cliente traz o número que já tem, ou pede uma linha nova, e passa a pagar à iGreen a conta que hoje paga a outra operadora.</p>
         <div class="porque"><span class="porque__t">Por que o cliente escolhe</span><ul><li>GB que acumulam de um mês para o outro</li><li>Planos flexíveis</li><li>Descontos em mais de 30 mil parceiros, pelo iGreen Club</li><li>Link de indicação para zerar a fatura</li><li>Atendimento 24h pelo WhatsApp</li></ul></div>
         <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 cliente</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ele paga o celular</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
         <p class="sr">Um cliente cadastrado: a comissão se repete todo mês, a cada conta do celular que ele paga.</p>
@@ -1039,7 +1066,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <div class="prod">
         <span class="prod__id">EMPRESAS</span>
         <h3>Mercado Livre de Energia</h3>
-        <p>Para empresas de maior consumo, que podem escolher de quem comprar a energia. Você apresenta a empresa; a análise define as condições.</p>
+        <p>Não é o site de compras: é o mercado em que empresas de maior consumo escolhem de quem comprar a energia, em vez de comprar só da distribuidora. Você apresenta a empresa; a análise define as condições.</p>
         <div class="prod__chips"><span class="chip">Empresas</span><span class="chip">Maior consumo</span><span class="chip">Condições conforme análise</span></div>
         <div class="rc" aria-hidden="true"><div class="rc__top"><b>1 empresa</b><span>comissão todo mês</span></div><div class="rc__fio"><i data-m="J"></i><i data-m="F"></i><i data-m="M"></i><i data-m="A"></i><i data-m="M"></i><i data-m="J"></i><i data-m="J"></i><i data-m="A"></i><i data-m="S"></i><i data-m="O"></i><i data-m="N"></i><i data-m="D"></i></div><div class="rc__base"><span class="rc__ev">ela paga a energia</span><span class="rc__n"><b>12</b> <span class="rc__un">comissões</span></span></div></div>
         <p class="sr">Uma empresa cadastrada: a comissão se repete todo mês, a cada fatura de energia que ela paga.</p>
@@ -1048,7 +1075,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <span class="prod__id">SOLAR</span>
         <h3>Venda de energia solar</h3>
         <p>Até aqui, nada era venda de placas: assinatura de energia, celular, seguro e mercado livre são <strong>cadastros</strong>, e o benefício chega na conta do cliente. Aqui é diferente: é a venda do <strong>sistema físico, instalado no telhado do cliente</strong>, para quem quer gerar a própria energia.</p>
-        <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Projeto sob medida</span><span class="chip chip--dest">Venda única, sem recorrência</span></div>
+        <div class="prod__chips"><span class="chip">Residencial</span><span class="chip">Empresarial</span><span class="chip">Projeto sob medida</span><span class="chip chip--dest">Venda única: a comissão não se repete</span></div>
       </div>
       <div class="prod">
         <span class="prod__id">CLUB</span>
@@ -1059,7 +1086,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       </div>
     </div>
 
-    <p class="faq-note reveal">Nos quadros, cada ponto aceso é uma conta paga pelo cliente (ou uma recarga, no eletroposto): a comissão se repete enquanto ele segue ativo e em dia, conforme as regras vigentes e a sua qualificação no mês. É uma ilustração de como funciona, não promessa de ganho. Novos serviços entram no ecossistema ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
+    <p class="faq-note reveal">Nos quadros, cada ponto aceso é uma conta paga pelo cliente (ou uma recarga, no eletroposto): a comissão se repete enquanto ele segue ativo e em dia, conforme as regras vigentes e as metas que você bate no mês. É uma ilustração de como funciona, não promessa de ganho. Novos serviços entram na lista ao longo do tempo. As condições comerciais de cada produto são definidas pela iGreen Energy e podem mudar — consulte sempre as regras vigentes.</p>
   </div>
 </section>
 
@@ -1075,7 +1102,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       </figure>
       <div class="mob__txt reveal">
         <p class="eyebrow">Mobilidade elétrica</p>
-        <h2>A recarga do carro elétrico também vira recorrência.</h2>
+        <h2>A recarga do carro elétrico também gera comissão que se repete.</h2>
         <p class="lede">O eletroposto é vendido uma vez. Depois, cada carro que para ali para carregar gera uma nova comissão: hoje, amanhã e no mês que vem.</p>
       </div>
     </div>
@@ -1111,7 +1138,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <li><b>Mob Ultra Fast</b><span>80 kW</span><em>até 43 carros por dia</em></li>
     </ul>
 
-    <p class="mob__nota reveal">Percentuais do Manual de Negócio vigente, para licenciado com a qualificação PRO ativa no mês; a comissão das recargas exige ao menos um eletroposto ativo como direto. Não é promessa de ganho: o resultado depende das suas vendas e do uso de cada eletroposto. Carros por dia é o limite do equipamento, não a procura esperada. Modelos, prazos e condições comerciais variam conforme o projeto e a análise técnica do local.</p>
+    <p class="mob__nota reveal">Percentuais do Manual de Negócio vigente, para o licenciado PRO no mês (quem bateu a meta mínima de vendas daquele mês); a comissão das recargas exige ao menos um eletroposto ativo como direto. Não é promessa de ganho: o resultado depende das suas vendas e do uso de cada eletroposto. Carros por dia é o limite do equipamento, não a procura esperada. Modelos, prazos e condições comerciais variam conforme o projeto e a análise técnica do local.</p>
     <a class="prod__link reveal" href="https://querovendercarregador.com.br/?utm_source=anovaprofissao&amp;utm_medium=site" target="_blank" rel="noopener" data-ev="eco_integradores">Já trabalha com energia solar? Veja como vender carregador de carro elétrico →</a>
   </div>
 </section>
@@ -1244,7 +1271,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <div class="papel papel--ganho"><span class="papel__q">E então</span><p><strong>Lidere.</strong> A cada conta paga pelos clientes da equipe, você também recebe. E a equipe pode crescer sem limite.</p></div>
     </div>
 
-    <p class="mob__nota reveal">Ilustração de como funciona. A remuneração pela equipe segue a sua qualificação no plano de carreira e as regras vigentes da iGreen Energy, que eu explico na conversa. Ilimitado quer dizer sem teto, não garantido: não é promessa de ganho, e o resultado depende do seu trabalho e do trabalho da equipe. Liderar é opcional: dá para atuar só com os seus clientes.</p>
+    <p class="mob__nota reveal">Ilustração de como funciona. A remuneração pela equipe segue o seu nível no plano de carreira e as regras vigentes da iGreen Energy, que eu explico na conversa. Ilimitado quer dizer sem teto, não garantido: não é promessa de ganho, e o resultado depende do seu trabalho e do trabalho da equipe. Liderar é opcional: dá para atuar só com os seus clientes.</p>
   </div>
 </section>
 
@@ -1266,7 +1293,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">1</span><span class="row__name">Existe uma empresa<small>iGreen Energy</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">2</span><span class="row__name">Que oferece produtos e serviços<small>Energia, celular, seguro, recarga de carro elétrico, energia solar</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">3</span><span class="row__name">Contratados por clientes reais<small>Consumidores e empresas</small></span></div>
-          <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">4</span><span class="row__name">O licenciado faz a atividade comercial<small>Prospecta, apresenta, acompanha</small></span></div>
+          <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">4</span><span class="row__name">O licenciado faz a atividade comercial<small>Procura clientes, apresenta, acompanha</small></span></div>
           <div class="row"><span class="row__dir row__dir--n" aria-hidden="true">5</span><span class="row__name">E é remunerado conforme as regras vigentes<small>Sobre produtos e serviços comercializados</small></span></div>
         </div>
       </div>
@@ -1317,12 +1344,12 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <h3 style="font-size:clamp(1.35rem,3vw,1.9rem);font-weight:700">Jimmy Fenner</h3>
         <div class="creds">
           <span class="chip">Licenciado desde 2022</span>
-          <span class="chip">Qualificação Acionista</span>
+          <span class="chip">Nível Acionista</span>
           <span class="chip chip--dest">Primeiro Acionista 100% online do Brasil</span>
           <span class="chip">Santa Catarina</span>
         </div>
         <div class="prose" style="margin-top:1.6rem">
-          <p>Fui o <strong>primeiro licenciado do Brasil a alcançar a qualificação de Acionista atuando inteiramente à distância</strong> — sem escritório, sem depender de reunião presencial e sem estar numa capital. Não conto isso como troféu: conto porque é a prova de que o caminho que eu vou te ensinar é o caminho que eu próprio percorri.</p>
+          <p>Fui o <strong>primeiro licenciado do Brasil a chegar ao nível de Acionista atuando inteiramente à distância</strong> — sem escritório, sem depender de reunião presencial e sem estar numa capital. Acionista é um dos níveis mais altos do plano de carreira da iGreen: não tem nada a ver com comprar ações. Não conto isso como troféu: conto porque é a prova de que o caminho que eu vou te ensinar é o caminho que eu próprio percorri.</p>
           <p>Se funcionou daqui, de Santa Catarina, atendendo pessoas de qualquer lugar pelo celular e pelo computador, a sua localização provavelmente não é o obstáculo que você imagina que é.</p>
           <p>Quando alguém inicia uma nova atividade, a maior dúvida raramente é só <strong>"essa empresa funciona?"</strong>. É também: <strong>"quem vai me ajudar quando eu ainda não souber o que fazer?"</strong></p>
 
@@ -1359,7 +1386,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <div class="tool"><span class="tool__n">02</span><h3>Painel dos seus contatos</h3><p>Cada pessoa que faz a avaliação ou deixa os dados aparece no seu painel, com as respostas e de onde veio.</p></div>
         <div class="tool"><span class="tool__n">03</span><h3>Apresentação pronta</h3><p>O plano de negócios em slides animados, já com o seu nome e o seu link de cadastro no final.</p></div>
         <div class="tool"><span class="tool__n">04</span><h3>Biblioteca e aulas</h3><p>Materiais, aulas e cortes dos treinamentos organizados por assunto, com busca pelo que foi falado.</p></div>
-        <div class="tool"><span class="tool__n">05</span><h3>Mapa de captação</h3><p>Ranking das 5.571 cidades do país e mapa por rua das regiões atendidas, para decidir onde prospectar primeiro.</p></div>
+        <div class="tool"><span class="tool__n">05</span><h3>Mapa de captação</h3><p>Ranking das 5.571 cidades do país e mapa por rua das regiões atendidas, para decidir onde procurar clientes primeiro.</p></div>
         <div class="tool"><span class="tool__n">06</span><h3>Regras por distribuidora</h3><p>Descontos e regras de cada estado reunidos num mapa só, sem caçar informação em grupo.</p></div>
         <div class="tool"><span class="tool__n">07</span><h3>Sala de apresentação online</h3><p>Você cria o seu próprio espaço de webinário em um minuto, para apresentar o negócio a quem quiser.</p></div>
         <div class="tool"><span class="tool__n">08</span><h3>Captação de clientes de energia</h3><p>Um site onde o cliente simula o desconto na conta de luz, escolhe um licenciado da equipe e envia a conta por lá.</p></div>
@@ -1380,6 +1407,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <h2>Quanto custa começar.</h2>
       <p class="lic__preco"><small>R$</small>1.997<span>por ano, à vista</span></p>
       <p class="lic__parc">ou 12 parcelas de R$ 197,41 no cartão</p>
+      <p class="lic__pag">A iGreen aceita Pix ou cartão de crédito.</p>
       <p class="lic__oque">Licença Connect Full: dá acesso a tudo o que você viu acima: energia, celular, seguro, energia solar e eletropostos.</p>
       <ul class="lic__sem"><li>Sem ponto comercial</li><li>Sem estoque</li><li>Sem folha de pagamento</li></ul>
       <!--lic:condicao-->
@@ -1393,7 +1421,51 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <a href="#avaliacao" data-ev="licenca_avaliacao">Ver se combina com o meu perfil</a>
         <button type="button" data-cadastro-direto data-ev="cadastro_click_licenca">Já decidi: quero me cadastrar</button>
       </div>
+      <!-- Para quem ainda não pode pagar (21/12/2026): o canal do WhatsApp do painel (link_grupo,
+           ou o do licenciado no espelho). Nasce escondido; mostrarCanal() abre se houver link. -->
+      <div class="lic__espera" id="lic-espera" hidden>
+        <p class="lic__espera-t"><b>Ainda não dá para começar?</b> Entre no meu canal no WhatsApp. Eu aviso por lá quando abrir uma condição especial, e você entra quando for a sua hora.</p>
+        <a class="btn btn--ghost" id="lic-canal" href="#" target="_blank" rel="noopener" data-ev="grupo_espera_click_licenca">Entrar no canal do WhatsApp</a>
+        <p class="lic__espera-n">É um canal: ninguém vê o seu número, e você sai quando quiser.</p>
+      </div>
     </div>
+
+    <!-- CONTA DE EXEMPLO da energia (21/12/2026, pedido do Jimmy: quanto rende um cliente, quantos
+         pagam a licença e quando chega a primeira comissão). Números do Manual vigente, os mesmos
+         da apresentação (/apresentacao): GP de 4% da conta para o licenciado PRO, 2% sem PRO;
+         recorrência garantida do PRO = metade do GP até o primeiro boleto. Conta de R$ 300:
+         R$ 12 (PRO) ou R$ 6 por mês; R$ 1.997 / 12 = R$ 166,42, logo 14 clientes (PRO) ou 28.
+         Mudou o manual ou o preço, refaz a conta aqui. -->
+    <div class="conta" id="conta-exemplo">
+      <div class="conta__head reveal">
+        <p class="eyebrow">Conta de exemplo</p>
+        <h3>Quantos clientes de energia pagam a licença?</h3>
+        <p>Com as regras de hoje e um cliente com uma conta de luz comum.</p>
+      </div>
+      <div class="conta__grid reveal">
+        <div class="ganho">
+          <span class="ganho__q">1 cliente</span>
+          <h3>Conta de luz de R$ 300 por mês</h3>
+          <p class="ganho__n">R$ 12</p>
+          <p>por mês para você, todo mês em que ele pagar a conta. É <strong>4% da conta</strong> para o licenciado PRO. Sem PRO, 2%: <strong>R$ 6</strong> por mês.</p>
+        </div>
+        <div class="ganho ganho--rec">
+          <span class="ganho__q">A licença</span>
+          <h3>R$ 1.997 por ano dá uns R$ 166 por mês</h3>
+          <p class="ganho__n">14<i>clientes</i></p>
+          <p>como esse, ativos e em dia, já pagam a licença. Sem PRO, são <strong>28</strong>.</p>
+        </div>
+        <div class="ganho">
+          <span class="ganho__q">A primeira comissão</span>
+          <h3>Começa quando o cliente paga o primeiro boleto</h3>
+          <p>Depois do cadastro, a energia da iGreen começa a chegar no prazo do contrato do cliente, que varia conforme a distribuidora. Quando ele paga o primeiro boleto da iGreen, a comissão começa.</p>
+          <p>Para o licenciado PRO, a iGreen pode adiantar <strong>metade da comissão</strong> enquanto o cliente ainda espera a energia chegar.</p>
+        </div>
+      </div>
+      <p class="conta__pro reveal"><b>O que é ser PRO:</b> é bater uma meta mínima de vendas no mês. Um dos jeitos é fechar, no mesmo mês, 1 cliente de energia, 1 de seguro e 1 linha de celular trazida de outra operadora. Há outras combinações. Quem está PRO recebe a comissão em dobro.</p>
+      <p class="conta__nota reveal">Conta ilustrativa, com as regras de dezembro de 2026. Percentuais, prazos e qualificações são definidos pela iGreen Energy e podem mudar. Não é promessa de ganho: o resultado depende de você conquistar clientes e de eles continuarem ativos e pagando em dia.</p>
+    </div>
+
     <p class="lic__nota reveal">O valor da licença e as condições comerciais são definidos pela iGreen Energy e podem mudar. Não existe salário nem renda garantida: a remuneração vem da atividade comercial realizada.</p>
   </div>
 </section>
@@ -1445,7 +1517,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="head reveal" style="max-width:660px">
       <p class="eyebrow">Avaliação de perfil</p>
       <h2>Talvez essa oportunidade seja para você. Talvez não.</h2>
-      <p class="lede">Sete perguntas rápidas. No final, eu entendo melhor o seu perfil antes da nossa conversa — e você não perde tempo com uma apresentação genérica.</p>
+      <p class="lede">Seis perguntas rápidas e, no fim, os seus dados. Assim eu entendo o seu perfil antes da nossa conversa — e você não perde tempo com uma apresentação genérica.</p>
     </div>
 
     <div class="quiz reveal" id="quiz">
@@ -1468,10 +1540,10 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <h3>Para quem esta atividade não é indicada</h3>
       <ul>
         <li>Quem procura salário garantido no fim do mês</li>
-        <li>Quem espera receber sem prospectar e sem atender clientes</li>
+        <li>Quem espera receber sem procurar clientes e sem atendê-los</li>
         <li>Quem não tem interesse em aprender a vender</li>
         <li>Quem procura enriquecimento rápido</li>
-        <li>Quem não pretende manter relacionamento com a carteira ao longo do tempo</li>
+        <li>Quem não pretende acompanhar os próprios clientes ao longo do tempo</li>
       </ul>
       <p class="notfor__fim">É uma atividade comercial. Ela exige trabalho, aprendizado e constância — como qualquer profissão.</p>
     </div>
@@ -1514,26 +1586,26 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <h2>As dúvidas que aparecem antes de decidir.</h2>
     </div>
     <div class="faq reveal">
-      <details><summary>O que faz um licenciado iGreen?</summary><div>Atua comercialmente identificando pessoas e empresas que podem se beneficiar das soluções do ecossistema — energia, recarga de veículos elétricos, telecom, seguros, energia solar e soluções empresariais — apresentando essas soluções e acompanhando os clientes ao longo do relacionamento.</div></details>
+      <details><summary>O que faz um licenciado iGreen?</summary><div>Trabalha por conta própria, levando os serviços da iGreen a pessoas e empresas — energia, recarga de veículos elétricos, telecom, seguros, energia solar e soluções empresariais. Encontra quem pode se beneficiar, apresenta, cadastra e acompanha os clientes ao longo do tempo.</div></details>
       <details><summary>Preciso contratar os serviços para ganhar comissão?</summary><div>Não. A comissão não depende do seu consumo. Ela vem das contas que os seus clientes pagam todo mês por energia, celular, seguro e recarga de carro elétrico, e das contas dos clientes atendidos pela equipe comercial que você vier a construir.<br><br>São serviços que quase todo mundo já usa: a diferença é que hoje o cliente paga a outro fornecedor.</div></details>
       <details><summary>O cliente paga alguma coisa para ter o desconto na conta de luz?</summary><div>Não. A assinatura de energia é gratuita para o cliente: ele não paga adesão, não faz obra e não instala nada no imóvel. Só passa a pagar menos na conta de luz, conforme a elegibilidade na distribuidora dele. O iGreen Club, o aplicativo de descontos, também vem de graça para o cliente de energia, celular e seguro.</div></details>
       <details><summary>Preciso entender de energia?</summary><div>Não para começar. O conhecimento técnico necessário é aprendido nos treinamentos. O que ajuda de verdade é disposição para aprender e para conversar com pessoas.</div></details>
       <details><summary>Preciso saber vender?</summary><div>Não é pré-requisito, mas é a habilidade central da atividade. Quem nunca vendeu começa aprendendo; quem já vende costuma avançar mais rápido no início.</div></details>
       <details><summary>Preciso trabalhar exclusivamente com isso?</summary><div>Não. Muita gente começa conciliando com outra atividade e define depois quanto tempo quer dedicar.</div></details>
       <details><summary>Preciso recrutar pessoas?</summary><div>Não. É possível atuar apenas fazendo clientes. Desenvolver outros licenciados é um caminho adicional para quem quiser, não uma obrigação.</div></details>
-      <details><summary>Posso ter a minha própria equipe comercial?</summary><div>Pode. Além de atender os seus clientes, você pode formar e acompanhar outros licenciados e liderar a sua própria equipe comercial. Cada licenciado atende os próprios clientes e, a cada conta paga por eles, você também é remunerado, conforme a sua qualificação e as regras vigentes do plano comercial. Não é obrigatório: é um caminho para quem quer liderar.</div></details>
+      <details><summary>Posso ter a minha própria equipe comercial?</summary><div>Pode. Além de atender os seus clientes, você pode formar e acompanhar outros licenciados e liderar a sua própria equipe comercial. Cada licenciado atende os próprios clientes e, a cada conta paga por eles, você também é remunerado, conforme o seu nível no plano de carreira e as regras vigentes. Não é obrigatório: é um caminho para quem quer liderar.</div></details>
       <details><summary>Existe limite para os ganhos?</summary><div>Não existe teto. Não há limite de clientes, de pessoas na equipe nem de profundidade, então os ganhos são ilimitados: eles acompanham as contas pagas pelos seus clientes e pelos clientes da sua equipe comercial. Ilimitado não quer dizer garantido: não existe renda garantida, e o resultado depende do seu trabalho e do trabalho da equipe.</div></details>
       <details><summary>Existe salário ou renda garantida?</summary><div>Não. Não existe salário, piso nem renda garantida. A remuneração vem da atividade comercial realizada, conforme as regras vigentes do plano comercial.</div></details>
       <details><summary>Como funciona a remuneração?</summary><div>Ela vem das contas pagas pelos clientes que você atende e pelos clientes da equipe comercial que você vier a construir, não do seu consumo. A remuneração está ligada aos produtos e serviços comercializados e às regras vigentes da iGreen Energy, que incluem percentuais, qualificações e critérios específicos por produto. Esses números são definidos pela empresa e podem mudar — na nossa conversa eu apresento as condições vigentes no momento.</div></details>
-      <details><summary>Quanto custa começar?</summary><div>A licença Connect Full — a que dá acesso a energia, telecom, seguros e à Conexão Mob, de eletropostos — custa <strong>R$ 1.997 por ano, à vista, ou 12 parcelas de R$ 197,41 no cartão</strong>.<br><br>Vale olhar esse número ao lado do que ele substitui. Abrir um negócio com ponto comercial costuma envolver aluguel, luvas, reforma, estoque, funcionário e capital de giro — dezenas de milhares de reais antes do primeiro cliente, e contas que continuam chegando mesmo nos meses em que não se vende nada. Aqui não existe ponto, não existe estoque e não existe folha de pagamento. O custo é o da licença, e o que você constrói com ela é uma carteira de clientes.<br><br>Isso não faz de R$ 1.997 um valor pequeno, e não é dinheiro que se coloca sem pensar. Mas é uma ordem de grandeza bem diferente da de montar qualquer negócio próprio — e essa é a comparação honesta a se fazer.<br><br>Valores, formas de pagamento e o que está incluso são definidos pela iGreen Energy e podem mudar. Confirmo as condições vigentes na nossa conversa.</div></details>
+      <details><summary>Quanto custa começar?</summary><div>A licença Connect Full — a que dá acesso a energia, telecom, seguros e à Conexão Mob, de eletropostos — custa <strong>R$ 1.997 por ano, à vista, ou 12 parcelas de R$ 197,41 no cartão</strong>. O pagamento é feito no Pix ou no cartão de crédito.<br><br>Vale olhar esse número ao lado do que ele substitui. Abrir um negócio com ponto comercial costuma envolver aluguel, luvas, reforma, estoque, funcionário e capital de giro — dezenas de milhares de reais antes do primeiro cliente, e contas que continuam chegando mesmo nos meses em que não se vende nada. Aqui não existe ponto, não existe estoque e não existe folha de pagamento. O custo é o da licença, e o que você constrói com ela é a sua própria clientela.<br><br>Isso não faz de R$ 1.997 um valor pequeno, e não é dinheiro que se coloca sem pensar. Mas é uma ordem de grandeza bem diferente da de montar qualquer negócio próprio — e essa é a comparação honesta a se fazer.<br><br>Valores, formas de pagamento e o que está incluso são definidos pela iGreen Energy e podem mudar. Confirmo as condições vigentes na nossa conversa.</div></details>
       <details><summary>Preciso abrir empresa?</summary><div>Depende do seu caso e do volume da sua atuação. É um ponto que vale conversar considerando sua situação específica.</div></details>
       <details><summary>Posso atuar de qualquer cidade?</summary><div>A atuação comercial pode ser desenvolvida remotamente e presencialmente. A elegibilidade de alguns produtos, porém, depende da distribuidora de energia e da região do cliente.</div></details>
       <details><summary>Quem atende os clientes depois da contratação?</summary><div>A estrutura da empresa mantém os canais de atendimento e pós-venda. O licenciado segue como referência de relacionamento comercial do cliente.</div></details>
-      <details><summary>Dá para trabalhar com recarga de carro elétrico? Como funciona vender um eletroposto?</summary><div>Sim, e é uma das frentes mais recentes do ecossistema.<br><br>São dois movimentos diferentes. O primeiro é a <strong>venda do eletroposto</strong> — o equipamento de recarga — para quem quer instalar um: posto de combustível, supermercado, hotel, pousada, condomínio, estacionamento, concessionária, oficina, restaurante de beira de estrada. É uma venda de ticket maior, com projeto dimensionado para o local: potência, quantidade de pontos, infraestrutura elétrica disponível.<br><br>O segundo é a <strong>recarga em si</strong>, que a estação passa a vender depois de instalada. Quem instalou não comprou só um equipamento: passou a ter um ponto que atrai carros, e com eles movimento para a loja, o restaurante ou o hotel.<br><br>É também a frente que exige mais aprendizado técnico — potência, corrente, capacidade de carregamento dos veículos, infraestrutura do ponto. Não é preciso ser engenheiro, mas é preciso querer estudar. Em compensação, é uma conversa que quase nenhum concorrente está sabendo ter hoje.<br><br>Modelos, potências, prazos, condições comerciais e remuneração variam conforme o projeto, a análise técnica do local e as condições vigentes. Isso eu apresento na conversa.</div></details>
-      <details><summary>Como funciona o seguro automotivo mensal (Conexão Seguros)?</summary><div>É a frente de seguro veicular do ecossistema, com contratação digital e mensalidade. Atende veículos elegíveis, incluindo carros e motos. Coberturas, assistências, franquias, limites e exclusões variam conforme o plano contratado e estão sujeitas a análise, aceitação e condições vigentes.</div></details>
+      <details><summary>Dá para trabalhar com recarga de carro elétrico? Como funciona vender um eletroposto?</summary><div>Sim, e é uma das frentes mais recentes da iGreen.<br><br>São dois movimentos diferentes. O primeiro é a <strong>venda do eletroposto</strong> — o equipamento de recarga — para quem quer instalar um: posto de combustível, supermercado, hotel, pousada, condomínio, estacionamento, concessionária, oficina, restaurante de beira de estrada. É uma venda de ticket maior, com projeto dimensionado para o local: potência, quantidade de pontos, infraestrutura elétrica disponível.<br><br>O segundo é a <strong>recarga em si</strong>, que a estação passa a vender depois de instalada. Quem instalou não comprou só um equipamento: passou a ter um ponto que atrai carros, e com eles movimento para a loja, o restaurante ou o hotel.<br><br>É também a frente que exige mais aprendizado técnico — potência, corrente, capacidade de carregamento dos veículos, infraestrutura do ponto. Não é preciso ser engenheiro, mas é preciso querer estudar. Em compensação, é uma conversa que quase nenhum concorrente está sabendo ter hoje.<br><br>Modelos, potências, prazos, condições comerciais e remuneração variam conforme o projeto, a análise técnica do local e as condições vigentes. Isso eu apresento na conversa.</div></details>
+      <details><summary>Como funciona o seguro automotivo mensal (Conexão Seguros)?</summary><div>É o seguro de carro e moto da iGreen, com contratação digital e mensalidade. Atende veículos elegíveis, incluindo carros e motos. Coberturas, assistências, franquias, limites e exclusões variam conforme o plano contratado e estão sujeitas a análise, aceitação e condições vigentes.</div></details>
       <details><summary>O iGreen Club dá comissão?</summary><div>O clube de benefícios não é a fonte de renda do licenciado. Ele é entregue como cortesia aos clientes de energia, telecom e seguros, para que o cliente se sinta valorizado e a aceitação dos demais serviços melhore. Existe a possibilidade de comercializá-lo avulso a um cliente final, por R$ 19,90 mensais conforme condições vigentes, mas essa é a exceção e não o caminho principal.</div></details>
-      <details><summary>A iGreen é marketing multinível? É pirâmide?</summary><div><strong>Sim, existe marketing de rede — e não, não é pirâmide.</strong> São coisas diferentes, e vale entender a diferença em vez de tratar as duas como sinônimo.<br><br>O que define uma pirâmide é a origem do dinheiro: ela remunera pela <strong>entrada de novas pessoas</strong>. Não existe produto de verdade, ou ele é só um pretexto para justificar o pagamento. Quando param de entrar pessoas, a estrutura desaba — e quem entrou por último perde.<br><br>Aqui o dinheiro vem de <strong>cliente final pagando por um serviço que usa todo mês</strong>: energia, telefonia, seguro, energia solar. Esse cliente não entrou em negócio nenhum — ele só trocou de fornecedor e paga a conta dele. Se nenhum licenciado novo entrasse a partir de amanhã, os clientes continuariam pagando e a remuneração sobre esse consumo continuaria existindo. É esse o teste.<br><br>Um licenciado pode, além de atender clientes, formar e acompanhar outros licenciados — e ser remunerado pela produção dessa estrutura, conforme as regras do plano comercial. Isso é marketing de rede, é legal no Brasil, e não é escondido em lugar nenhum deste site. A forma como essa remuneração é calculada tem uma diferença relevante em relação ao multinível tradicional — está explicada na pergunta sobre royalties, logo abaixo.<br><br>A estrutura societária também é pública e verificável: a Comerc Participações declarou a aquisição de 50% da iGreen Energy no seu release de resultados do 4º trimestre de 2022, e em janeiro de 2025 a Vibra Energia — empresa de capital aberto listada na B3 sob o código VBBR3 — concluiu a aquisição integral da Comerc. Os documentos estão nas páginas de relações com investidores das duas empresas.</div></details>
-      <details><summary>Existe limite de níveis na remuneração? Como funcionam os royalties?</summary><div>Essa é a diferença que a maioria das pessoas não conhece.<br><br>No marketing multinível tradicional, o plano define <strong>até qual nível de profundidade</strong> você é remunerado — quinto, sétimo, décimo, depende da empresa. O que acontece abaixo daquela linha não gera nada para você, por mais que a estrutura continue crescendo.<br><br>Na iGreen a remuneração da estrutura é paga na forma de <strong>royalties sobre o consumo dos clientes</strong>. Enquanto houver royalties disponíveis a serem pagos, o licenciado tem direito, <strong>independentemente do nível de profundidade em que aquele cliente está</strong>. Não existe uma linha a partir da qual o que foi construído deixa de contar.<br><br>Repare no que isso muda na natureza da coisa: o que é remunerado é <strong>consumo de cliente final</strong> — a conta de luz, o plano de celular, o seguro que alguém paga todo mês porque usa. Não é a entrada de pessoas. Por isso a profundidade não precisa ter um teto: ela acompanha clientes reais consumindo, não camadas de recrutamento.<br><br>Percentuais, critérios de elegibilidade, qualificações e demais condições são definidos pela iGreen Energy, podem ser alterados e são apresentados nos materiais oficiais vigentes. Eu explico as regras atuais na nossa conversa.</div></details>
+      <details><summary>A iGreen é marketing multinível? É pirâmide?</summary><div><strong>Sim, existe marketing de rede — e não, não é pirâmide.</strong> São coisas diferentes, e vale entender a diferença em vez de tratar as duas como sinônimo.<br><br>O que define uma pirâmide é a origem do dinheiro: ela remunera pela <strong>entrada de novas pessoas</strong>. Não existe produto de verdade, ou ele é só um pretexto para justificar o pagamento. Quando param de entrar pessoas, a estrutura desaba — e quem entrou por último perde.<br><br>Aqui o dinheiro vem de <strong>cliente final pagando por um serviço que usa todo mês</strong>: energia, telefonia, seguro, energia solar. Esse cliente não entrou em negócio nenhum — ele só trocou de fornecedor e paga a conta dele. Se nenhum licenciado novo entrasse a partir de amanhã, os clientes continuariam pagando e a remuneração sobre esse consumo continuaria existindo. É esse o teste.<br><br>Um licenciado pode, além de atender clientes, formar e acompanhar outros licenciados — e ser remunerado pela produção dessa estrutura, conforme as regras do plano comercial. Isso é marketing de rede, é legal no Brasil, e não é escondido em lugar nenhum deste site. A forma como essa remuneração é calculada tem uma diferença relevante em relação ao multinível tradicional — está explicada na pergunta sobre royalties, logo abaixo.<br><br>A estrutura societária também é pública e verificável: a Comerc Participações declarou a aquisição de 50% da iGreen Energy no seu release de resultados do 4º trimestre de 2022, e em janeiro de 2025 a Vibra Energia — a antiga BR Distribuidora, empresa de capital aberto listada na B3 sob o código VBBR3 — concluiu a aquisição integral da Comerc. Os documentos estão nas páginas de relações com investidores das duas empresas.</div></details>
+      <details><summary>Existe limite de níveis na remuneração? Como funcionam os royalties?</summary><div>Essa é a diferença que a maioria das pessoas não conhece.<br><br>No marketing multinível tradicional, o plano define <strong>até qual nível de profundidade</strong> você é remunerado — quinto, sétimo, décimo, depende da empresa. O que acontece abaixo daquela linha não gera nada para você, por mais que a estrutura continue crescendo.<br><br>Na iGreen a remuneração da estrutura é paga na forma de <strong>royalties sobre o consumo dos clientes</strong> (royalties, aqui, é o nome do que você recebe pelas contas pagas pelos clientes da sua equipe comercial). Enquanto houver royalties disponíveis a serem pagos, o licenciado tem direito, <strong>independentemente do nível de profundidade em que aquele cliente está</strong>. Não existe uma linha a partir da qual o que foi construído deixa de contar.<br><br>Repare no que isso muda na natureza da coisa: o que é remunerado é <strong>consumo de cliente final</strong> — a conta de luz, o plano de celular, o seguro que alguém paga todo mês porque usa. Não é a entrada de pessoas. Por isso a profundidade não precisa ter um teto: ela acompanha clientes reais consumindo, não camadas de recrutamento.<br><br>Percentuais, critérios de elegibilidade, qualificações e demais condições são definidos pela iGreen Energy, podem ser alterados e são apresentados nos materiais oficiais vigentes. Eu explico as regras atuais na nossa conversa.</div></details>
     </div>
     <p class="faq-note reveal">Condições comerciais, valores, percentuais e regras de produtos são definidos pela iGreen Energy e podem ser alterados a qualquer momento. As informações desta página têm caráter informativo e não substituem os materiais e contratos oficiais vigentes.</p>
   </div>
@@ -1579,7 +1651,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <p class="foot__h">Navegação</p>
         <div class="foot__links">
           <a href="#video">O vídeo de abertura</a>
-          <a href="#ecossistema">Ecossistema</a>
+          <a href="#ecossistema">Serviços</a>
       <a href="#lideranca">Liderança</a>
           <a href="#piramide">Isso é pirâmide?</a>
           <a href="#licenca">O valor da licença</a>
@@ -1692,6 +1764,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     LINK_CADASTRO = LIC.link_cadastro;
     LINK_GRUPO = LIC.link_grupo || "";
   }
+  /* O convite do canal abaixo do preço (#lic-espera) só aparece com link: no site do Jimmy ele
+     chega do painel (site_config), no espelho vem da ficha do licenciado. */
+  function mostrarCanal(){
+    var box = document.getElementById("lic-espera"), a = document.getElementById("lic-canal");
+    if(!box || !a || !/^https:\/\//.test(LINK_GRUPO)) return;
+    a.href = LINK_GRUPO; box.hidden = false;
+  }
+  mostrarCanal();
   /* Quem chama o lead depois da avaliação. O resultado mostra o nome e os
      números, para a pessoa reconhecer o contato e desconsiderar qualquer
      outro. O primeiro número é o principal; os demais também são da pessoa.
@@ -2234,7 +2314,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     montarVideo("v-completa",     m.video_completo,     m.video_completo_formato);
     if(!LIC){
       if(m.link_cadastro) LINK_CADASTRO = m.link_cadastro;
-      if(m.link_grupo) LINK_GRUPO = m.link_grupo;
+      if(m.link_grupo){ LINK_GRUPO = m.link_grupo; mostrarCanal(); }
       if(m.meta_pixel) carregarPixel(String(m.meta_pixel).replace(/\D/g, ""));
     } else if(LIC.meta_pixel){
       carregarPixel(String(LIC.meta_pixel).replace(/\D/g, ""));
@@ -2677,7 +2757,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   var PERGUNTAS = [
     { key:"objetivo", label:"Objetivo",
       q:"O que você procura neste momento?",
-      opts:["Uma renda complementar","Construir uma renda recorrente","Criar uma nova atividade profissional","Construir um negócio","Ainda estou pesquisando"] },
+      opts:["Uma renda complementar","Construir uma renda recorrente","Criar uma nova atividade profissional","Construir um negócio","Estou sem trabalho e preciso de renda","Ainda estou pesquisando"],
+      /* 21/12/2026, pedido do Jimmy: quem está sem trabalho pode dizer isso, mas antes de seguir
+         lê que não é emprego (aviso abaixo). A opção é gravada como está em leads.objetivo. */
+      aviso: { se: "Estou sem trabalho e preciso de renda",
+        t: "Antes de seguir: isto não é um emprego.",
+        p: ["Não tem salário, carteira assinada nem chefe. Ser licenciado é trabalhar <b>por conta própria</b>: você ganha pelas contas que os seus clientes pagam, e quanto mais clientes você conquista, mais você recebe.",
+            "Para começar existe a licença anual, de R$ 1.997, no Pix ou no cartão. O quanto você ganha depende do seu trabalho: não existe valor fixo nem garantido.",
+            "Se você procura um emprego com salário, esta não é a vaga. Se você quer construir a sua própria renda, ela pode ser o seu caminho."] } },
     { key:"tempo", label:"Disponibilidade",
       q:"Quanto tempo você poderia dedicar inicialmente?",
       opts:["Algumas horas por semana","1 a 2 horas por dia","Meio período","Tempo integral","Ainda não sei"] },
@@ -2691,14 +2778,15 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       q:"Você se imagina mais:",
       opts:["Atendendo consumidores","Atendendo empresas","Construindo equipe","Um pouco de tudo","Ainda não sei"] },
     { key:"investimento", label:"Investimento",
-      q:"Ser licenciado não é emprego: é uma licença, como abrir o seu próprio negócio. O investimento é a licença anual, de R$ 1.997 \u2014 ou 12x de R$ 197,41 no cartão. Como isso se encaixa no seu momento?",
+      q:"Ser licenciado não é emprego: é uma licença, como abrir o seu próprio negócio. O investimento é a licença anual, de R$ 1.997 à vista (no Pix ou no cartão) \u2014 ou 12x de R$ 197,41 no cartão de crédito. Como isso se encaixa no seu momento?",
       opts:["Consigo à vista","Consigo parcelado no cartão","Quero entender melhor antes de decidir","Hoje não consigo investir"] },
     { key:"momento", label:"Momento",
       so_se: function(){ return respostas.investimento === "Hoje não consigo investir"; },
       q:"Entendi. E esse \u201cnão\u201d é de agora ou é definitivo?",
       opts:["É só agora — quero me organizar e entrar mais pra frente","Não é por dinheiro: acho que não é para mim"] },
     { key:"contato", label:"Contato", form:true,
-      q:"Por último: como eu falo com você?" }
+      q:"Por último: os seus dados.",
+      por:"Peço tudo de uma vez porque são os dados que a iGreen Energy exige no cadastro de licenciado. Assim o seu pré-cadastro já fica encaminhado e você não precisa repetir nada depois. O endereço é também para onde a iGreen envia o kit de quem se torna licenciado. Nada é cobrado aqui: a licença só é paga se você decidir entrar." }
   ];
 
   var respostas = {}, passo = 0;
@@ -2713,7 +2801,11 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   function render(){
     var fx = fluxo(), p = fx[passo];
     qfill.style.width = (passo / fx.length * 100) + "%";
-    qstep.textContent = "Pergunta " + (passo+1) + " de " + fx.length;
+    /* A contagem é só das seis perguntas fixas (21/12/2026): a condicional aparece como
+       "Mais uma pergunta" e o formulário como "Último passo". Antes, o "de 7" virava "de 8"
+       no meio do caminho para quem dizia que não conseguia investir. */
+    var fixas = fx.filter(function(q){ return !q.form && !q.so_se; }), n = fixas.indexOf(p);
+    qstep.textContent = p.form ? "Último passo" : n < 0 ? "Mais uma pergunta" : "Pergunta " + (n+1) + " de " + fixas.length;
     qlabel.textContent = p.label;
     qback.classList.toggle("hidden", passo === 0);
 
@@ -2730,9 +2822,21 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       b.addEventListener("click", function(){
         respostas[p.key] = b.getAttribute("data-val");
         track("quiz_step", {passo: passo+1, campo: p.key, valor: respostas[p.key]});
+        if(p.aviso && respostas[p.key] === p.aviso.se){ renderAviso(p); return; }
         passo++; render();
       });
     });
+  }
+
+  // aviso antes de seguir (hoje só o "não é emprego", da opção "Estou sem trabalho")
+  function renderAviso(p){
+    qbody.innerHTML = '<div class="quiz__aviso"><p class="quiz__q">'+p.aviso.t+'</p>'+
+      p.aviso.p.map(function(t){ return '<p>'+t+'</p>'; }).join("")+
+      '<div class="quiz__nav"><button class="btn btn--primary" id="av-ok" type="button">Entendi, quero continuar</button>'+
+      '<button class="linkbtn" id="av-volta" type="button">Escolher outra opção</button></div></div>';
+    $("#av-ok").addEventListener("click", function(){ track("quiz_aviso_emprego", {}); passo++; render(); });
+    $("#av-volta").addEventListener("click", function(){ delete respostas[p.key]; render(); });
+    try{ $("#av-ok").focus({preventScroll:true}); }catch(x){}
   }
 
   /* Desde 06/12/2026 (pedido do Jimmy) o quiz pede os mesmos dados do cadastro de
@@ -2746,6 +2850,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     }
     qbody.innerHTML =
       '<p class="quiz__q">'+p.q+'</p>'+
+      (p.por ? '<p class="quiz__por">'+p.por+'</p>' : '')+
       '<div class="fields">'+
         '<div class="fields fields--2">'+
           campo("f-nome", "Nome completo", 'autocomplete="name" placeholder="Nome e sobrenome"')+
@@ -2909,6 +3014,14 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
      licença: recebe a solução gratuita de economia na conta de luz. */
   function apto(){ return respostas.investimento !== "Hoje não consigo investir"; }
 
+  // o objetivo dentro da frase "você quer …" do resultado (duas opções não cabem como estão)
+  function fraseObjetivo(){
+    var o = String(respostas.objetivo || "");
+    return o === "Estou sem trabalho e preciso de renda" ? "construir uma renda própria"
+         : o === "Ainda estou pesquisando" ? "conhecer uma possibilidade nova"
+         : o.toLowerCase();
+  }
+
   function mensagemEconomia(){
     return "Olá "+NOME+"! Vim pelo site A Nova Profissão.\n\n"+
       "Nome: "+respostas.nome+"\n"+
@@ -2987,7 +3100,11 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     qbody.innerHTML =
       '<div class="result">'+
         '<p class="result__sim"><small>Avaliação concluída</small>Sim, '+primeiro+'. É para você.</p>'+
-        '<p class="result__porque">Pelo que você respondeu, o seu perfil se encaixa: você quer <b>'+String(respostas.objetivo).toLowerCase()+'</b>, tem <b>'+String(respostas.tempo).toLowerCase()+'</b> para dedicar e se imagina <b>'+String(respostas.perfil).toLowerCase()+'</b>. Isso é exatamente o que essa atividade pede.<br><br>Quando a gente conversar, eu não vou te dar uma apresentação genérica — vou direto ao que faz sentido para o que você respondeu.</p>'+
+        '<p class="result__porque">Pelo que você respondeu, o seu perfil se encaixa: você quer <b>'+fraseObjetivo()+'</b>, tem <b>'+String(respostas.tempo).toLowerCase()+'</b> para dedicar e se imagina <b>'+String(respostas.perfil).toLowerCase()+'</b>. Isso é exatamente o que essa atividade pede.<br><br>'+
+          (respostas.objetivo === "Estou sem trabalho e preciso de renda"
+            ? 'E como você contou que está sem trabalho: na conversa eu te mostro por onde começar para os primeiros ganhos virem o quanto antes.<br><br>'
+            : '')+
+          'Quando a gente conversar, eu não vou te dar uma apresentação genérica — vou direto ao que faz sentido para o que você respondeu.</p>'+
         '<dl class="result__sum">'+
           '<div class="sumrow"><dt>Objetivo</dt><dd>'+respostas.objetivo+'</dd></div>'+
           '<div class="sumrow"><dt>Tempo</dt><dd>'+respostas.tempo+'</dd></div>'+

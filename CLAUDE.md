@@ -80,7 +80,9 @@ Para alterar o site: edite `home.html`, rode `node build.js` para conferir,
   conforme o plano; vieram da base das lives (`/Volumes/Sandisk/Claude/Conexao
   Seguros/README.md`, tabela "O que vale hoje"): se a regra mudar lá, muda aqui.
   Não citar seguradora concorrente.
-- Qualificação do Jimmy na iGreen: **Acionista**. Licenciado desde 2022.
+- Qualificação do Jimmy na iGreen: **Acionista**. Licenciado desde 2022. Acionista é um dos níveis mais
+  altos do plano de carreira, não o mais alto: acima ficam Royal, Embaixador e Fundador (Jimmy,
+  21/12/2026). Na home aparece como "nível" do plano de carreira, com a frase de que não é compra de ações.
 - WhatsApp que recebe os leads: **48 99106-7007**.
 
 ## Backend dos leads
@@ -814,8 +816,8 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
   um, cada um é uma conta paga pelo cliente, e a contagem verde de comissões sobe até
   12; depois apaga e recomeça. Na recarga os pontos não têm mês (`.rc--semmes`); o
   quadro grande usa `data-passo` para o ritmo. **A venda de energia solar não tem
-  quadro**: é a exceção, e o cartão segue com a etiqueta "Venda única, sem
-  recorrência". A caixa "Na venda do eletroposto" (10%, uma vez) e o iGreen Club (não é
+  quadro**: é a exceção, e o cartão segue com a etiqueta "Venda única: a
+  comissão não se repete". A caixa "Na venda do eletroposto" (10%, uma vez) e o iGreen Club (não é
   fonte de renda) também ficam sem. Não desenhar animação de "comissão uma vez": existiu
   por minutos e saiu. **Nada de percentual nem de R$ no quadro**, só a palavra
   "comissão"; a nota da seção diz que é ilustração, não promessa de ganho. Sem
@@ -846,6 +848,53 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
 - **Como editar daqui para a frente:** `home.html` do repositório é a fonte. O
   `montar.py` daquela pasta montou a página a partir da home de 18/12 (commit
   `649a44f`) e só serve para refazer do zero; editar o `home.html` direto.
+
+## Para quem chega pelo carro sem dinheiro nem emprego (21/12/2026)
+
+O Jimmy pediu uma leitura do site como uma pessoa que viu o carro, quer muito trabalhar e não
+tem oportunidade. Das sugestões, ele aprovou estas (o resto ficou de fora de propósito):
+
+- **Dados do cadastro continuam todos no teste.** Decisão dele: precisa de tudo para o
+  pré-cadastro na iGreen. O último passo só ganhou a explicação `por` ("Peço tudo de uma vez
+  porque são os dados que a iGreen Energy exige…", o kit vai para o endereço, nada é cobrado
+  ali). Não tirar campos dali.
+- **Canal abaixo do preço** (`#lic-espera`): "Ainda não dá para começar?" com o canal do
+  WhatsApp (`link_grupo` do painel; no espelho, o da ficha do licenciado). Nasce `hidden` e
+  `mostrarCanal()` abre só se houver link https. Evento `grupo_espera_click_licenca`.
+- **Conta de exemplo da energia** (`#conta-exemplo`, dentro de `#licenca`): conta de R$ 300 →
+  R$ 12/mês (GP 4%, PRO) ou R$ 6 (2%, sem PRO); 14 clientes (ou 28) pagam a licença
+  (R$ 1.997 / 12 = R$ 166,42); a comissão começa no primeiro boleto pago pelo cliente, e o PRO
+  pode receber metade antes (recorrência garantida). Explica PRO em uma linha. Números do
+  Manual vigente, os mesmos de `/apresentacao`; é a segunda exceção, pedida por ele, à regra de
+  não pôr percentual na home. Mudou manual ou preço, refazer a conta (o comentário no HTML tem
+  o cálculo).
+- **Opção "Estou sem trabalho e preciso de renda"** na pergunta do objetivo. Antes de seguir, a
+  pessoa lê o aviso "isto não é um emprego" (`aviso` na pergunta, `renderAviso`, evento
+  `quiz_aviso_emprego`) e escolhe entre continuar e trocar de opção. O resultado usa
+  `fraseObjetivo()` ("você quer construir uma renda própria") e ganha a frase "na conversa eu te
+  mostro por onde começar para os primeiros ganhos virem o quanto antes". **Nada de dizer que a
+  renda demora a começar** (Jimmy: "Tem formas de fazer ótimos ganhos desde o primeiro mês"); o
+  aviso fala só de não ter salário nem valor garantido. Gravada como está em `leads.objetivo`
+  (texto livre, sem migração).
+- **Contagem do teste:** só as seis perguntas fixas contam ("Pergunta 1 de 6"); a condicional
+  aparece como "Mais uma pergunta" e o formulário como "Último passo". O texto diz "Seis
+  perguntas rápidas e, no fim, os seus dados".
+- **Pix ou cartão de crédito** (só esses, a iGreen não aceita boleto): sob o preço, no FAQ
+  "Quanto custa começar?", na pergunta do investimento e no /agendar.
+- **/agendar:** o passo 1 diz que a reunião é por vídeo no Google Meet, que abre no celular ou no
+  computador. **Não existe reunião por chamada no WhatsApp** (Jimmy: "Tudo é Google Meet na minha
+  agenda. No WhatsApp é mensagem de texto normal"): não oferecer.
+- **Palavras de quem está de fora** (pedido dele): o menu e a sobrancelha dizem "Serviços" em vez
+  de "Ecossistema" (o `id` continua `#ecossistema`); "licenciado" é explicado no lede da seção
+  ("trabalhar por conta própria, levando estes serviços a clientes") e no FAQ "O que faz um
+  licenciado"; eletroposto = "ponto de recarga de carro elétrico"; Mercado Livre de Energia "não é
+  o site de compras"; "prospectar" virou "procurar clientes", "carteira" virou "clientes" ou
+  "clientela", "qualificação" virou "nível no plano de carreira" ou "metas do mês"; "vira
+  recorrência" virou "gera comissão que se repete"; royalties ganharam a explicação no FAQ; Vibra
+  = "a antiga BR Distribuidora". As letras miúdas e a nota legal seguem com o vocabulário formal.
+  Texto novo segue a mesma linha.
+- O depoimento do Pedro Mendonça (com erros de digitação) mora na tabela `depoimentos`: a
+  correção é no /admin, não no código.
 
 ## Mobilidade elétrica na home
 
