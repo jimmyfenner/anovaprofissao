@@ -1110,17 +1110,27 @@ com `video_pct` 0: os botões abriam a janela direto nos campos.
 - **Formulário** (`#form`): marca `#f-ciente` antes do "SOU LICENCIADO"; sem ela, não envia.
 - **/agendar de integradores:** a mesma caixa da licença da agenda da home, no fim da etapa 1; o
   "Continuar" espera vídeo, atuação e a marca, e o pedido `book` leva `ciente_investimento` nas duas
-  agendas. **A função `agenda` ainda ignora a marca na origem integradores** (grava só o vídeo em
-  `agenda_aceite`): exigir e gravar pede publicar a função.
+  agendas. **A função `agenda` (versão 10, publicada em 21/12/2026 com o "Pode publicar" do Jimmy)
+  recusa sem a marca também na origem integradores** ("Para agendar, marque que você sabe o valor da
+  licença: R$ 1.997 por ano.", sem a palavra "investimento") e grava em `agenda_aceite` "Assistiu ao
+  vídeo de apresentação (no site | declarou) · Ciente de que a licença de licenciado custa R$ 1.997 por
+  ano"; a descrição do evento ganhou a mesma linha da licença que a da home já tinha.
 - **No lead:** `leads.investimento` = "Ciente da licença de R$ 1.997 por ano" e, na janela, mais
   " · assistiu à animação da iGreen (N%)" (90% ou mais), " · assistiu a N% da animação da iGreen" ou
   " · não assistiu à animação da iGreen" (`textoCiente`). Sem a API do Vimeo, só a confirmação, nunca
   "0%". Os segundos vistos ficam em `qvc_video_<id>`, como o vídeo da página; pulos não contam.
   Funil: `animacao_play`, `animacao_50`, `animacao_90`, `animacao_fim` e `cadastro_direto_ciente`
   (três deles no /admin › Resultados).
-- **Avisos ainda sem a linha:** `corpoPreCadastro` e `corpoInteg` (função `whatsapp`) não imprimem
-  `investimento`; só o aviso do quiz imprime. Para o e-mail e o WhatsApp mostrarem a confirmação, a
-  função precisa da linha e de um deploy, que depende do "sim" do Jimmy.
+- **No aviso por e-mail e WhatsApp** (função `whatsapp` versão 30, 21/12/2026): `linhaLicenca`
+  (`_shared/aviso.mjs`, testes em `tests/aviso.test.mjs`) põe no aviso do cadastro direto e do
+  formulário de integradores, logo antes da linha da apresentação, "✅ Ciente da licença de R$ 1.997 por
+  ano" (com a animação, quando veio da janela). Lead da página sem a marca (página antiga ainda aberta ou
+  envio fora do site) leva "⚠️ Não confirmou o valor da licença". Os avisos da home e o assunto do e-mail
+  não mudaram; a reunião mostra a confirmação na linha "Confirmou" (`agenda_aceite`).
+- **Antes de publicar estas funções:** as duas estão com `verify_jwt` ligado no ar (conferido em
+  21/12/2026): publicar sem `--no-verify-jwt`. Em 21/12 o código no ar era igual ao do repositório
+  (`supabase functions download <nome> --use-api --workdir <pasta de rascunho>` e `diff`); conferir de
+  novo antes da próxima publicação, para não desfazer mudança feita por outra sessão.
 - **Sem as palavras proibidas desta página:** o texto é "Sei que a licença para atuar como licenciado
   custa R$ 1.997 por ano" (sem "investimento" e sem "cartão de crédito"), e o nome da coluna é montado
   no código (`COL_CIENTE`). `tests/investimento.test.mjs` falha se a palavra aparecer na página ou na
@@ -1699,7 +1709,8 @@ nos dois sites deste repo.
   página, então quem já assistiu lá passa direto). Sem a API do Vimeo, a caixa
   de confirmação aparece depois do tempo do vídeo. Pergunta também "O que você
   faz hoje?" (mesmas opções do formulário). Desde 21/12/2026 pede também a marca da licença
-  anual, como a da home (ver "Confirmação da licença antes do lead" na seção da página).
+  anual, como a da home, e a função recusa sem ela (ver "Confirmação da licença antes do lead" na
+  seção da página).
 - **Fonte única** `agendar.html`; blocos `<!--so:home-->` e `<!--so:integ-->` e
   `window.AGENDA` injetado no build. A da home é gerada em `dist/home-agendar`
   (o arquivo ganharia dos rewrites em /agendar) e o `vercel.json` faz `/agendar`

@@ -3,7 +3,7 @@
 // informa o estado e avisa os destinatários quando entra um lead.
 // A chave da Evolution vive nos Secrets do Supabase, nunca no site.
 
-import { destinosDoAviso, emailDoAviso } from "../_shared/aviso.mjs";
+import { destinosDoAviso, emailDoAviso, linhaLicenca } from "../_shared/aviso.mjs";
 
 const EVO_URL = (Deno.env.get("EVOLUTION_URL") ?? "").replace(/\/+$/, "");
 const EVO_KEY = Deno.env.get("EVOLUTION_APIKEY") ?? "";
@@ -272,6 +272,8 @@ Deno.serve(async (req) => {
           ? "A página disse que você vai chamar a pessoa pelo seu WhatsApp."
           : "A página disse que você vai chamar pelo (48) 99106-7007.",
         "Se a pessoa não concluir sozinha, faça o pré-cadastro na iGreen com esses dados.",
+        // confirmação da licença (21/12/2026): no querovendercarregador, a marca e a animação
+        linhaLicenca(L, ehInteg),
         typeof L.video_pct === "number" ? `Apresentação: ${L.video_pct}% assistido` : null, "",
         `Origem: ${L.utm_source ?? "direto"}${L.utm_campaign ? " / " + L.utm_campaign : ""}`,
         L.whatsapp_e164 ? `Abrir conversa: https://wa.me/${L.whatsapp_e164}` : null,
@@ -310,6 +312,8 @@ Deno.serve(async (req) => {
         `Interesse: ${L.objetivo ?? "—"}`,
         // leads de integrador anteriores a out/2026 não têm momento: some a linha
         L.momento ? `Momento: ${L.momento}` : null,
+        // confirmação da licença (21/12/2026); lead da página sem ela leva o alerta
+        linhaLicenca(L, ehInteg),
         // quanto da apresentação assistiu (migração 14); null = sem medição
         typeof L.video_pct === "number"
           ? `Apresentação: ${L.video_pct >= 90 ? "assistiu completo" : L.video_pct > 0 ? "assistiu parte" : "não assistiu"} (${L.video_pct}%)`

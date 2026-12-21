@@ -6,10 +6,13 @@
 //   excluir → apaga o evento e o lead (só com o login do painel)
 // Duas origens: "home" (anovaprofissao.com.br/agendar, apresentação da iGreen Energy,
 // exige ciência da licença de R$ 1.997 por ano) e "integradores"
-// (querovendercarregador.com.br/agendar, Conexão Mob, exige o vídeo de apresentação).
+// (querovendercarregador.com.br/agendar, Conexão Mob, exige o vídeo de apresentação e,
+// desde 21/12/2026, também a ciência da licença, pedido do Jimmy: nenhum lead da página
+// chega sem a marca do valor).
 // O aviso de reunião nova não sai daqui: o gatilho dos leads chama a função
 // "whatsapp" quando o lead é gravado, e isso só acontece depois que o evento existe.
-// Implantar com --no-verify-jwt: o site chama com a chave anon.
+// Implantar sem --no-verify-jwt: no ar o verify_jwt fica ligado (conferido em 21/12/2026)
+// e o site chama com a chave anon, que passa nessa verificação.
 // Desde 06/12/2026 a reunião só é marcada com os dados do cadastro de licenciado da
 // iGreen (nome completo, CPF, data de nascimento desde 10/12/2026, CEP e endereço), conferidos com as mesmas regras da página
 // (_shared/cadastro.mjs). Eles vão para o lead, nunca para a descrição do evento, que o
@@ -45,7 +48,7 @@ const ORIGENS: Record<string, { titulo: string; solucao: string; site: string }>
     site: "querovendercarregador.com.br/agendar",
   },
 };
-const ACEITE_HOME = "Ciente de que a licença de licenciado custa R$ 1.997 por ano";
+const ACEITE_LICENCA = "Ciente de que a licença de licenciado custa R$ 1.997 por ano";
 const ACEITE_INTEG = "Assistiu ao vídeo de apresentação";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -220,6 +223,10 @@ Deno.serve(async (req) => {
       if (origem === "integradores" && body.viu_video !== true) {
         return json({ error: "Para agendar, assista antes ao vídeo de apresentação." }, 400);
       }
+      // mesma frase da página de integradores, que evita a palavra "investimento" (Google Ads)
+      if (origem === "integradores" && body.ciente_investimento !== true) {
+        return json({ error: "Para agendar, marque que você sabe o valor da licença: R$ 1.997 por ano." }, 400);
+      }
       const e164 = "55" + digitos;
 
       // uma reunião futura por pessoa: evita agenda lotada por engano (ou de propósito)
@@ -243,8 +250,8 @@ Deno.serve(async (req) => {
       const cfg = ORIGENS[origem];
       const atuacao = origem === "integradores" ? curto(body.atuacao, 120) : null;
       const pct = Number.isFinite(body.video_pct) ? Math.max(0, Math.min(100, Math.round(body.video_pct))) : null;
-      const aceite = origem === "home" ? ACEITE_HOME
-        : ACEITE_INTEG + (body.video_visto_aqui ? " (no site)" : " (declarou)");
+      const aceite = origem === "home" ? ACEITE_LICENCA
+        : ACEITE_INTEG + (body.video_visto_aqui ? " (no site)" : " (declarou)") + " · " + ACEITE_LICENCA;
 
       // Evento primeiro: o lead só existe com reunião de verdade, e é a gravação
       // do lead que dispara o aviso. A descrição é vista também pelo convidado.
@@ -260,9 +267,8 @@ Deno.serve(async (req) => {
               `Reunião agendada pelo site ${cfg.site}\n\n` +
               `Nome: ${nome}\nWhatsApp: ${fone(e164)}\nE-mail: ${email}\n` +
               (atuacao ? `O que faz hoje: ${atuacao}\n` : "") +
-              (origem === "home"
-                ? "Ciente de que, para ser licenciado, a licença custa R$ 1.997 por ano: sim\n"
-                : "Assistiu ao vídeo de apresentação: sim\n") +
+              (origem === "integradores" ? "Assistiu ao vídeo de apresentação: sim\n" : "") +
+              "Ciente de que, para ser licenciado, a licença custa R$ 1.997 por ano: sim\n" +
               `\nCom Jimmy Fenner, licenciado independente da iGreen Energy.`,
             start: { dateTime: inicio.toISOString(), timeZone: TZ },
             end: { dateTime: fim.toISOString(), timeZone: TZ },

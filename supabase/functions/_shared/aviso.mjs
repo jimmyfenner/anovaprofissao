@@ -35,6 +35,22 @@ export function destinosDoAviso({ lic, destinatarios, ehAgenda = false, ehTeste 
 }
 
 /**
+ * Linha da licença no aviso (21/12/2026). Desde esse dia o querovendercarregador.com.br
+ * só grava lead depois que a pessoa marca que sabe o valor da licença, e a página guarda
+ * em `investimento` o texto da marca; na janela "Quero me cadastrar", também quanto
+ * assistiu da animação da iGreen ("Ciente da licença de R$ 1.997 por ano · assistiu a
+ * 40% da animação da iGreen"). Lead da página sem esse texto (página antiga ainda aberta
+ * ou envio fora do site) leva o alerta. Fora da página de integradores, só o quiz grava a
+ * coluna, e o aviso do quiz já tem a linha "Investimento": nos outros, sem valor, nada.
+ */
+export function linhaLicenca(lead, ehInteg = false) {
+  const v = typeof lead?.investimento === "string" ? lead.investimento.trim() : "";
+  if (/^ciente/i.test(v)) return `✅ ${v}`;
+  if (v) return `Investimento: ${v}`;
+  return ehInteg ? "⚠️ Não confirmou o valor da licença" : null;
+}
+
+/**
  * Assunto e texto do e-mail para um destino.
  * `texto` e `assunto` são os do aviso normal (no espelho, já falam com o licenciado);
  * `corpo` e `assuntoBase` são os mesmos sem a moldura do espelho.

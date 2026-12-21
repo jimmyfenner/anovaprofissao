@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EMAIL_JIMMY, destinosDoAviso, emailDoAviso } from '../supabase/functions/_shared/aviso.mjs';
+import { EMAIL_JIMMY, destinosDoAviso, emailDoAviso, linhaLicenca } from '../supabase/functions/_shared/aviso.mjs';
 
 const jimmy = [{ numero: '5548991067007', email: EMAIL_JIMMY, nome: 'Jimmy' }];
 const mario = { slug: 'mariogomes', nome: 'Mario Gomes', whatsapp: '5511999990000', email: 'mario@exemplo.com' };
@@ -66,4 +66,25 @@ test('cópia do lead de licenciado: diz de quem é a página e quem chama', () =
 test('teste do painel: e-mail sem mudança', () => {
   const t = { assunto: 'Teste de aviso — A Nova Profissao', texto: 'Teste' };
   assert.deepEqual(emailDoAviso(jimmy[0], { ...base, ...t, lic: null, ehTeste: true }), t);
+});
+
+// Confirmação da licença no aviso (21/12/2026): linhaLicenca(lead, ehInteg)
+test('integrador que confirmou a licença: a linha traz a marca e a animação', () => {
+  const v = 'Ciente da licença de R$ 1.997 por ano · assistiu a 40% da animação da iGreen';
+  assert.equal(linhaLicenca({ investimento: v }, true), `✅ ${v}`);
+});
+
+test('integrador sem a confirmação: o aviso alerta', () => {
+  assert.equal(linhaLicenca({ investimento: null }, true), '⚠️ Não confirmou o valor da licença');
+  assert.equal(linhaLicenca({}, true), '⚠️ Não confirmou o valor da licença');
+  assert.equal(linhaLicenca({ investimento: '   ' }, true), '⚠️ Não confirmou o valor da licença');
+});
+
+test('cadastro direto da home sem a coluna: nenhuma linha, nem alerta', () => {
+  assert.equal(linhaLicenca({ investimento: null }, false), null);
+  assert.equal(linhaLicenca({}), null);
+});
+
+test('valor que não é a marca sai como Investimento, sem o sinal de confirmado', () => {
+  assert.equal(linhaLicenca({ investimento: 'Consigo à vista' }, false), 'Investimento: Consigo à vista');
 });
