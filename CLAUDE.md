@@ -1463,7 +1463,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (38 slides desde 08/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (41 slides desde 22/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1577,6 +1577,27 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   pausa as animações do deck. No querocarregador o `?embed` mostra só o slide do simulador, sem o fundo animado e sem o carro
   3D girando sozinho. A ponte da Lousa ganhou o repasse de página dentro de página: o simulador fala com a ponte do deck, que
   manda a Pencil e a pinça para a lousa com a posição convertida. Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-10-simulador-leve.py`.
+- **Novidades da Celebration 5 anos (22/12/2026, pedido do Jimmy: "iGreen Proteção Veicular e a possibilidade da Multi Rede no
+  Telecom o plano de 25GB por R$99,90 (este não acumula dados)")**. Telecom (18): MULTIREDE entra como 6º plano (25 GB,
+  R$ 99,90, "4 redes · não acumula"), "GB que acumulam nos tradicionais" e nota "preços com portabilidade (número novo: + R$ 5
+  nos tradicionais)". Slide novo 20 "Um chip. Quatro redes. Ele escolhe a melhor." (4 antenas brancas, a de melhor sinal acende
+  em azul e a linha vai ao celular "iGreen" a cada 2,6 s; ganho igual ao da Telecom + R$ 10 por chip físico ativado).
+  **Regras de comunicação do Academy para o MultiRede**: "4 redes parceiras"/"redes das principais operadoras do país", nunca
+  nome nem logo de operadora, antenas delas nunca em verde, não é rede de reserva/contingência, sem promessa de sinal onde não
+  há cobertura. O "não acumula" veio do Jimmy (o Academy só diz "25 GB por ciclo"). Proteção Veicular: slides novos 23
+  "Proteção pelo valor do carro. Sem olhar idade, CEP ou SPC." (seguro BP/SUSEP **ou** proteção mutualista no mesmo link da
+  Conexão Seguros; FIPE, sem SPC/Serasa, leilão/táxi/PCD/remarcado, coberturas, teto R$ 200 mil leves / R$ 300 mil
+  utilitários) e 24 "Uma proteção de R$ 350 por mês. Quanto fica com você?" (mesma comissão do Seguros: GP 5% PRO / 2,5%
+  Base, GI 1%, royalties até 5% com 5 associados próprios; extras PRO Proteção = 2 proteções e 10.500 pontos com 30 adesões
+  + 60 Green Points). **Vocabulário obrigatório**: proteção mutualista, "não é seguro"; Termo de Adesão, mensalidade, evento,
+  cota de participação, associado (nunca apólice, prêmio, sinistro, franquia, segurado). Sem campanha de Proteção em dez/26
+  (o Bônus Extra Seguros não foi estendido a ela). Slide 5: "Seguros · Proteção"; 8: Telecom "Novo: MultiRede", Seguros
+  "+ Proteção"; 9 (PRO): Telecom = **2 portabilidades pagas** (Regras Licenciado PRO, 17/12; antes dizia 5) e
+  "Proteção · 2 proteções". Fonte: `apresentacao-igreen-2026/fontes/patch_2026-12-22-celebration.py`, textos do Academy em
+  `fontes/celebration/academy-protecao-multirede-2026-12-22.txt`, deck anterior em `fontes/deck-antes-da-celebration.html`.
+  **Numeração desde 22/12/2026**: Telecom 18/19, MultiRede 20, Seguros 21/22, Proteção 23/24, Livre 25/26, Placas 27/28,
+  Solar 29, Mob 30–33 (Simular), simulação 34, carreira 35, licenças 36, início rápido 37, campanhas 38, FAQ 39, rota 40,
+  CTA 41. BESS e Club+ (também lançados na Celebration) ainda não entraram.
 - Slides de campanha (15 "Bônus Extra Garantido", 35 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
