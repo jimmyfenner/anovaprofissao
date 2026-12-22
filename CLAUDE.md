@@ -2011,6 +2011,16 @@ do /admin; mesmo login (Supabase auth, mesma sessão do navegador).
   O assistente do Mac preenche sozinho pelo evento da agenda: o Turbo põe o link da conversa
   (`/app/inbox?contact=<id>`) e o telefone na descrição dos eventos que cria
   (`node assistente.mjs completar` refaz para os leads que já estão no banco).
+- **Link e WhatsApp pelo próprio Turbo** (22/12/2026, pedido do Jimmy: "boa parte das reuniões que eu agendo
+  foram agendadas no turbo"): o botão "Agendar reunião" da Inbox do Turbo cria o evento **sem descrição** (o
+  cliente é convidado e leria), então o caminho acima não achava nada. O Turbo guarda o id do evento junto do
+  contato (`appointments.external_event_id`), e a função pergunta por ele na rota só de leitura
+  `igreenturbo.com.br/api/public/extension/appointments` (eventos e telefones, até 200 de cada). Roda no fim de
+  todo `gravar` do Mac, para **todos** os leads incompletos (se o Turbo falhar, a gravação seguinte completa), e na
+  ação do Mac `turbo_completar`. Regras em `supabase/functions/_shared/turbo-lead.mjs`, testes em
+  `tests/turbo-lead.test.mjs`: só preenche campo vazio; o evento mais novo vale; sem evento do Turbo, a conversa sai
+  pelo telefone do lead; o número não vai para lead "convidado de/trazido por" nem se repete em dois leads (a função
+  acha o lead pelo telefone antes do nome, e os dois se misturariam). Nunca por nome.
 - **Follow-up agendado no iGreen Turbo** (nov/2026): Mandar mensagem › **Agendar follow-up** cria
   a mensagem em `scheduled_messages` do Turbo, no contato do lead, pela rota
   `igreenturbo.com.br/api/public/extension/schedule` (Turbo versão `c13c6c77`, commit `d4033658`).

@@ -12,6 +12,7 @@ import { normalizarNumero } from "../_shared/mensagem.mjs";
 import { normalizarRepeticao, proximaOcorrencia } from "../_shared/repeticao.mjs";
 import { idDrive, normalizarMomentos } from "../_shared/momentos.mjs";
 import { cobertosPelaMensagem, normalizarEncaminhado } from "../_shared/encaminhar.mjs";
+import { completarPeloTurbo, oQuePerguntar } from "../_shared/turbo-lead.mjs";
 import {
   DESTINOS_PADRAO, faltaParaAprovar, macPode, marcarUsados, montarTrechos, normalizarDestinos, normalizarGasto,
   normalizarColaboradores, normalizarOrcamento, normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, somarGasto,
@@ -667,7 +668,7 @@ const ERROS_TURBO: Record<string, string> = {
   no_instance: "A conversa desse lead no Turbo está sem número de WhatsApp ligado.",
   unauthorized: "O token do Turbo foi recusado. Gere outro em Configurações no Turbo.",
 };
-async function turbo(path: string, corpo?: unknown) {
+async function turbo(path: string, corpo?: unknown, limiteMs = 20_000) {
   if (!TURBO_TOKEN) throw new Recusa("Falta ligar o Turbo: o token ainda não foi gravado nesta função.", 503);
   let r: Response;
   try {
@@ -675,7 +676,7 @@ async function turbo(path: string, corpo?: unknown) {
       method: corpo === undefined ? "GET" : "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${TURBO_TOKEN}` },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(limiteMs),
     });
   } catch {
     throw new Recusa("O Turbo não respondeu. Tente de novo em instantes.", 502);
@@ -691,6 +692,37 @@ const contatoDoTurbo = (url: unknown) => {
   const m = String(url ?? "").match(/[?&]contact=([0-9a-f-]{36})\b/i);
   return m && UUID.test(m[1]) ? m[1] : null;
 };
+
+// Link da conversa e WhatsApp nos leads que estão sem, pelo agendamento feito no Turbo ou pelo telefone
+// (regras em _shared/turbo-lead.mjs). Olha todos os incompletos, não só os da gravação de agora: se o Turbo
+// falhar numa hora, a seguinte completa. O filtro "is.null" no PATCH protege o que o Jimmy digitar no meio.
+async function completarLeadsPeloTurbo() {
+  const leads = await rest("reunioes_leads?or=(turbo_url.is.null,telefone.is.null)&select=id,nome,telefone,turbo_url&order=criado_em.asc");
+  if (!leads.length) return [];
+  const reunioes = await rest("reunioes?event_id=not.is.null&lead_id=not.is.null&select=lead_id,event_id,data&order=data.desc&limit=1000");
+  const pergunta = oQuePerguntar(leads, reunioes);
+  if (!pergunta.event_ids.length && !pergunta.phones.length) return [];
+  const achados = await turbo("/api/public/extension/appointments", pergunta, 10_000);
+  // os telefones de todos entram na conta: número que já é de outro lead não se repete
+  const completos = await rest("reunioes_leads?turbo_url=not.is.null&telefone=not.is.null&select=id,nome,telefone,turbo_url");
+  const novos: { id: string; nome: string; turbo_url?: string; telefone?: string }[] = completarPeloTurbo({
+    leads: [...leads, ...completos], reunioes, achados,
+    linkDe: (id: string) => linkTurboOuNada(`${TURBO}/app/inbox?contact=${id}`),
+  });
+  const feitos: { nome: string; campos: string[] }[] = [];
+  for (const n of novos) {
+    const campos: string[] = [];
+    for (const c of ["turbo_url", "telefone"] as const) {
+      if (!n[c]) continue;
+      const r = await rest(`reunioes_leads?id=eq.${n.id}&${c}=is.null`, {
+        method: "PATCH", body: JSON.stringify({ [c]: n[c], atualizado_em: new Date().toISOString() }),
+      });
+      if (r?.length) campos.push(c);
+    }
+    if (campos.length) feitos.push({ nome: n.nome, campos });
+  }
+  return feitos;
+}
 
 async function agendar(b: any) {
   const id = idLead(b.lead_id);
@@ -1020,8 +1052,15 @@ Deno.serve(async (req) => {
       if (acao === "gravar") {
         const g = await gravarReunioes(b.reunioes ?? []);
         const lembretes = await gravarLembretes(b.lembretes ?? []);
-        return json({ reunioes: g.n, lembretes, momentos_descartados: g.descartados });
+        // o registro já está salvo: se o Turbo não responder, fica para a próxima gravação
+        const turbo_leads = await completarLeadsPeloTurbo().catch((e) => {
+          console.error("reunioes turbo leads", e instanceof Error ? e.message : e);
+          return [];
+        });
+        return json({ reunioes: g.n, lembretes, momentos_descartados: g.descartados, turbo_leads });
       }
+      // node assistente.mjs completar: o mesmo, a pedido, e com o erro à mostra
+      if (acao === "turbo_completar") return json({ turbo_leads: await completarLeadsPeloTurbo() });
       if (acao === "lembrete_criar") return json({ lembrete: await criarLembrete(b.lembrete) });
       if (acao === "lembrete_patch") return json({ lembrete: await patchLembrete(idLembrete(b.id), b.campos ?? {}) });
       if (acao === "lembrete_enviado") return json({ lembrete: await lembreteEnviado(idLembrete(b.id)) });
