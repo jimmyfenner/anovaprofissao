@@ -258,6 +258,7 @@ details.hist summary{cursor:pointer;color:var(--muted);font-size:.84rem;margin:.
           <option value="pedir">Falta pedir autorização</option>
           <option value="sim">Autorizaram</option>
         </select>
+        <button class="btn btn--sm" id="f-semfone" type="button" aria-pressed="false" hidden></button>
       </div>
       <div class="lista" id="lista-leads"></div>
     </section>
@@ -319,6 +320,8 @@ var D = { leads: [], reunioes: [], lembretes: [], comentarios: [], envios: [], s
 var abertos = {};          // leads expandidos
 var AG = [];               // mensagens agendadas no Turbo (de todos os leads com link)
 var AG_AVISO = "";
+var soSemFone = false;     // aba Leads: só os que estão sem WhatsApp
+var sugFone = {};          // lead -> contatos do Turbo que podem ser ele ([] = nenhum; undefined = ainda não buscou)
 var contatoAberto = {};    // lead -> campo ("telefone" | "turbo_url") com o formulário rápido aberto
 var instCache = null;      // instâncias da Evolution (carregadas uma vez)
 
@@ -511,7 +514,14 @@ function render(){
 /* ---------- aba Leads ---------- */
 function renderLeads(){
   var q = $("#busca").value.trim().toLowerCase(), sit = $("#f-situacao").value, fs = $("#f-short").value;
+  // contagem dos leads sem WhatsApp na situação escolhida; tocar mostra só eles
+  var nSem = D.leads.filter(function(l){ return !l.telefone && (!sit || l.situacao === sit); }).length, bSem = $("#f-semfone");
+  if(!nSem) soSemFone = false;
+  bSem.hidden = !nSem;
+  bSem.textContent = soSemFone ? "Mostrar todos" : "📵 " + nSem + " sem WhatsApp";
+  bSem.setAttribute("aria-pressed", soSemFone ? "true" : "false");
   var lista = D.leads.filter(function(l){
+    if(soSemFone && l.telefone) return false;
     if(sit && l.situacao !== sit) return false;
     if(fs === "com" && !trechosDe(l.id)) return false;
     if(fs === "pedir" && !(trechosDe(l.id) && !l.short_ok)) return false;
@@ -569,8 +579,32 @@ function formContato(l){
   h += '<label class="campo">WhatsApp (com DDD)<input class="inp" name="telefone" value="' + esc(l.telefone || "") + '" inputmode="tel" placeholder="(47) 99999-0000" autocomplete="off"></label>';
   h += '<label class="campo">Conversa no iGreen Turbo<input class="inp" name="turbo_url" value="' + esc(l.turbo_url || "") + '" inputmode="url" placeholder="https://igreenturbo.com.br/app/inbox?contact=…" autocomplete="off"></label></div>';
   h += '<p class="dica">' + DICA_TURBO + "</p>";
+  if(!l.telefone) h += '<div data-sug="' + l.id + '">' + htmlSugestoes(l.id) + "</div>";
   h += '<div class="linha-acoes"><button class="btn btn--primary btn--sm" type="submit">Salvar</button><button class="btn btn--sm" type="button" data-acao="fechar-contato">Cancelar</button></div></form>';
   return h;
+}
+// quem pode ser o lead, pelo nome no Turbo: o Jimmy escolhe, nada entra sozinho
+function foneBonito(t){
+  var d = digitos(t); if(d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+  return d.length < 10 ? d : "(" + d.slice(0,2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
+}
+function htmlSugestoes(id){
+  var s = sugFone[id];
+  if(s === undefined) return '<p class="dica">Procurando no Turbo quem pode ser…</p>';
+  if(!s.length) return '<p class="dica">Não achei no Turbo ninguém com esse nome que desse para sugerir.</p>';
+  return '<p class="dica">Pode ser um destes contatos do Turbo. Confira antes de usar:</p>' + s.map(function(x, i){
+    return '<div class="linha-acoes" style="margin:.35rem 0"><span class="mini">' + esc(x.nome || "Sem nome") + " · " + foneBonito(x.telefone) + (x.ultima ? " · última conversa " + partes(x.ultima).day + "/" + partes(x.ultima).month : "") + "</span>" +
+      '<a class="btn btn--sm" href="' + esc(x.turbo_url) + '" target="_blank" rel="noopener" data-acao="nada">Ver conversa ↗</a>' +
+      (x.ja_em ? '<span class="mini mudo">já está no lead ' + esc(x.ja_em) + "</span>" : '<button class="btn btn--sm btn--primary" type="button" data-acao="usar-fone" data-n="' + i + '">Usar este</button>') + "</div>";
+  }).join("");
+}
+function buscarSugestoes(id){
+  if(sugFone[id] !== undefined) return;
+  chamar("fone_sugestoes", {id:id}).then(function(j){ sugFone[id] = j.sugestoes || []; }).catch(function(){ sugFone[id] = null; }).then(function(){
+    var el = document.querySelector('[data-sug="' + id + '"]');
+    if(el) el.innerHTML = sugFone[id] ? htmlSugestoes(id) : '<p class="dica">O Turbo não respondeu agora. Digite o número ou tente de novo.</p>';
+    if(!sugFone[id]) delete sugFone[id];
+  });
 }
 function corpoLead(l, rs){
   var h = '<div class="card__corpo">';
@@ -1001,6 +1035,17 @@ document.addEventListener("click", function(e){
     renderLeads();
     var inp = document.querySelector('[data-lead="' + id + '"] [data-form="contato"] [name="' + campo + '"]');
     if(inp) inp.focus();
+    var lc = D.leads.find(function(x){ return x.id === id; });
+    if(contatoAberto[id] && lc && !lc.telefone) buscarSugestoes(id);
+    return;
+  }
+  if(acao === "usar-fone"){
+    var lu = D.leads.find(function(x){ return x.id === id; }), su = (sugFone[id] || [])[Number(b.getAttribute("data-n"))];
+    if(!lu || !su) return;
+    b.disabled = true;
+    chamar("lead_salvar", {id:id, telefone:su.telefone, turbo_url:ehTurbo(lu.turbo_url) ? lu.turbo_url : su.turbo_url}).then(function(){
+      delete contatoAberto[id]; toast("WhatsApp salvo."); return carregar();
+    }).catch(function(err){ b.disabled = false; toast(err.message, true); });
     return;
   }
   if(acao === "fechar-contato"){ delete contatoAberto[id]; renderLeads(); return; }
@@ -1211,6 +1256,7 @@ document.querySelectorAll(".aba").forEach(function(a){ a.addEventListener("click
 $("#busca").addEventListener("input", renderLeads);
 $("#f-situacao").addEventListener("change", renderLeads);
 $("#f-short").addEventListener("change", renderLeads);
+$("#f-semfone").addEventListener("click", function(){ soSemFone = !soSemFone; renderLeads(); });
 $("#f-concluidos").addEventListener("change", renderLembretes);
 $("#btn-atualizar").addEventListener("click", function(){ carregar().then(function(){ toast("Atualizado."); }); });
 $("#btn-sair").addEventListener("click", function(){ if(DEMO) return; sb.auth.signOut().then(function(){ location.reload(); }); });
@@ -1252,6 +1298,9 @@ function demoChamar(acao, d){
     if(d.turbo_url === "") d.turbo_url = null;
     var l = D.leads.find(function(x){ return x.id === d.id; }); Object.keys(d).forEach(function(k){ if(k !== "id") l[k] = d[k]; });
   }
+  if(acao === "fone_sugestoes") return new Promise(function(ok){ setTimeout(function(){ ok({sugestoes:[
+    {nome:"[exemplo] Rogério Tavares", telefone:"5543999990002", turbo_url:"https://igreenturbo.com.br/app/inbox?contact=00000000-0000-0000-0000-000000000002", ultima:new Date(Date.now() - 2 * 864e5).toISOString(), ja_em:null},
+    {nome:"[exemplo] Rogério", telefone:"5547999990001", turbo_url:"https://igreenturbo.com.br/app/inbox?contact=00000000-0000-0000-0000-000000000001", ultima:new Date(Date.now() - 9 * 864e5).toISOString(), ja_em:"[exemplo] Carla Menezes"}]}); }, 400); });
   if(acao === "lead_remover") D.leads = D.leads.filter(function(x){ return x.id !== d.id; });
   if(acao === "reuniao_salvar"){ var r = D.reunioes.find(function(x){ return x.chave === d.chave; }); if(d.status !== undefined) r.status = d.status; if(d.momentos !== undefined) r.momentos = d.momentos; }
   if(acao === "reuniao_remover") D.reunioes = D.reunioes.filter(function(x){ return x.chave !== d.chave; });

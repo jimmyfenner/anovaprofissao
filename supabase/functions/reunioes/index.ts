@@ -12,7 +12,8 @@ import { normalizarNumero } from "../_shared/mensagem.mjs";
 import { normalizarRepeticao, proximaOcorrencia } from "../_shared/repeticao.mjs";
 import { idDrive, normalizarMomentos } from "../_shared/momentos.mjs";
 import { cobertosPelaMensagem, normalizarEncaminhado } from "../_shared/encaminhar.mjs";
-import { completarPeloTurbo, oQuePerguntar } from "../_shared/turbo-lead.mjs";
+import { chaveFone, completarPeloTurbo, oQuePerguntar } from "../_shared/turbo-lead.mjs";
+import { nomeDeBusca, sugerirFones } from "../_shared/fone-lead.mjs";
 import {
   DESTINOS_PADRAO, faltaParaAprovar, macPode, marcarUsados, montarTrechos, normalizarDestinos, normalizarGasto,
   normalizarColaboradores, normalizarOrcamento, normalizarPublicacao, normalizarTitulo, pedidosAutomaticos, recusaram, rotuloUsado, somarGasto,
@@ -724,6 +725,47 @@ async function completarLeadsPeloTurbo() {
   return feitos;
 }
 
+// Quem pode ser o lead sem WhatsApp, pelo nome no Turbo (regras em _shared/fone-lead.mjs). Só sugere: o painel e o
+// 1575 mostram e o Jimmy escolhe.
+async function sugestoesDeFone(id: string) {
+  const [leads, reunioes] = await Promise.all([
+    rest("reunioes_leads?select=id,nome,telefone,turbo_url"),
+    rest(`reunioes?lead_id=eq.${id}&select=data`),
+  ]);
+  const lead = leads.find((l: any) => l.id === id);
+  if (!lead) throw new Recusa("Lead não encontrado.", 404);
+  const busca = nomeDeBusca(lead.nome);
+  if (lead.telefone || !busca) return [];
+  const j = await turbo("/api/public/extension/appointments", { names: [busca] }, 12_000);
+  return sugerirFones({
+    lead, leads, datas: reunioes.map((r: any) => r.data), contatos: j.names?.[0]?.contacts ?? [],
+    linkDe: (c: string) => linkTurboOuNada(`${TURBO}/app/inbox?contact=${c}`),
+  });
+}
+
+// WhatsApp que o Jimmy respondeu no 1575. Só entra em lead sem número, e nunca repete o de outro lead: a gravação
+// seguinte acha o lead pelo telefone antes do nome e juntaria as duas pessoas.
+async function guardarFone(b: any) {
+  const id = idLead(b.id);
+  const t = normalizarNumero(b.telefone);
+  if (!t.numero) throw new Recusa(t.motivo || "Telefone inválido.");
+  const leads = await rest("reunioes_leads?select=id,nome,telefone,turbo_url");
+  const lead = leads.find((l: any) => l.id === id);
+  if (!lead) throw new Recusa("Esse lead não está mais no painel.", 404);
+  if (lead.telefone) return { lead, mantido: true };
+  const outro = leads.find((l: any) => l.id !== id && l.telefone && chaveFone(l.telefone) === chaveFone(t.numero));
+  if (outro) throw new Recusa(`Esse número já está no lead ${outro.nome}. Acerte no painel qual dos dois é o dono.`, 409);
+  const [novo] = await rest(`reunioes_leads?id=eq.${id}&telefone=is.null`, {
+    method: "PATCH", body: JSON.stringify({ telefone: t.numero, atualizado_em: new Date().toISOString() }),
+  });
+  const link = lead.turbo_url ? null : linkTurboOuNada(b.turbo_url);
+  if (novo && link) {
+    await rest(`reunioes_leads?id=eq.${id}&turbo_url=is.null`, { method: "PATCH", body: JSON.stringify({ turbo_url: link }) });
+    novo.turbo_url = link;
+  }
+  return novo ? { lead: novo } : { lead, mantido: true };
+}
+
 async function agendar(b: any) {
   const id = idLead(b.lead_id);
   const [lead] = await rest(`reunioes_leads?id=eq.${id}&select=id,telefone,turbo_url,instancia`);
@@ -1061,6 +1103,15 @@ Deno.serve(async (req) => {
       }
       // node assistente.mjs completar: o mesmo, a pedido, e com o erro à mostra
       if (acao === "turbo_completar") return json({ turbo_leads: await completarLeadsPeloTurbo() });
+      // WhatsApp dos leads que ficaram sem: sugestões, a resposta do Jimmy no 1575 e o número dos eventos do dia
+      if (acao === "fone_sugestoes") return json({ sugestoes: await sugestoesDeFone(idLead(b.id)) });
+      if (acao === "lead_fone") return json(await guardarFone(b));
+      if (acao === "turbo_eventos") {
+        const ids = (Array.isArray(b.event_ids) ? b.event_ids : []).map(String).slice(0, 50);
+        if (!ids.length) return json({ eventos: [] });
+        const j = await turbo("/api/public/extension/appointments", { event_ids: ids }, 12_000);
+        return json({ eventos: (j.events ?? []).map((e: any) => ({ event_id: e.event_id, telefone: e.phone ?? null })) });
+      }
       if (acao === "lembrete_criar") return json({ lembrete: await criarLembrete(b.lembrete) });
       if (acao === "lembrete_patch") return json({ lembrete: await patchLembrete(idLembrete(b.id), b.campos ?? {}) });
       if (acao === "lembrete_enviado") return json({ lembrete: await lembreteEnviado(idLembrete(b.id)) });
@@ -1073,6 +1124,7 @@ Deno.serve(async (req) => {
 
     // painel /reunioes
     if (acao === "lead_salvar") return json({ lead: await salvarLead(b) });
+    if (acao === "fone_sugestoes") return json({ sugestoes: await sugestoesDeFone(idLead(b.id)) });
     if (acao === "lead_remover") {
       const id = idLead(b.id);
       const r = await rest(`reunioes_leads?id=eq.${id}`, { method: "DELETE" });

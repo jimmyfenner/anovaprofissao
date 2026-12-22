@@ -2021,6 +2021,18 @@ do /admin; mesmo login (Supabase auth, mesma sessão do navegador).
   `tests/turbo-lead.test.mjs`: só preenche campo vazio; o evento mais novo vale; sem evento do Turbo, a conversa sai
   pelo telefone do lead; o número não vai para lead "convidado de/trazido por" nem se repete em dois leads (a função
   acha o lead pelo telefone antes do nome, e os dois se misturariam). Nunca por nome.
+- **WhatsApp em todo lead** (22/12/2026, pedido do Jimmy: "Preciso que todas as origens de agendamento me tragam estas
+  informações"). Conferido nesse dia (eventos de 25/10/2026 a 20/01/2027): Turbo, querocarregador, `/agendar` e
+  a agenda de reservas do Google sempre trazem um número (o da reserva é de quem reservou). Ficam sem o **Meet aberto na
+  hora** (13 dos 23 leads sem número), o evento criado à mão e o convidado de outra pessoa. Para esses:
+  - **Sugestão pelo nome** (`supabase/functions/_shared/fone-lead.mjs`, testes em `tests/fone-lead.test.mjs`): a função
+    pergunta ao Turbo pelo primeiro nome (campo `names` da mesma rota `extension/appointments`) e devolve até 3 contatos.
+    **Nome nunca preenche sozinho**: o Jimmy escolhe. Número que já é de outro lead aparece com o nome do dono e sem o botão.
+  - **Painel**: botão "📵 N sem WhatsApp" na aba Leads (filtra) e, em **+ Telefone**, os contatos sugeridos com
+    "Ver conversa" e "Usar este" (ação `fone_sugestoes`).
+  - **1575**: depois da reunião, o assistente do Mac pergunta uma vez pelo número do lead que ficou sem
+    (`lib/fone.mjs` de lá; chave `perguntarWhatsApp.ativo` no `config.json`) e grava pela ação `lead_fone`, que só entra em
+    lead vazio e recusa número de outro lead. A agenda da manhã marca "📵 sem WhatsApp" (ação `turbo_eventos`).
 - **Follow-up agendado no iGreen Turbo** (nov/2026): Mandar mensagem › **Agendar follow-up** cria
   a mensagem em `scheduled_messages` do Turbo, no contato do lead, pela rota
   `igreenturbo.com.br/api/public/extension/schedule` (Turbo versão `c13c6c77`, commit `d4033658`).
