@@ -1463,7 +1463,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (41 slides desde 22/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (45 slides desde 22/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1597,7 +1597,28 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   `fontes/celebration/academy-protecao-multirede-2026-12-22.txt`, deck anterior em `fontes/deck-antes-da-celebration.html`.
   **Numeração desde 22/12/2026**: Telecom 18/19, MultiRede 20, Seguros 21/22, Proteção 23/24, Livre 25/26, Placas 27/28,
   Solar 29, Mob 30–33 (Simular), simulação 34, carreira 35, licenças 36, início rápido 37, campanhas 38, FAQ 39, rota 40,
-  CTA 41. BESS e Club+ (também lançados na Celebration) ainda não entraram.
+  CTA 41. BESS e Club+ entraram no mesmo dia (item seguinte), e os números andaram de novo.
+- **Club+ e BESS (22/12/2026, pedido do Jimmy: "Pode incluir, principalmente o Club+. Pode fazer um slide só pra ele com os
+  planos e coberturas")**. Slide 12 "Médico no celular, 24 horas. Por menos de R$ 1 por dia.": celular com conversa de
+  telemedicina animada (4 mensagens em 15 s; ?static mostra todas) e tabela dos 3 planos (iGreen Club+ R$ 19,90 · 1 pessoa;
+  Duo R$ 29,90 · casal, 2 CPFs; Total R$ 49,90 · titular, cônjuge e filhos < 18, "Mais completo") × coberturas (chat 24 h,
+  vídeo ou voz, agendamento seg–sex 8h–17h, 30 mil+ marcas, R$ 50 de cashback no Pix em remédios acima de R$ 50 só no Total).
+  Slide 13 "Um Club+ Total de R$ 49,90. Quanto fica com você?": GP 60% na hora (R$ 29,94, até 80% em campanha), GP 20% todo
+  mês (R$ 9,98, ticks J–D, "= R$ 139,72 no 1º ano"), GI 10% (+5%/mês), royalties até 10% (+ até 5%/mês); EQ 2% só no rodapé.
+  Prêmios do Club+ da live (iPhone, ouro, BYD) ficaram de fora: não há regulamento. Slide 29 BESS "Um power bank gigante.
+  Carrega barato, usa na ponta.": gráfico de um dia (cursor percorre 24 h em 10 s, bateria carrega 0–5h, guarda, descarrega na
+  faixa PONTA 18–21h; ?static para às 19h30), 3 usos (ponta, demanda/peak shaving, backup em milissegundos), quem compra
+  (Grupo A, ≥ 2.000 kWh na ponta), seu papel e "5% do contrato". Slide 30 "Um contrato de R$ 1 milhão. Quanto fica com você?"
+  (exemplo do Academy: GP 5% R$ 50.000, GI 1%, royalties até 2%, EQ 0,5% = 8,5%). **Regras do BESS**: sem nome, modelo ou logo
+  de fabricante; nunca prometer economia, retorno, autonomia, prazo, preço nem aprovação da locação; "locação", nunca
+  "comodato"; não há case instalado. Slide 5: "Dez são à prova de raio." (10 conexões: Green, Aqua, Telecom, Seguros ·
+  Proteção, Club+, Livre, BESS, Placas · Solar, Mob, Expansão; grade 4 × 3). Slide 8: "10 fontes de renda" em 5 colunas
+  (Aqua "R$ 50 por unidade", BESS "5% do contrato", Club+ "até 80% + 20% ao mês" no lugar do "+ Club"). Fonte:
+  `apresentacao-igreen-2026/fontes/patch_2026-12-22-clubplus-bess.py`, textos do Academy em
+  `fontes/celebration/academy-clubplus-bess-2026-12-22.txt`, deck anterior em `fontes/deck-antes-do-club-bess.html`.
+  **Numeração desde 22/12/2026 (45)**: Club 10, Cashback 11, Club+ 12/13, mapa 14, Green 15, Carteira 16, Bônus Extra 17,
+  Aqua 18/19, Telecom 20/21, MultiRede 22, Seguros 23/24, Proteção 25/26, Livre 27/28, BESS 29/30, Placas 31/32, Solar 33,
+  Mob 34–37 (Simular), simulação 38, carreira 39, licenças 40, início rápido 41, campanhas 42, FAQ 43, rota 44, CTA 45.
 - Slides de campanha (15 "Bônus Extra Garantido", 35 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
   mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
   vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
