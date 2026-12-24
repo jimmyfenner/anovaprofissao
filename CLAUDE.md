@@ -455,6 +455,8 @@ Esta seção é o ponto de retomada. Quem abrir o projeto numa sessão nova
 
 ## Migrações SQL pendentes (o Jimmy cola no SQL Editor)
 
+40 (grupo `reunioes` das mensagens prontas) aplicada em 24/12/2026 com o "Sim, publicar" do Jimmy, antes da função
+`reunioes` e do push do site (conferido: a checagem aceita o grupo e a pronta "Depois da reunião" está lá).
 36 (data de nascimento no lead) aplicada em 10/12/2026 com o "Sim" do Jimmy, antes das funções `agenda`,
 `whatsapp` e `painel` e do push do site (conferido: coluna `date`, anon só com INSERT, e a `agenda` recusa
 agendamento sem a data). 35 (envio em sequência e listas de grupos) aplicada em 08/12/2026 com o "Sim, publicar" do Jimmy, antes
