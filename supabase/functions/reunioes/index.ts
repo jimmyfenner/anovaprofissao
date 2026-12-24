@@ -808,18 +808,65 @@ async function encaminhar(leadId: string, info: { como: string; para?: unknown; 
   return ids;
 }
 
-// as agendadas de todos os leads com link do Turbo, numa chamada só
+// A mensagem agendada foi cancelada: o que ela cobria volta para a fila do que fazer.
+async function voltarParaFila(agendadaId: string) {
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(agendadaId)) return 0;
+  const r = await rest(`reunioes_lembretes?encaminhado->>agendada_id=eq.${enc(agendadaId)}&status=in.(pendente,enviado)`, {
+    method: "PATCH", body: JSON.stringify({ encaminhado: null, atualizado_em: new Date().toISOString() }),
+  }).catch(() => []);
+  return r?.length ?? 0;
+}
+
+// Conversa do painel (23/12/2026): a mensagem sai (ou fica agendada) pela função "conversa", a mesma do /admin, e o
+// painel avisa aqui para os lembretes acompanharem, como no enviar e no agendar daqui.
+async function conversaFeita(b: any) {
+  const id = idLead(b.lead_id);
+  if (b.como === "cancelada") return { encaminhados: [], voltaram: await voltarParaFila(String(b.agendada_id ?? "")) };
+  if (b.como !== "enviada" && b.como !== "agendada") throw new Recusa("Ação inválida.");
+  const [lead] = await rest(`reunioes_leads?id=eq.${id}&select=id`);
+  if (!lead) throw new Recusa("Lead não encontrado.", 404);
+  const inst = texto(b.instancia, 80);
+  if (b.como === "enviada" && inst) {
+    await rest(`reunioes_leads?id=eq.${id}`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ instancia: inst, atualizado_em: new Date().toISOString() }),
+    });
+  }
+  return {
+    encaminhados: await encaminhar(id, {
+      como: b.como, para: b.como === "agendada" ? quandoValido(b.para) : null,
+      agendada_id: b.agendada_id, texto: texto(b.texto, 4000), lembrete_id: b.lembrete_id,
+    }),
+  };
+}
+
+// As agendadas dos leads: as do contato do link do Turbo e as feitas pela Conversa, que podem estar no contato do
+// outro número (o Turbo tem um contato por número do Jimmy). Quem diz como cada uma está é sempre o Turbo.
 async function agendados() {
   if (!TURBO_TOKEN) return { items: [], aviso: "Turbo não ligado" };
-  const leads = await rest("reunioes_leads?select=id,turbo_url&turbo_url=not.is.null");
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [leads, daConversa] = await Promise.all([
+    rest("reunioes_leads?select=id,telefone,turbo_url&order=criado_em.asc"),
+    rest(`conversa_agendadas?select=contato_id,numero&quando=gte.${enc(desde)}&order=quando.desc&limit=1000`).catch(() => []),
+  ]);
   const porContato = new Map<string, string>();
+  const porNumero = new Map<string, string>();
   for (const l of leads) {
     const c = contatoDoTurbo(l.turbo_url);
     if (c) porContato.set(c, l.id);
+    for (const n of variantes(l.telefone)) if (!porNumero.has(n)) porNumero.set(n, l.id);
   }
-  if (!porContato.size) return { items: [] };
-  const j = await turbo(`/api/public/extension/schedule?contact_ids=${[...porContato.keys()].join(",")}`);
-  return { items: (j.items ?? []).map((i: any) => ({ ...i, lead_id: porContato.get(i.contact_id) ?? null })) };
+  for (const a of daConversa ?? []) {
+    const id = porNumero.get(a.numero);
+    if (id && UUID.test(String(a.contato_id ?? "")) && !porContato.has(a.contato_id)) porContato.set(a.contato_id, id);
+  }
+  const contatos = [...porContato.keys()];
+  const items: any[] = [];
+  for (let i = 0; i < contatos.length; i += 200) {   // o Turbo lê até 200 contatos por vez
+    const j = await turbo(`/api/public/extension/schedule?contact_ids=${contatos.slice(i, i + 200).join(",")}`);
+    for (const x of j.items ?? []) items.push({ ...x, lead_id: porContato.get(x.contact_id) ?? null });
+  }
+  return { items };
 }
 
 // ── reunião nova (ou remarcada) direto no Google Agenda ───────
@@ -1198,16 +1245,11 @@ Deno.serve(async (req) => {
     if (acao === "agendado_cancelar") {
       const idAg = String(b.id ?? "");
       const r = await turbo("/api/public/extension/schedule", { action: "cancel", id: idAg });
-      // a mensagem não sai mais: o que ela cobria volta para a fila do que fazer
-      const voltaram = /^[A-Za-z0-9_-]{1,80}$/.test(idAg)
-        ? await rest(`reunioes_lembretes?encaminhado->>agendada_id=eq.${enc(idAg)}&status=in.(pendente,enviado)`, {
-          method: "PATCH", body: JSON.stringify({ encaminhado: null, atualizado_em: new Date().toISOString() }),
-        }).catch(() => [])
-        : [];
-      return json({ ...r, voltaram: voltaram.length });
+      return json({ ...r, voltaram: await voltarParaFila(idAg) });
     }
     if (acao === "instancias") return json({ instancias: await instancias() });
     if (acao === "enviar") return json(await enviar(b));
+    if (acao === "conversa_feita") return json(await conversaFeita(b));
     // shorts (aba Shorts do painel)
     if (acao === "short_criar") return json({ short: await criarShort(b) });
     if (acao === "short_salvar") {

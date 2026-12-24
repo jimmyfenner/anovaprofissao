@@ -13,8 +13,19 @@
    Usa as funções do painel ($, esc, sb, CFG, leads, render, mudarStatus...).
    Os gravadores (áudio e vídeo redondo), os ícones cvIc e o CV_GIRA ficam em
    painel/gravadores.js desde 14/12/2026, colado logo antes deste arquivo.
-   Nomes começam com "cv" para não colidir com o resto do painel. */
+   O HTML e o estilo da janela ficam em painel/conversa.html e painel/conversa.css.
+   Nomes começam com "cv" para não colidir com o resto do painel.
 
+   A mesma janela está no /reunioes (23/12/2026). O que muda lá vem de CV_PAGINA, que a
+   página define antes deste arquivo; no /admin ela não existe e nada muda:
+     paras(l)              grupos de mensagens prontas do lead, o primeiro é o padrão de uma nova
+     enviou(l, info)       depois de cada envio que deu certo ({texto, instancia})
+     agendou(l, item)      depois de agendar no Turbo
+     cancelou(l, id)       depois de cancelar uma agendada
+     redesenhar()          chegaram selos novos do Turbo
+     fechou()              a janela fechou */
+
+var cvPag = typeof CV_PAGINA === "object" && CV_PAGINA ? CV_PAGINA : null;
 var TEM_CONVERSA = typeof convSelo === "function";   // false só no admin.html cru, sem o build
 var CV_RELEITURA_MS = 6000;
 var CV_MAX_ARQ = 64 * 1024 * 1024;
@@ -22,7 +33,8 @@ var CV_MAX_VIDEO = 32 * 1024 * 1024;
 var CV_PARA = {
   todos: "Todos os leads", integrador: "Integradores (Quero Vender Carregador)", quiz: "Avaliação de perfil (A Nova Profissão)",
   direto: "Cadastro direto", agendamento: "Reuniões agendadas",
-  remarketing: "Remarketing (licenciados sem licença ativa)"
+  remarketing: "Remarketing (licenciados sem licença ativa)",
+  reunioes: "Painel de reuniões"
 };
 var CV_ROTULO_TIPO = { image: "Foto", video: "Vídeo", audio: "Áudio", ptv: "Vídeo redondo", document: "Documento", sticker: "Figurinha", location: "Localização", contact: "Contato" };
 
@@ -43,6 +55,7 @@ function cvMotivo(l){
   return "";
 }
 function cvParaDoLead(l){
+  if(cvPag) return cvPag.paras(l)[0];
   if(l.tipo === "remarketing") return "remarketing";   // /remarketing (10/12/2026): licenciados, não leads
   if(l.tipo === "agendamento") return "agendamento";
   // o cadastro direto da página de integradores (20/11/2026) também é "direto": não respondeu o formulário
@@ -108,7 +121,7 @@ function cvCarregarResumos(){
    ordem ou o filtro dependem da conversa. Cada número vai ao Turbo uma vez por visita. */
 function cvPedirResumos(fs){
   if(!TEM_CONVERSA || cvLendo || Date.now() - cvErroResumos < 120e3) return;
-  var todos = !!($("#f-conv") && $("#f-conv").value) || $("#f-ordem").value === "conversa";
+  var todos = !!($("#f-conv") && $("#f-conv").value) || !!($("#f-ordem") && $("#f-ordem").value === "conversa");
   var nums = [], visto = {};
   fs.forEach(function(l){ var n = cvNumero(l); if(n && !l.licenciado && !visto[n]){ visto[n] = 1; nums.push(n); } });
   var alvo = (todos ? nums : nums.slice(0, 50)).filter(function(n){
@@ -129,6 +142,7 @@ function cvPedirResumos(fs){
       cvAvisoLendo(0, r.error || r.erros[0]);
     }
     // a lista sai com os selos novos e pede o próximo lote (render chama de novo)
+    if(cvPag){ cvPag.redesenhar(); return; }
     if(vista === "leads" && !$("#tela-painel").classList.contains("hidden") && podeRedesenhar()) render();
     else if(vista === "remarketing" && typeof rmkRender === "function") rmkRender();
   });
@@ -224,7 +238,8 @@ function cvFechar(forca){
   $("#cv-grav-video").innerHTML = "";
   $("#cv-grav-audio").innerHTML = "";
   document.body.classList.remove("modal-aberto");
-  if(vista === "leads") render();   // os selos que a conversa leu
+  if(cvPag) cvPag.fechou();
+  else if(vista === "leads") render();   // os selos que a conversa leu
   else if(vista === "remarketing" && typeof rmkRender === "function") rmkRender();
   if(volta && volta.focus && document.body.contains(volta)) volta.focus();
 }
@@ -256,6 +271,7 @@ function cvLer(){
       for(var i = lidas.length - 1; i >= 0; i--){
         if(lidas[i].direction === "out"){ c.instancia = lidas[i].instancia; $("#cv-inst").value = c.instancia; break; }
       }
+      if(c.agendar) cvAtualiza();   // o aviso "sai ..., pelo ..." acompanha o número
     }
     if(!c.erros.length) cvResumos[c.numero] = Object.assign(convResumir(lidas), {atualizado_em: new Date().toISOString()});
   });
@@ -449,7 +465,7 @@ function cvEnviar(envio){
   }).then(function(r){
     if(r.error) throw new Error(r.error);
     c.enviando = null;
-    cvMarcarContatado(c.lead);
+    cvMarcarContatado(c.lead, {texto: envio.texto || envio.legenda || CV_ROTULO_TIPO[envio.tipo] || envio.tipo, instancia: c.instancia});
     if(cv === c){ cvAtualiza(); cvAvisoOk(r.pendente ? "Mensagem na fila do WhatsApp." : "Mensagem enviada."); cvLer(); }
     return true;
   }).catch(function(e){
@@ -458,7 +474,8 @@ function cvEnviar(envio){
     return false;
   });
 }
-function cvMarcarContatado(l){
+function cvMarcarContatado(l, info){
+  if(cvPag){ cvPag.enviou(l, info || {}); return; }
   if(l && l.remarketing){ if(l.status === "novo" && typeof rmkMudarStatus === "function") rmkMudarStatus(l.remarketing, "contatado"); return; }
   if(l && l.status === "novo") mudarStatus(l.id, "contatado");
 }
@@ -634,7 +651,7 @@ $("#cv-fluxos").addEventListener("click", function(e){
     fnConv("fluxo", {numero: c2.numero, nome: c2.nome, instancia: c2.instancia, fluxo: fluxo.id, etapa: etapa ? etapa.node_id : null}).then(function(r){
       f.mandando = false;
       c2.enviando = null;
-      if(!r.error) cvMarcarContatado(c2.lead);
+      if(!r.error) cvMarcarContatado(c2.lead, {texto: 'Fluxo "' + fluxo.name + '"', instancia: c2.instancia});
       if(cv !== c2) return;
       if(r.error){ cvErro(r.error); cvMostraFluxos(); cvAtualiza(); return; }
       cvAvisoOk('Fluxo "' + fluxo.name + '" enviado.');
@@ -683,6 +700,7 @@ function cvAgendar(){
     if(r.item){
       cvAgendadas = cvAgendadas.filter(function(x){ return x.id !== r.item.id; }).concat([r.item]);
       cvRefazSelos();
+      if(cvPag) cvPag.agendou(c.lead, r.item);
     }
     if(cv !== c) return;
     if(r.error){ cvErro(r.error); cvAtualiza(); return; }
@@ -728,6 +746,7 @@ $("#cv-agendadas").addEventListener("click", function(e){
   fnConv("cancelar_agendada", {id: id}).then(function(r){
     cvAgendadas = cvAgendadas.filter(function(x){ return x.id !== id; });
     cvRefazSelos();
+    if(cvPag && !r.error) cvPag.cancelou(c.lead, id);
     if(cv !== c) return;
     if(r.error) cvErro(r.error); else cvAvisoOk("Agendamento cancelado.");
     cvLerAgendadas();
@@ -746,6 +765,7 @@ function cvCarregarProntas(forcar){
 }
 function cvProntasDoLead(l){
   var para = cvParaDoLead(l);
+  if(cvPag){ var ps = cvPag.paras(l); return (cvProntas || []).filter(function(p){ return ps.indexOf(p.para) >= 0; }); }
   // "todos" quer dizer todos os leads: quem está no remarketing já é licenciado, vê só as dele
   return (cvProntas || []).filter(function(p){ return p.para === para || (p.para === "todos" && para !== "remarketing"); });
 }
@@ -975,7 +995,8 @@ var CV_DEMO = {
     {id: 1, titulo: "Primeiro contato", para: "integrador", ordem: 1, texto: "Olá {primeiro_nome}! Aqui é o Jimmy. Recebi suas respostas na página para integradores — posso te mostrar como a Conexão Mob se encaixa no seu trabalho?"},
     {id: 2, titulo: "Primeiro contato", para: "quiz", ordem: 2, texto: "Olá {primeiro_nome}! Aqui é o Jimmy, do site A Nova Profissão. Vi que você terminou a avaliação de perfil — posso te explicar como funciona?"},
     {id: 3, titulo: "Primeiro contato", para: "direto", ordem: 3, texto: "Olá {primeiro_nome}! Aqui é o Jimmy, do site A Nova Profissão. Vi que você foi para o cadastro — estou aqui para te ajudar em qualquer passo."},
-    {id: 4, titulo: "Sobre a reunião", para: "agendamento", ordem: 4, texto: "Olá {primeiro_nome}! Aqui é o Jimmy. É sobre a nossa reunião de {reuniao}, pelo Google Meet — o link está no convite que foi para o seu e-mail."}
+    {id: 4, titulo: "Sobre a reunião", para: "agendamento", ordem: 4, texto: "Olá {primeiro_nome}! Aqui é o Jimmy. É sobre a nossa reunião de {reuniao}, pelo Google Meet — o link está no convite que foi para o seu e-mail."},
+    {id: 5, titulo: "Depois da reunião", para: "reunioes", ordem: 5, texto: "Oi, {primeiro_nome}! Aqui é o Jimmy. Passando para saber se ficou alguma dúvida da nossa reunião e como posso te ajudar no próximo passo."}
   ]
 };
 function cvDemoMsgs(n){

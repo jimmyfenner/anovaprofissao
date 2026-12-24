@@ -1,0 +1,44 @@
+  <!-- Conversa pelo iGreen Turbo (painel/conversa-ui.js) -->
+  <div class="anp-modal cv-modal hidden" id="conv">
+    <div class="cv-box" role="dialog" aria-modal="true" aria-labelledby="cv-tit">
+      <div class="cv-top">
+        <div style="min-width:0"><h2 id="cv-tit">Conversa</h2><p class="sub" id="cv-sub"></p></div>
+        <button class="btn btn--sm" type="button" id="cv-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <div class="cv-msgs" id="cv-msgs" aria-live="polite"></div>
+      <p class="cv-aviso hidden" id="cv-erros"></p>
+      <div id="cv-agendadas"></div>
+      <div class="cv-comp">
+        <div id="cv-erro"></div>
+        <div class="cv-painel hidden" id="cv-fluxos" aria-label="Fluxos do iGreen Turbo"></div>
+        <div class="cv-painel hidden" id="cv-gerenciar" aria-label="Mensagens prontas"></div>
+        <div class="cv-prontas" id="cv-prontas"></div>
+        <div class="cv-anexo hidden" id="cv-anexo"></div>
+        <div id="cv-grav-audio"></div>
+        <textarea class="inp" id="cv-txt" rows="2" maxlength="4096" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea>
+        <div class="cv-ag hidden" id="cv-ag">
+          <span>Agendar para</span>
+          <input class="inp" type="date" id="cv-ag-data" aria-label="Dia">
+          <input class="inp" type="time" id="cv-ag-hora" aria-label="Hora">
+          <small>horário de Brasília</small>
+          <label class="cp-chk"><input type="checkbox" id="cv-ag-cancela" checked><span>Não mandar se a pessoa responder antes</span></label>
+          <span class="dica" id="cv-ag-dica"></span>
+        </div>
+        <div class="cv-barra">
+          <span class="cv-icones">
+            <button class="cv-bt" type="button" id="cv-b-anexo" aria-label="Anexar foto, vídeo ou documento" title="Anexar foto, vídeo ou documento"><svg class="cv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+            <button class="cv-bt" type="button" id="cv-b-fluxo" aria-label="Mandar um fluxo" title="Mandar um fluxo do iGreen Turbo" aria-pressed="false"><svg class="cv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></button>
+            <button class="cv-bt" type="button" id="cv-b-video" aria-label="Gravar vídeo redondo" title="Gravar vídeo redondo"><svg class="cv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg></button>
+            <button class="cv-bt" type="button" id="cv-b-audio" aria-label="Gravar áudio" title="Gravar áudio"><svg class="cv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+            <button class="cv-bt" type="button" id="cv-b-agendar" aria-label="Agendar a mensagem" title="Agendar a mensagem (iGreen Turbo)" aria-pressed="false"><svg class="cv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button>
+          </span>
+          <label class="cv-pelo">Sai pelo <select class="inp" id="cv-inst"></select></label>
+          <button class="btn btn--primary" type="button" id="cv-enviar">Enviar</button>
+        </div>
+        <p class="cv-estado" id="cv-estado"></p>
+        <p class="cv-ok hidden" id="cv-ok" role="status"></p>
+        <input type="file" id="cv-arq" hidden accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+      </div>
+      <div id="cv-grav-video"></div>
+    </div>
+  </div>

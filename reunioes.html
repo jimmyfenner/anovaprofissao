@@ -16,6 +16,7 @@
   --text:#EAF2ED; --muted:#8FA39A; --muted-dim:#61736B;
   --credit:#34DB8B; --credit-dim:#1F7D52;
   --quente:#F07B4F; --morno:#E0A83C; --frio:#6BA8D8; --perigo:#C4785A; --short:#C3A6F5;
+  --st-contatado:#6BA8D8; --st-perdido:#C4785A;   /* nomes que a janela da Conversa usa (painel/conversa.css) */
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -201,6 +202,22 @@ details.hist summary{cursor:pointer;color:var(--muted);font-size:.84rem;margin:.
 
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);color:var(--text);padding:.65rem 1rem;border-radius:8px;font-size:.88rem;z-index:80;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.erro{border-color:rgba(196,120,90,.6);color:#F0B49C}
+
+/* janela da Conversa (23/12/2026), a mesma do /admin: aqui só a base que lá já existia */
+body.modal-aberto{overflow:hidden}
+.anp-modal{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;max-height:none;margin:0;color:var(--text);font-family:var(--body);transition:none;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:clamp(12px,4vh,44px) 16px;background:rgba(4,6,5,.74);backdrop-filter:blur(3px);overflow-y:auto;overscroll-behavior:contain}
+.anp-modal .dica{font-size:.78rem;color:var(--muted-dim);line-height:1.5}
+.anp-modal .dica.is-erro{color:var(--st-perdido)}
+.chips{display:flex;gap:.35rem;flex-wrap:wrap}
+.chip{font-family:var(--body);font-size:.85rem;font-weight:500;padding:.42em .95em;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.chip:hover{color:var(--text)}
+.cp-vars{margin-bottom:.15rem}
+.cp-vars .chip{font-size:.8rem;padding:.36em .8em}
+.cp-chk{display:flex;align-items:flex-start;gap:.55rem;font-size:.86rem;color:var(--muted);cursor:pointer;line-height:1.45}
+.cp-chk input{margin:.2em 0 0;accent-color:var(--credit);flex:none}
+.cp-chk span{color:var(--text)}
+.cv-lemb{display:block;margin-top:.15rem;color:var(--morno)}
+/*@@CONVERSA_CSS@@*/
 </style>
 
 <header class="top">
@@ -305,6 +322,8 @@ details.hist summary{cursor:pointer;color:var(--muted);font-size:.84rem;margin:.
     </section>
   </div>
 </main>
+
+<!--@@CONVERSA_HTML@@-->
 
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
@@ -430,9 +449,11 @@ function carregar(){
   // as agendadas vêm do Turbo; se ele falhar, o resto da tela abre do mesmo jeito
   var ag = chamar("agendados").then(function(j){ AG = j.items || []; AG_AVISO = j.aviso || ""; })
     .catch(function(e){ AG = []; AG_AVISO = e.message; });
+  // selos da Conversa já guardados no banco; os velhos o Turbo refaz depois, aos poucos (cvPedirResumos)
+  var resumos = cvCarregarResumos().catch(function(){});
   return chamar("estado").then(function(j){
     D = j; $("#tela-login").classList.add("hidden"); $("#app").classList.remove("hidden");
-    return ag.then(render);
+    return Promise.all([ag, resumos]).then(render);
   }).catch(function(e){ toast(e.message, true); });
 }
 // executa, recarrega e avisa
@@ -532,6 +553,8 @@ function renderLeads(){
   var el = $("#lista-leads");
   if(!lista.length){ el.innerHTML = '<div class="vazio">' + (D.leads.length ? "Nenhum lead com esse filtro." : "Nenhum lead ainda. Eles aparecem aqui depois das reuniões no Meet.") + "</div>"; return; }
   el.innerHTML = lista.map(cardLead).join("");
+  leadsNaTela = lista;
+  if($("#aba-leads").offsetParent) cvPedirResumos(lista.map(cvDoLead));
 }
 function cardLead(l){
   var rs = reunioesDe(l.id), lbs0 = lembretesDe(l.id).sort(porQuando), lb = lbs0.filter(aFazer)[0], lbE = lb ? null : lbs0.find(encaminhadoDe);
@@ -550,9 +573,10 @@ function cardLead(l){
   var nt = trechosDe(l.id);
   if(nt) h += ' <span class="pill pill--short' + (l.short_ok === "sim" ? " ok" : l.short_ok === "nao" ? " nao" : "") + '" title="' + nt + (nt > 1 ? " trechos" : " trecho") + " para short · " + (l.short_ok ? SHORT_OK[l.short_ok].replace("🎬 short: ", "") : "falta pedir autorização") + '">🎬 ' + nt + (l.short_ok === "sim" ? " ✓" : "") + "</span>";
   h += "</div>";
-  h += '<div class="card__meta">' + esc(meta) + "</div>" + (prox ? '<div class="card__prox">' + prox + "</div>" : "") + "</div>";
+  h += '<div class="card__meta">' + esc(meta) + "</div>" + (prox ? '<div class="card__prox">' + prox + "</div>" : "") + '<div data-cv-selo="' + l.id + '">' + cvSeloHtml(cvDoLead(l)) + "</div></div>";
   h += '<div class="card__dir">';
-  h += l.telefone ? '<a class="btn btn--sm" href="https://wa.me/' + digitos(l.telefone) + '" target="_blank" rel="noopener" data-acao="nada">WhatsApp</a>'
+  h += podeConversar(l) ? '<button class="btn btn--sm btn--primary" type="button" data-acao="conversa" title="Ver a conversa e responder daqui (iGreen Turbo)">Conversa</button>'
+    : l.telefone ? '<a class="btn btn--sm" href="https://wa.me/' + digitos(l.telefone) + '" target="_blank" rel="noopener" data-acao="nada">WhatsApp</a>'
     : '<button class="btn btn--sm btn--add" type="button" data-acao="contato" data-campo="telefone">+ Telefone</button>';
   h += ehTurbo(l.turbo_url) ? '<a class="btn btn--sm" href="' + esc(l.turbo_url) + '" target="_blank" rel="noopener" data-acao="nada" title="Abrir a conversa no iGreen Turbo">Turbo ↗</a>'
     : '<button class="btn btn--sm btn--add" type="button" data-acao="contato" data-campo="turbo_url" title="Link da conversa no iGreen Turbo">+ Turbo</button>';
@@ -646,7 +670,7 @@ function corpoLead(l, rs){
   if(ags.length || ehTurbo(l.turbo_url)){
     h += '<div class="bloco"><h3>Mensagens agendadas' + (ehTurbo(l.turbo_url) ? ' · <a href="' + esc(l.turbo_url) + '" target="_blank" rel="noopener">ver no Turbo</a>' : "") + "</h3>";
     if(AG_AVISO && AG_AVISO !== "Turbo não ligado") h += '<p class="erro mini" style="margin-bottom:.4rem">Não deu para ler o Turbo: ' + esc(AG_AVISO) + "</p>";
-    if(!ags.length) h += '<p class="mudo mini">Nenhuma. Use Mandar mensagem › Agendar follow-up.</p>';
+    if(!ags.length) h += '<p class="mudo mini">Nenhuma. ' + (podeConversar(l) ? "Para agendar, abra a Conversa e toque no relógio." : "Use Mandar mensagem › Agendar follow-up.") + '</p>';
     ags.forEach(function(a){
       h += '<div class="agd' + (pendente(a) ? "" : " fim") + '" data-agendada="' + esc(a.id) + '"><div class="agd__q">' + quandoCurto(a.scheduled_at) + "</div>";
       h += '<div class="agd__t">' + esc(a.message || "") + "<small>" + (STATUS_AG[a.status] || a.status) + (a.cancel_on_inbound && pendente(a) ? " · não sai se o lead responder antes" : "") + (a.error ? " · " + esc(a.error) : "") + "</small></div>";
@@ -971,6 +995,7 @@ function leadDoEl(el){ var c = el.closest("[data-lead]"); return c && c.getAttri
 function lembreteDoEl(el){ var c = el.closest("[data-lembrete]"); return c && Number(c.getAttribute("data-lembrete")); }
 
 document.addEventListener("click", function(e){
+  var selo = e.target.closest("[data-conv-abrir]"); if(selo){ abrirConversa(selo.getAttribute("data-conv-abrir")); return; }
   var b = e.target.closest("[data-acao]"); if(!b) return;
   var acao = b.getAttribute("data-acao"), id = leadDoEl(b), lid = lembreteDoEl(b);
   if(acao === "nada") return;
@@ -1004,6 +1029,9 @@ document.addEventListener("click", function(e){
   }
   if(acao === "orc-sem"){ fazer("short_orcamento", {id:sid, decisao:"recusado"}, "Combinado: o Mac faz sem gerar nada pago.").catch(function(){}); return; }
   if(acao === "abrir"){ abertos[id] = !abertos[id]; renderLeads(); return; }
+  if(acao === "conversa"){ abrirConversa(id); return; }
+  // com celular válido, a mensagem é pela Conversa; o formulário fica para quem só tem o link do Turbo e para o pedido de short
+  if(acao === "mensagem" && podeConversar(D.leads.find(function(x){ return x.id === id; }))){ abrirConversa(id); return; }
   if(acao === "editar" || acao === "mensagem"){
     var card = b.closest(".card");
     var f = $('[data-form="' + acao + '"]', card); f.classList.toggle("hidden");
@@ -1065,6 +1093,7 @@ document.addEventListener("click", function(e){
   }
   if(acao === "agendar-do-lembrete"){
     var alvo = b.getAttribute("data-lead-id"), lemb = D.lembretes.find(function(x){ return x.id === lid; });
+    if(podeConversar(D.leads.find(function(x){ return x.id === alvo; }))){ abrirConversa(alvo, lemb); return; }
     abertos[alvo] = true; $("#f-situacao").value = ""; $("#busca").value = ""; mostrarAba("leads"); renderLeads();
     var card = document.querySelector('[data-lead="' + alvo + '"]'); if(!card) return;
     var f = $('[data-form="mensagem"]', card); f.classList.remove("hidden"); preencherInstancias(f, alvo);
@@ -1076,7 +1105,11 @@ document.addEventListener("click", function(e){
   }
   if(acao === "remover"){
     var lead = D.leads.find(function(x){ return x.id === id; });
-    if(confirm("Remover " + lead.nome + "? Apaga também as reuniões, os lembretes e os comentários dele.")) fazer("lead_remover", {id:id}, "Lead removido.");
+    if(confirm("Remover " + lead.nome + "? Apaga também as reuniões, os lembretes e os comentários dele.")) fazer("lead_remover", {id:id}, "Lead removido.").then(function(){
+      // o resumo da conversa (contagens e datas) sai junto com o lead (LGPD)
+      var n = cvDoLead(lead).whatsapp_e164;
+      if(!DEMO && n) sb.from("conversa_resumo").delete().eq("numero", n).then(function(){ delete cvResumos[n]; });
+    }).catch(function(){});
     return;
   }
   if(acao === "remover-reuniao"){
@@ -1242,6 +1275,7 @@ function preencherInstancias(form, id){
 function mostrarAba(nome){
   document.querySelectorAll(".aba").forEach(function(a){ a.setAttribute("aria-selected", String(a.getAttribute("data-aba") === nome)); });
   ["leads","lembretes","reunioes","shorts"].forEach(function(n){ $("#aba-" + n).classList.toggle("hidden", n !== nome); });
+  if(nome === "leads") atualizarSelosConversa();
   abaAVista();
 }
 // no celular as abas rolam de lado: deixa a escolhida à vista (também depois do 1º render, quando a tela aparece)
@@ -1270,6 +1304,86 @@ $("#form-login").addEventListener("submit", function(e){
     .catch(function(){ erro.textContent = "E-mail ou senha incorretos."; erro.classList.remove("hidden"); })
     .finally(function(){ b.disabled = false; b.textContent = "Entrar"; });
 });
+
+/* ---------- Conversa com o lead (23/12/2026) ----------
+   A mesma janela do /admin (painel/conversa-ui.js, função "conversa"): o histórico dos dois números do Jimmy no
+   iGreen Turbo, texto, áudio, vídeo redondo, arquivo, fluxo e agendamento. Aqui ficam só o lead daqui no formato
+   dela, os lembretes (que acompanham o envio) e as poucas funções do /admin que ela chama. */
+var leadsNaTela = [];
+var CONVERSA_CTX = null;   // conversa aberta: {lembrete_id, mudou, espera}
+function cvDoLead(l){
+  var rs = reunioesDe(l.id), local = String(l.cidade || "").split("/");
+  var prox = rs.filter(function(r){ return futura(r) && r.status === "agendada"; }).sort(function(a, b){ return momento(a) - momento(b); })[0];
+  var r = prox || rs.filter(function(x){ return !futura(x); })[0];
+  return {id:l.id, nome:String(l.nome || "").replace("[exemplo] ", ""), whatsapp_e164:convNumeroDigitado(l.telefone), tipo:"reuniao",
+    cidade:local[0].trim() || null, uf:(local[1] || "").trim() || null, agenda_inicio:r ? momento(r).toISOString() : null, marcada:Boolean(prox)};
+}
+function podeConversar(l){ return Boolean(l) && !cvMotivo(cvDoLead(l)); }
+function abrirConversa(id, lembrete){
+  var l = D.leads.find(function(x){ return x.id === id; });
+  if(!l) return;
+  cvAbrir(cvDoLead(l));
+  if(!cv) return;
+  CONVERSA_CTX = {lembrete_id:lembrete ? lembrete.id : null, mudou:false, espera:Promise.resolve()};
+  if(!lembrete) return;
+  // veio do "Agendar msg" de um lembrete: já abre no agendamento, no dia e na hora dele
+  $("#cv-sub").insertAdjacentHTML("beforeend", '<span class="cv-lemb">⏰ ' + esc(lembrete.texto) + "</span>");
+  if(lembrete.quando && new Date(lembrete.quando) > new Date()){
+    $("#cv-ag-data").value = chaveDia(lembrete.quando); $("#cv-ag-hora").value = hhmm(lembrete.quando);
+  } else { $("#cv-ag-data").value = ""; $("#cv-ag-hora").value = ""; }
+  cvAlternarAgendar();
+}
+// a mensagem saiu, foi agendada ou cancelada: os lembretes que ela cobre acompanham
+function avisarConversa(l, dados, feito){
+  var ctx = CONVERSA_CTX || {espera:Promise.resolve()};
+  ctx.mudou = true;
+  ctx.espera = ctx.espera.then(function(){
+    return chamar("conversa_feita", Object.assign({lead_id:l.id, lembrete_id:ctx.lembrete_id || null}, dados));
+  }).then(function(j){
+    ctx.lembrete_id = null;
+    var n = (j.encaminhados || []).length, v = j.voltaram || 0;
+    if(!n && !v) return;
+    var t = feito + (n ? avisoEncaminhados(j) : " · " + v + (v > 1 ? " lembretes voltaram" : " lembrete voltou") + " para a fila");
+    if(cv && cv.lead.id === l.id) cvAvisoOk(t); else toast(t);
+  }).catch(function(e){ toast(feito + ", mas os lembretes não acompanharam: " + e.message, true); });
+}
+// só os selos, sem refazer os cartões: um formulário aberto não perde o que foi digitado
+function atualizarSelosConversa(){
+  leadsNaTela.forEach(function(l){
+    var el = document.querySelector('[data-cv-selo="' + l.id + '"]');
+    if(el) el.innerHTML = cvSeloHtml(cvDoLead(l));
+  });
+  if($("#aba-leads").offsetParent) cvPedirResumos(leadsNaTela.map(cvDoLead));
+}
+var CV_PAGINA = {
+  paras: function(l){ return l.marcada ? ["reunioes", "agendamento", "todos"] : ["reunioes", "todos"]; },
+  enviou: function(l, info){ avisarConversa(l, {como:"enviada", texto:info.texto, instancia:info.instancia}, "Mensagem enviada"); },
+  agendou: function(l, item){ avisarConversa(l, {como:"agendada", texto:item.texto, para:item.quando, agendada_id:item.id}, "Mensagem agendada"); },
+  cancelou: function(l, id){ avisarConversa(l, {como:"cancelada", agendada_id:id}, "Agendamento cancelado"); },
+  redesenhar: atualizarSelosConversa,
+  fechou: function(){
+    var ctx = CONVERSA_CTX; CONVERSA_CTX = null;
+    if(ctx && ctx.mudou) ctx.espera.then(carregar); else atualizarSelosConversa();
+  }
+};
+var TEM_MENSAGEM = true, TEM_SELO = false, selosSujos = false;   // as agendadas aparecem no cartão pela lista do Turbo (AG)
+function fmtNumero(n){ return foneBonito(n); }
+function horaBR(ms){ return hhmm(ms); }
+function diaBR(ms){ return chaveDia(ms); }
+function quandoBR(ms){
+  var dia = chaveDia(ms), p = partes(ms);
+  return dia === chaveDia(Date.now()) ? "às " + hhmm(ms) : dia === chaveDia(Date.now() + 864e5) ? "amanhã às " + hhmm(ms) : "em " + p.day + "/" + p.month + " às " + hhmm(ms);
+}
+function dataReuniao(iso){ return new Date(iso).toLocaleString("pt-BR", {timeZone:TZ, weekday:"long", day:"2-digit", month:"long", hour:"2-digit", minute:"2-digit"}); }
+// sorteio repetível: a variação {Oi|Olá} da mensagem pronta não troca a cada tecla
+function sorteioFixo(semente){
+  var s = ((semente + 1) * 7919) % 233280;
+  return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+/*@@MENSAGEM@@*/
+/*@@CONVERSA@@*/
+/*@@GRAVADORES@@*/
+/*@@CONVERSA_UI@@*/
 
 /* ---------- demonstração (?demo) ---------- */
 // demonstração da regra de _shared/encaminhar.mjs: lembretes abertos do lead até o fim do dia da mensagem
@@ -1340,6 +1454,16 @@ function demoChamar(acao, d){
     var item = {id:"ag" + Date.now(), lead_id:d.lead_id, message:d.texto, scheduled_at:d.quando, status:"pending", cancel_on_inbound:d.cancelar_se_responder};
     var encA = demoEncaminhar(d.lead_id, {como:"agendada", para:d.quando, agendada_id:item.id, lembrete_id:d.lembrete_id});
     return Promise.resolve({item:item, encaminhados:encA}).then(function(r){ AG.push(item); return r; });
+  }
+  if(acao === "conversa_feita"){
+    var voltaD = 0;
+    if(d.como === "cancelada"){
+      AG.forEach(function(a){ if(a.id === d.agendada_id) a.status = "cancelled"; });
+      D.lembretes.forEach(function(l){ if(l.encaminhado && l.encaminhado.agendada_id === d.agendada_id && aberto(l)){ l.encaminhado = null; voltaD++; } });
+      return Promise.resolve({encaminhados:[], voltaram:voltaD});
+    }
+    if(d.como === "agendada") AG.push({id:d.agendada_id, lead_id:d.lead_id, message:d.texto, scheduled_at:d.para, status:"pending"});
+    return Promise.resolve({encaminhados:demoEncaminhar(d.lead_id, {como:d.como, para:d.para, agendada_id:d.agendada_id, lembrete_id:d.lembrete_id})});
   }
   if(acao === "agendado_cancelar"){
     AG.forEach(function(a){ if(a.id === d.id) a.status = "cancelled"; });

@@ -2033,6 +2033,19 @@ do /admin; mesmo login (Supabase auth, mesma sessão do navegador).
   - **1575**: depois da reunião, o assistente do Mac pergunta uma vez pelo número do lead que ficou sem
     (`lib/fone.mjs` de lá; chave `perguntarWhatsApp.ativo` no `config.json`) e grava pela ação `lead_fone`, que só entra em
     lead vazio e recusa número de outro lead. A agenda da manhã marca "📵 sem WhatsApp" (ação `turbo_eventos`).
+- **Conversa no cartão do lead** (23/12/2026, pedido do Jimmy: "puxar as conversas num botão de mensagem como já temos em
+  outras aplicações"): o botão verde **Conversa** abre a mesma janela do /admin (ver "Conversa pelo iGreen Turbo"), com os
+  mesmos arquivos e a mesma função `conversa`. Tomou o lugar do botão WhatsApp, que ficou no topo da janela; número
+  que não é celular do Brasil continua com o WhatsApp, e o **Turbo ↗** continua. "Mandar mensagem" e o "✉️ Agendar msg" do lembrete
+  abrem a Conversa (o lembrete já no dia e na hora dele); o formulário antigo ficou para quem só tem o link do
+  Turbo e para o **Pedir autorização** do short. Embaixo do nome, o selo da conversa ("Respondeu há 2 h").
+  - **Lembretes acompanham:** depois de enviar, agendar ou cancelar, a página chama a ação `conversa_feita` da função
+    `reunioes` (mesma regra do `enviar`/`agendar` daqui, `_shared/encaminhar.mjs`). A mensagem já saiu quando ela é
+    chamada: se falhar, a página só avisa que os lembretes não acompanharam. `agendados` passou a ler também os
+    contatos de `conversa_agendadas`, porque a agendada pela Conversa pode estar no contato do outro número.
+  - **O que é daqui** fica em `CV_PAGINA` e `cvDoLead` no `reunioes.html`. Mensagens prontas: grupo `reunioes`
+    (db/40, primeira pronta "Depois da reunião") + "todos"; as de `agendamento` só com reunião marcada.
+  - Remover o lead apaga o resumo da conversa dele; as agendadas no Turbo não são canceladas.
 - **Follow-up agendado no iGreen Turbo** (nov/2026): Mandar mensagem › **Agendar follow-up** cria
   a mensagem em `scheduled_messages` do Turbo, no contato do lead, pela rota
   `igreenturbo.com.br/api/public/extension/schedule` (Turbo versão `c13c6c77`, commit `d4033658`).
@@ -2174,7 +2187,11 @@ licenciado) e abre a janela com o que já foi trocado nos dois números do Jimmy
   é a função) e `mensagens_prontas`.
 - **LGPD:** Excluir cancela no Turbo as agendadas pendentes do número e apaga o resumo e as
   agendadas antes de apagar o lead; se não conseguir cancelar, nada é apagado.
-- **Microfone e câmera:** o `vercel.json` bloqueia os dois no site todo e libera só em `/admin`,
+- **A mesma janela no /reunioes** (23/12/2026): o HTML e o estilo saíram do `admin.html` para `painel/conversa.html` e
+  `painel/conversa.css` (marcadores `<!--@@CONVERSA_HTML@@-->` e `/*@@CONVERSA_CSS@@*/`), e o build cola tudo nas
+  duas páginas. Mexer na janela muda as duas. O que é diferente lá vem de `CV_PAGINA`, que a página define antes
+  do `conversa-ui.js`; no /admin ela não existe. `tests/build.test.mjs` confere as duas.
+- **Microfone e câmera:** o `vercel.json` bloqueia os dois no site todo e libera só em `/admin`, `/reunioes`,
   `/meet`, `/grupos` e na raiz de grupos.anovaprofissao.com.br (`Permissions-Policy`).
 - **Testar sem banco:** a cópia de demonstração (`url` vazio no `CFG`) tem conversas, fluxos,
   agendadas e prontas falsas. O navegador do app bloqueia microfone e câmera; para ver os

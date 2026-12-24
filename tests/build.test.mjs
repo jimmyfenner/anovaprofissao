@@ -39,6 +39,32 @@ test("build.js põe o renderizador e o selo no painel, sem export", () => {
   assert.doesNotThrow(() => new vm.Script(painel, { filename: "admin.js" }));
 });
 
+test("a Conversa do /reunioes é a mesma do /admin", () => {
+  execFileSync(process.execPath, ["build.js"], { cwd: RAIZ, stdio: "pipe", env: { ...process.env, LICENCIADOS_TESTE: FIXTURE } });
+  const ler = (...p) => readFileSync(path.join(RAIZ, ...p), "utf8");
+  const html = ler("dist", "reunioes", "index.html");
+  assert.ok(!html.includes("@@"), "nenhum marcador sobra no build");
+  for (const arq of ["conversa.html", "conversa.css"]) {
+    const parte = ler("painel", arq);
+    assert.equal(html.split(parte).length, 2, arq + " entra uma vez no /reunioes");
+    assert.equal(ler("dist", "admin", "index.html").split(parte).length, 2, arq + " entra uma vez no /admin");
+  }
+  // todo elemento fixo que a janela procura existe na página (os outros a própria janela cria)
+  const ids = new Set([...ler("painel", "conversa-ui.js").matchAll(/\$\("#((?:cv-|conv)[\w-]*)"\)\.addEventListener/g)].map((m) => m[1]));
+  assert.ok(ids.size > 10);
+  for (const id of ids) assert.ok(html.includes(`id="${id}"`), "falta #" + id + " no /reunioes");
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("function cvAbrir("));
+  assert.ok(script, "a janela entra no script da página");
+  assert.doesNotThrow(() => new vm.Script(script, { filename: "reunioes.js" }));
+  // CV_PAGINA precisa estar pronta antes da janela, e nenhuma função pode ter dois donos
+  assert.ok(script.indexOf("var CV_PAGINA = {") < script.indexOf("var cvPag = "));
+  const nomes = [...script.matchAll(/^(?:var|function) +([\w$]+)/gm)].map((m) => m[1]);
+  assert.deepEqual(nomes.filter((n, i) => nomes.indexOf(n) !== i), []);
+  // gravar áudio e vídeo redondo: o site precisa liberar microfone e câmera nesta página
+  const regra = JSON.parse(ler("vercel.json")).headers.find((h) => h.source === "/reunioes");
+  assert.match(regra.headers[0].value, /microphone=\(self\), camera=\(self\)/);
+});
+
 test("página de licenciada sai do banco com gênero, versão e sem nada do Jimmy", () => {
   execFileSync(process.execPath, ["build.js"], { cwd: RAIZ, stdio: "pipe", env: { ...process.env, LICENCIADOS_TESTE: FIXTURE } });
   const html = readFileSync(path.join(RAIZ, "dist", "fulanateste", "index.html"), "utf8");

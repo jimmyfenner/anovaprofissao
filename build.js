@@ -314,6 +314,9 @@ const COLAGENS = [
   // Gravadores de áudio e vídeo redondo (14/12/2026): os mesmos na Conversa e no painel de grupos
   { marca: '/*@@GRAVADORES@@*/', arquivo: 'painel/gravadores.js', o_que: 'os gravadores de áudio e de vídeo redondo' },
   { marca: '/*@@CONVERSA_UI@@*/', arquivo: 'painel/conversa-ui.js', o_que: 'a janela da conversa pelo iGreen Turbo' },
+  // O estilo e o HTML da mesma janela (23/12/2026): saíram do admin.html para o /reunioes usar os mesmos
+  { marca: '/*@@CONVERSA_CSS@@*/', arquivo: 'painel/conversa.css', o_que: 'o estilo da janela da conversa' },
+  { marca: '<!--@@CONVERSA_HTML@@-->', arquivo: 'painel/conversa.html', o_que: 'a janela da conversa' },
   // Remarketing de licenciados (10/12/2026): o leitor do Escritório (vai no favorito) e a tela
   { marca: '/*@@RMK_COLETOR@@*/', arquivo: 'painel/remarketing-coletor.js', o_que: 'o leitor da rede no Escritório iGreen' },
   // Fluxos em massa no remarketing (10/12/2026): as regras, as mesmas que a função "remarketing" importa
@@ -323,7 +326,7 @@ const COLAGENS = [
 for (const c of COLAGENS) {
   const js = fs.readFileSync(path.join(__dirname, ...c.arquivo.split('/')), 'utf8').replace(/^export\s+/gm, '');
   if (admin.body.split(c.marca).length !== 2) {
-    console.error(`ERRO: admin.html precisa ter o marcador ${c.marca} uma vez só, dentro do <script> do painel (é onde entra ${c.o_que}).`);
+    console.error(`ERRO: admin.html precisa ter o marcador ${c.marca} uma vez só (é onde entra ${c.o_que}).`);
     process.exit(1);
   }
   if (/\bexport\s/.test(js)) {
@@ -451,6 +454,17 @@ fs.writeFileSync(out('painel', 'index.html'), documento({
    Meet, status, lembretes, comentários e mensagem ao lead, com o login do /admin e tudo
    pela função "reunioes" (db/21-reunioes.sql). Quem preenche é o assistente do Mac. */
 const reunioes = separaCabeca(fs.readFileSync(path.join(__dirname, 'reunioes.html'), 'utf8'));
+/* Conversa com o lead (23/12/2026): a mesma janela do /admin, com os mesmos arquivos. O que muda
+   nesta página fica em CV_PAGINA, no reunioes.html. */
+for (const marca of ['/*@@CONVERSA_CSS@@*/', '<!--@@CONVERSA_HTML@@-->', '/*@@MENSAGEM@@*/', '/*@@CONVERSA@@*/', '/*@@GRAVADORES@@*/', '/*@@CONVERSA_UI@@*/']) {
+  const c = COLAGENS.find(c => c.marca === marca);
+  if (reunioes.body.split(marca).length !== 2) {
+    console.error(`ERRO: reunioes.html precisa ter o marcador ${marca} uma vez só (é onde entra ${c.o_que}).`);
+    process.exit(1);
+  }
+  const txt = fs.readFileSync(path.join(__dirname, ...c.arquivo.split('/')), 'utf8').replace(/^export\s+/gm, '');
+  reunioes.body = reunioes.body.replace(marca, () => txt);
+}
 mkdir(out('reunioes'));
 fs.writeFileSync(out('reunioes', 'index.html'), documento({
   body: reunioes.body, links: reunioes.links,
