@@ -119,3 +119,69 @@ test("a página só aceita sozinha a lista que veio do Escritório", () => {
   assert.equal(ler('{"rmk":"rmk-dados-v1", quebrado', ""), null);
   assert.equal(ler("qualquer coisa", ""), null);
 });
+
+// Sessão nova do Escritório (24/12/2026): identidade em todo pedido e token de 15 minutos
+const coletor = readFileSync(path.join(RAIZ, "painel", "remarketing-coletor.js"), "utf8");
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const jwt = (segundos, n) => `${b64({ alg: "x" })}.${b64({ exp: Math.floor(Date.now() / 1000) + segundos, n })}.a`;
+
+function escritorioNovo({ token, validos = [], encerrada = false, falhasNaTroca = 0 }) {
+  const pagina = { vo_identity_token: "ident-1", vo_session_token: token };
+  const estado = { trocas: 0, recusas: 0, semIdentidade: 0, validos: new Set(validos), pagina };
+  const responde = (status, b) => ({ ok: status < 300, status, json: async () => b });
+  const ctx = {
+    atob, Date, JSON,
+    localStorage: { getItem: (k) => pagina[k] ?? null, setItem() { throw new Error("não pode gravar na sessão da página"); } },
+    sessionStorage: { getItem: () => null },
+    setTimeout: (fn) => { Promise.resolve().then(fn); return 1; },
+    fetch: async (url, op) => {
+      const h = op.headers;
+      if (h["X-Identity-Session"] !== "ident-1") { estado.semIdentidade++; return responde(401, null); }
+      if (encerrada) return responde(401, { error: { code: "IDENTITY_SESSION_ENDED" } });
+      if (url.endsWith("/auth/identity-session")) {
+        assert.equal(op.method, "POST");
+        estado.trocas++;
+        if (estado.trocas <= falhasNaTroca) return responde(503, null);
+        const novo = jwt(900, estado.trocas);
+        estado.validos.add(novo);
+        return responde(201, { success: true, data: { token: novo, expiresIn: 900 } });
+      }
+      if (!estado.validos.has(h.Authorization.replace("Bearer ", ""))) { estado.recusas++; return responde(401, { error: { code: "UNAUTHORIZED" } }); }
+      if (url.includes("/network-map/data")) return responde(200, { data: rede() });
+      if (url.endsWith("/detalhe")) { estado.aoLer?.(); return responde(200, { data: { perfil: { validadeLicenca: "2025-01-03T00:00:00Z" } } }); }
+      return responde(200, { data: { wa: "5599123456789" } });
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(coletor, ctx);
+  return { ctx, estado };
+}
+
+test("sessão nova: token em dia vai com a identidade, sem pedir outro", async () => {
+  const token = jwt(800, "pagina");
+  const { ctx, estado } = escritorioNovo({ token, validos: [token] });
+  assert.equal((await ctx.rmColetar({ ritmo: 1000 })).pessoas.length, 5);
+  assert.deepEqual([estado.trocas, estado.recusas, estado.semIdentidade], [0, 0, 0]);
+});
+
+test("sessão nova: token vencido é trocado uma vez, mesmo se a primeira troca falhar", async () => {
+  const { ctx, estado } = escritorioNovo({ token: jwt(-60, "pagina"), falhasNaTroca: 1 });
+  assert.equal((await ctx.rmColetar({ ritmo: 1000 })).pessoas.length, 5);
+  assert.deepEqual([estado.trocas, estado.recusas], [2, 0]);
+});
+
+test("sessão nova: token recusado no meio da leitura é trocado e nada se perde", async () => {
+  const token = jwt(800, "pagina");
+  const { ctx, estado } = escritorioNovo({ token, validos: [token] });
+  let lidos = 0;
+  estado.aoLer = () => { if (++lidos === 2) estado.validos.delete(token); };
+  const dados = await ctx.rmColetar({ ritmo: 1000 });
+  assert.equal(dados.pessoas.filter((p) => p.validade === "2025-01-03").length, 5);
+  assert.equal(estado.trocas, 1);
+  assert.equal(estado.pagina.vo_session_token, token);
+});
+
+test("sessão nova: login encerrado para com o aviso de entrar de novo", async () => {
+  const { ctx } = escritorioNovo({ token: jwt(800, "pagina"), encerrada: true });
+  await assert.rejects(ctx.rmColetar({ ritmo: 1000 }), /sessão do Escritório venceu/);
+});

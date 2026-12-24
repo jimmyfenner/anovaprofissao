@@ -1,8 +1,12 @@
 /* ================= REMARKETING: COLETA NO ESCRITÓRIO (10/12/2026) =================
    Roda DENTRO do Escritório iGreen (escritorio.igreenenergy.com.br), com o Jimmy logado,
    pelo favorito "Atualizar remarketing" do /remarketing (ou colado pelo Claude no
-   navegador do app). Usa a sessão que já está aberta (vo_session_token); não digita
-   senha nem mexe no login.
+   navegador do app). Usa a sessão que já está aberta; não digita senha nem mexe no login.
+
+   Sessão do Escritório (mudou em dezembro/2026): todo pedido leva a sessão de identidade
+   (vo_identity_token) no cabeçalho X-Identity-Session, e o token (vo_session_token) vale 15 minutos.
+   A leitura completa pode passar disso: com o token vencido ou recusado, pede outro do mesmo jeito
+   que a página (POST /auth/identity-session) e usa só na memória, sem gravar na sessão da página.
 
    O que lê, na API do próprio Escritório (api-vo.igreenenergy.com.br/v1):
    1. network-map/data?month=AAAA-MM  — a rede inteira (nome, nível, patrocinador,
@@ -33,8 +37,41 @@ async function rmColetar(op) {
   cache.det = cache.det || {};
   cache.zap = cache.zap || {};
   var ritmo = op.ritmo || 4;                        // pedidos por segundo
-  var t = localStorage.getItem("vo_session_token") || sessionStorage.getItem("vo_session_token");
-  if (!t) throw new Error("Entre no Escritório primeiro (não achei a sessão aberta).");
+  var guardado = function (k) { return localStorage.getItem(k) || sessionStorage.getItem(k); };
+  var identidade = guardado("vo_identity_token");
+  if (!identidade && !guardado("vo_session_token")) throw new Error("Entre no Escritório primeiro (não achei a sessão aberta).");
+  var VENCEU = "A sessão do Escritório venceu. Entre de novo e repita (o que já foi lido fica guardado).";
+  var recusados = {}, renovado = null, renovando = null;
+
+  function cabecalhos(token) {
+    var h = { Accept: "application/json" };
+    if (token) h.Authorization = "Bearer " + token;
+    if (identidade) h["X-Identity-Session"] = identidade;
+    return h;
+  }
+  function venceEm(token) {
+    try { return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 || 0; } catch (e) { return 0; }
+  }
+  function tokenEmDia() {
+    var daPagina = guardado("vo_session_token");
+    if (!identidade) return daPagina;               // jeito antigo, sem sessão de identidade
+    return [renovado, daPagina].filter(function (x) { return x && !recusados[x] && venceEm(x) - Date.now() > 30000; })[0] || null;
+  }
+  // um pedido de token por vez, mesmo com três leituras em paralelo; null = tente de novo daqui a pouco
+  function renovar() {
+    if (!renovando) {
+      renovando = (async function () {
+        var r = await fetch(API + "/auth/identity-session", { method: "POST", headers: cabecalhos(guardado("vo_session_token")) });
+        if (r.status === 401 || r.status === 403) throw new Error(VENCEU);
+        var j = r.ok ? await r.json().catch(function () { return null; }) : null;
+        renovado = (j && j.data && j.data.token) || null;
+        return renovado;
+      })();
+      var solta = function () { renovando = null; };
+      renovando.then(solta, solta);
+    }
+    return renovando;
+  }
 
   var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var proximo = 0;                                  // hora em que o próximo pedido pode sair
@@ -44,16 +81,20 @@ async function rmColetar(op) {
     if (minha > agora) await espera(minha - agora);
   }
   async function pedir(caminho) {
+    var trocou = false;                             // token recusado: troca uma vez por pedido
     for (var tentativa = 0; tentativa < 8; tentativa++) {
       await vez();
-      var r;
+      var r, token;
       try {
-        r = await fetch(API + caminho, { headers: { Authorization: "Bearer " + t, Accept: "application/json" } });
+        token = tokenEmDia() || await renovar();
+        r = token ? await fetch(API + caminho, { headers: cabecalhos(token) }) : null;
       } catch (e) {
-        await espera(2000 * (tentativa + 1));
-        continue;
+        if (e && e.message === VENCEU) throw e;
+        r = null;
       }
-      if (r.status === 401 || r.status === 403) throw new Error("A sessão do Escritório venceu. Entre de novo e repita (o que já foi lido fica guardado).");
+      if (!r) { await espera(2000 * (tentativa + 1)); continue; }
+      if (r.status === 401 && identidade && !trocou) { trocou = true; recusados[token] = true; continue; }
+      if (r.status === 401 || r.status === 403) throw new Error(VENCEU);
       if (r.status === 404) return null;
       if (r.status === 429) {                       // limite da API: para a fila toda e diminui o ritmo
         ritmo = Math.max(1, ritmo * 0.75);

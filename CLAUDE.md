@@ -2217,6 +2217,11 @@ Turbo e observações que também ficam no Turbo.
   `network-map/<id>/contato` só se o celular do mapa não for celular BR (o `wa` do balão é 55 +
   celular). A API do Escritório dá 429 depois de ~300 pedidos seguidos: 4 pedidos/s, pausa de 15 s no
   429. Primeira leitura ~8 min (1.896 pessoas); as seguintes só leem quem mudou de situação.
+- **Sessão do Escritório** (mudou entre 22 e 24/12/2026): todo pedido à `api-vo` leva a sessão de identidade
+  (`vo_identity_token`) no cabeçalho `X-Identity-Session`; sem ela vem 401 mesmo com ele logado. O token
+  (`vo_session_token`) vale 15 minutos. O leitor troca o token vencido ou recusado por `POST /auth/identity-session`,
+  como a página faz, e guarda só na memória. **Favorito instalado antes de 24/12/2026 não funciona mais:** o código
+  fica dentro dele, então é preciso apagar o antigo da barra e arrastar o botão de novo.
 - **Favorito "Atualizar remarketing"** (montado na página a partir de `rmColetar.toString()`): clicado no
   Escritório, abre `/remarketing#escritorio`; a página manda `rmk-pronto` com quem já conhece, recebe
   `rmk-dados` por postMessage (só da origem do Escritório e do `window.opener`) e grava pela função.
