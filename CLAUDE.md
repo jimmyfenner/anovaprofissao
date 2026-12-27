@@ -572,23 +572,44 @@ Verificar antes de qualquer coisa:
 - **Perguntas condicionais no quiz**: indexar sempre `fluxo()`, nunca
   `PERGUNTAS` direto.
 
-## As três portas de contato (e qual grava lead)
+## As portas de contato (e qual grava lead)
 
-| Caminho | Grava em `leads`? | Mensagem que chega no WhatsApp |
+**Regra (27/12/2026, pedido do Jimmy): ninguém fala com o Jimmy pelo site sem antes deixar
+o pré-cadastro.** Um lead chegou no WhatsApp dele "sem ter visto nada"; tinha vindo do botão
+flutuante da home, que era um link `wa.me` puro (14 cliques em 30 dias, nenhum virou lead no
+painel). Não criar botão, link ou atalho novo que abra o WhatsApp do Jimmy antes de o lead
+estar gravado, em nenhuma página dele.
+
+| Caminho | Grava em `leads`? | O WhatsApp abre quando |
 |---|---|---|
-| Quiz completo | sim | com nome, objetivo, tempo, experiência, investimento, momento e, desde 06/12/2026, e-mail, CPF, CEP e endereço |
-| Cadastro direto | sim | com nome, e-mail, WhatsApp, CPF, CEP e endereço (desde 06/12/2026; antes só nome, e-mail e WhatsApp) |
-| Botão flutuante `#float-wa` | **não** | genérica + rastro de origem |
+| Quiz completo | sim | no resultado, depois de gravar |
+| Cadastro direto ("Já decidi") | sim | na tela "Recebido" |
+| Botão flutuante `#float-wa` (home) | sim, desde 27/12/2026 | na tela "Recebido" |
+| "Perguntar a condição especial" `#wa-condicao` (home) | sim, desde 27/12/2026 | na tela "Recebido", com a pergunta pronta |
+| Botão flutuante da página de transição energética | leva à home com `?falar=1` | idem |
 
-O botão flutuante é um link `wa.me` puro: não passa por formulário e por
-isso **nunca** aparece no painel. Isso é esperado, não é bug — já gerou
-confusão uma vez. Como compensação, `msgFlutuante()` acrescenta ao texto
-uma linha `— vim de: <utm ou referrer> · <página> · <device>`, lida de
-`origem` (sessionStorage `anp_origem`). Assim a conversa não chega anônima.
+Como funciona na home: os dois botões levam `data-contato` ("flutuante" ou "condicao") e
+abrem a janela `#cdmodal` com a etapa `#cd-antes` na frente: botão para assistir à animação
+de abertura (opcional, mesma decisão da janela de integradores em 21/12), o valor da licença
+e a marca **obrigatória** "Sei que a licença custa R$ 1.997 por ano". Só depois aparecem os
+campos. O lead sai como `tipo: "direto"` com `investimento` = "Ciente da licença de R$ 1.997
+por ano · quer saber a condição especial" (ou "· pediu para conversar pelo botão do
+WhatsApp"); a função `whatsapp` já mostra essa linha com "✅" no aviso, e `video_pct` diz o
+quanto da animação a pessoa viu. O cabeçalho do aviso continua "CADASTRO DIRETO — pessoa
+decidida" (a função não foi mexida): quem só quis conversar se reconhece pela linha "✅".
+Os eventos `whatsapp_click` e `condicao_click` continuam contando o toque no botão;
+`cadastro_direto_ciente` conta quem marcou a licença.
 
-Se algum dia o botão precisar virar lead de verdade, aí sim entra
-formulário antes — e aí ele deixa de ser o atalho de baixo atrito que é
-hoje. Decisão consciente: mantido sem formulário.
+`?falar=1` na home abre essa janela sozinha (é o destino do botão da página de transição).
+"Já decidi" e cadastronaigreen.com.br seguem direto para os campos, sem a etapa de antes.
+
+**Espelhos de licenciado: não mudou.** O botão flutuante e o da licença continuam abrindo o
+WhatsApp do próprio licenciado (o link do bloco `lic:condicao` é escrito pelo `build.js`), e
+`msgFlutuante()` ainda acrescenta a linha `— vim de: <utm ou referrer> · <página> · <device>`.
+A etapa `#cd-antes` existe no HTML do espelho, mas nunca abre (`if(!LIC)`).
+
+Sobra conhecida: em `/agendar`, se não houver horário livre em 14 dias, aparece um link de
+WhatsApp. A pessoa já preencheu os dados e marcou a licença nesse ponto, mas nada foi gravado.
 
 ## Quem chama o lead (31/out/2026)
 
@@ -762,10 +783,11 @@ ele achou que a ideia já fica subentendida nos quadros de recorrência, "mais b
   no telhado, única sem recorrência. Os nomes oficiais ficam só no FAQ, por causa da
   busca. As opções do quiz não mudaram (são gravadas em `leads`).
 - **Licença (`#licenca`):** R$ 1.997 por ano à vista ou 12 parcelas de R$ 197,41 no
-  cartão (Connect Full), nunca "investimento único". Abaixo, o convite: "me chame no
-  WhatsApp e pergunte qual é a condição especial que eu tenho", com a mensagem
-  pronta (`msgCondicao`, evento `condicao_click`). A condição em si não é escrita no
-  site: ele diz na conversa.
+  cartão (Connect Full), nunca "investimento único". Abaixo, o convite: "pergunte
+  qual é a condição especial que eu tenho" (evento `condicao_click`). Desde
+  27/12/2026 o botão não abre mais o WhatsApp: abre o pré-cadastro, e a pergunta
+  pronta só vai no WhatsApp depois dele (ver "As portas de contato"). A condição em
+  si não é escrita no site: ele diz na conversa.
 - **Ferramentas (`#ferramentas`):** "Ferramentas que eu mesmo criei para facilitar o
   seu dia a dia", com oito itens reais (página com o nome do licenciado, painel de
   contatos, apresentação pronta, biblioteca e aulas, mapa de captação, regras por
@@ -1013,7 +1035,7 @@ navegador. Sem a API (bloqueador), `video_pct` vai null, nunca 0. Marcos
 25/50/75/90 viram eventos `video_NN` do Pixel. Se trocar o vídeo, atualizar
 `data-vimeo`, `data-duracao` e a capa. Política de Privacidade: itens 2 e 8.
 
-Sem botão flutuante de WhatsApp (30/10/2026, pedido do Jimmy): nesta página todo
+Sem botão flutuante de WhatsApp (30/10/2026, pedido do Jimmy; a home ganhou a mesma regra em 27/12/2026, ver "As portas de contato"): nesta página todo
 contato passa pelo formulário, e o WhatsApp só abre na tela final. A home mantém o dela.
 
 Leads: mesma tabela `leads`, `tipo = 'integrador'` (migração

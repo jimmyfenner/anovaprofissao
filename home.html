@@ -866,6 +866,25 @@ details>div strong{color:var(--text);font-weight:600}
 .cdbox__conhecer[hidden]{display:none}
 .cdbox__conhecer button{background:none;border:0;padding:.4rem .2rem;font:inherit;font-size:.88rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cdbox__conhecer button:hover{color:var(--text,#fff)}
+/* contato só depois do pré-cadastro (27/12/2026): a etapa antes dos campos */
+.cdver{display:flex;align-items:center;gap:.9rem;width:100%;margin:0 0 .8rem;padding:.85rem 1rem;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:var(--text);background:rgba(234,243,255,.06);box-shadow:inset 0 0 0 1px rgba(190,216,255,.22);transition:box-shadow .2s,background .2s}
+.cdver:hover{background:rgba(234,243,255,.1);box-shadow:inset 0 0 0 1px rgba(190,216,255,.5)}
+.cdver[hidden]{display:none}
+.cdver__play{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--luz);color:#050607}
+.cdver__t{display:grid;gap:.1rem;min-width:0}
+.cdver__t b{font-weight:600;font-size:1rem}
+.cdver__t small{font-size:.84rem;color:var(--muted)}
+.cdver.visto .cdver__play{background:transparent;color:var(--luz);box-shadow:inset 0 0 0 1.5px var(--luz-2)}
+.cdinv{display:grid;gap:.3rem;margin:0 0 .8rem;padding:1rem 1.1rem;border-radius:16px;background:rgba(33,202,112,.06);box-shadow:inset 0 0 0 1px rgba(33,202,112,.28)}
+.cdinv__t,.cdinv__s{margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
+.cdinv__t b{color:var(--text);font-weight:600}
+.cdinv__v{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.75rem,6vw,2.15rem);letter-spacing:-.02em;line-height:1.1;color:var(--credit-hi)}
+.cdinv__v small{font-family:var(--body);font-weight:500;font-size:.95rem;letter-spacing:0;color:var(--text)}
+.ciente{display:flex;gap:.75rem;align-items:flex-start;margin:0 0 1rem;padding:.9rem 1rem;border-radius:14px;cursor:pointer;font-size:.93rem;line-height:1.45;color:var(--muted);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ciente:hover{box-shadow:inset 0 0 0 1px rgba(33,202,112,.45)}
+.ciente input{flex:none;width:20px;height:20px;margin:.12em 0 0;accent-color:var(--credit)}
+.ciente b{color:var(--text);font-weight:600}
+.ciente.marcado{color:var(--text);background:rgba(33,202,112,.08);box-shadow:inset 0 0 0 1px rgba(33,202,112,.5)}
 .decidido{margin-top:2.6rem;padding-top:2rem;border-top:1px solid var(--line-soft);font-size:.95rem;color:var(--muted);text-align:center}
 .decidido button{font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .decidido a,.decidido button{color:var(--luz-2);text-decoration:none;border-bottom:1px solid rgba(190,216,255,.4);padding-bottom:1px}
@@ -1412,9 +1431,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       <ul class="lic__sem"><li>Sem ponto comercial</li><li>Sem estoque</li><li>Sem folha de pagamento</li></ul>
       <!--lic:condicao-->
       <div class="lic__cond">
-        <p class="lic__cond-t">Antes de decidir, me chame no WhatsApp e pergunte qual é a <b>condição especial</b> que eu tenho.</p>
-        <a class="btn btn--wa btn--grande" id="wa-condicao" href="#" target="_blank" rel="noopener" data-ev="condicao_click"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.85 9.85 0 0012.04 2zm0 18.15h-.01a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 012.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.22.25-.85.83-.85 2.03s.87 2.35.99 2.51c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.05.14-1.16-.06-.1-.22-.16-.47-.28z"/></svg>Perguntar a condição especial</a>
-        <p class="lic__cond-n">O WhatsApp abre com a pergunta pronta. É só enviar.</p>
+        <p class="lic__cond-t">Antes de decidir, pergunte qual é a <b>condição especial</b> que eu tenho.</p>
+        <a class="btn btn--wa btn--grande" id="wa-condicao" href="#" data-contato="condicao" data-ev="condicao_click"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.85 9.85 0 0012.04 2zm0 18.15h-.01a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 012.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.22.25-.85.83-.85 2.03s.87 2.35.99 2.51c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.05.14-1.16-.06-.1-.22-.16-.47-.28z"/></svg>Perguntar a condição especial</a>
+        <p class="lic__cond-n">Você deixa os seus dados e a conversa segue no WhatsApp, com a pergunta pronta.</p>
       </div>
       <!--/lic:condicao-->
       <div class="lic__outros">
@@ -1685,6 +1704,24 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 <div class="cdmodal" id="cdmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cd-titulo">
   <div class="cdbox">
     <button class="cdbox__x" type="button" id="cd-x" aria-label="Fechar">✕</button>
+    <!-- Contato só depois do pré-cadastro (27/12/2026): quem toca num botão de WhatsApp da
+         home passa por esta etapa antes dos campos. A marca é obrigatória; a animação, não. -->
+    <div id="cd-antes" hidden>
+      <h3 id="cd-antes-titulo" tabindex="-1">Antes de conversar, duas coisas.</h3>
+      <p class="cdbox__sub">Eu atendo pessoalmente. Por isso converso com quem já viu como o trabalho funciona e sabe quanto custa a licença.</p>
+      <button class="cdver" type="button" id="cd-ver" hidden>
+        <span class="cdver__play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+        <span class="cdver__t"><b>Assistir à animação</b><small id="cd-ver-nota"><span data-dur-for="v-hero">poucos minutos</span>, com som</small></span>
+      </button>
+      <div class="cdinv">
+        <p class="cdinv__t">Para atuar como licenciado existe a <b>licença anual</b> (Connect Full):</p>
+        <p class="cdinv__v">R$&nbsp;1.997 <small>por ano</small></p>
+        <p class="cdinv__s">À vista no Pix ou no cartão, ou 12 parcelas de R$&nbsp;197,41 no cartão.</p>
+      </div>
+      <label class="ciente" id="cd-ciente-box"><input type="checkbox" id="cd-ciente"><span>Sei que a licença para atuar como licenciado custa <b>R$&nbsp;1.997 por&nbsp;ano</b>.</span></label>
+      <p class="cdbox__erro" id="cd-erro-1" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="button" id="cd-seguir">Continuar</button>
+    </div>
     <div id="cd-form">
       <h3 id="cd-titulo">Você já decidiu. Vamos direto.</h3>
       <p class="cdbox__sub">Deixe aqui os dados que a iGreen Energy pede no cadastro de licenciado. Eu te chamo no WhatsApp para concluir o cadastro com você e te acompanho de perto no processo.</p>
@@ -1729,7 +1766,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   </div>
 </div>
 
-<a class="float" id="float-wa" href="#" target="_blank" rel="noopener" data-ev="whatsapp_click">
+<a class="float" id="float-wa" href="#" target="_blank" rel="noopener" data-contato="flutuante" data-ev="whatsapp_click">
   <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.85 9.85 0 0012.04 2zm0 18.15h-.01a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 012.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.22.25-.85.83-.85 2.03s.87 2.35.99 2.51c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.05.14-1.16-.06-.1-.22-.16-.47-.28z"/></svg>
   <span>Falar com Jimmy</span>
 </a>
@@ -1898,7 +1935,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_click:1, video_start:1, video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_ver_licenca:1, condicao_click:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
+  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_ciente:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_click:1, video_start:1, video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_ver_licenca:1, condicao_click:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
   function marcarFunil(evento){
     try{
       if(/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -1995,8 +2032,10 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   /* ---- whatsapp base ---- */
   function waLink(msg){ return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg); }
 
-  /* O botão flutuante não passa por formulário: não existe lead no painel para
-     ele. Para a conversa não chegar anônima, a origem viaja no próprio texto. */
+  /* Contato só depois do pré-cadastro (27/12/2026). Na home, o botão flutuante e o da
+     condição especial não abrem mais o WhatsApp: abrem a janela de cadastro, e o WhatsApp
+     só aparece depois que o lead foi gravado (ver "cadastro direto"). No espelho de um
+     licenciado os dois seguem como links diretos, com a origem no próprio texto. */
   function rastro(){
     var campanha = [origem.utm_source, origem.utm_medium, origem.utm_campaign]
       .filter(Boolean).join(" / ");
@@ -2008,15 +2047,15 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   function msgFlutuante(){
     return "Olá "+NOME+"! Estou no site A Nova Profissão e gostaria de entender melhor a oportunidade." + rastro();
   }
-  /* A licença (19/12/2026): o botão verde abre o WhatsApp já com a pergunta. No espelho de
-     um licenciado o bloco é outro (build.js, lic:condicao) e a mensagem não fala em condição. */
+  /* A licença: no espelho de um licenciado o bloco é outro (build.js, lic:condicao), abre o
+     WhatsApp dele e a mensagem não fala em condição. Na home o botão verde abre o pré-cadastro
+     e a pergunta da condição especial só vai no WhatsApp depois dele (depoisDoCadastro). */
   function msgCondicao(){
-    return (LIC
-      ? "Olá "+NOME+"! Vi o valor da licença no site A Nova Profissão e quero conversar antes de decidir."
-      : "Olá "+NOME+"! Vi o valor da licença no site A Nova Profissão. Qual é a condição especial que você tem para mim?") + rastro();
+    return "Olá "+NOME+"! Vi o valor da licença no site A Nova Profissão e quero conversar antes de decidir." + rastro();
   }
   // refeito sempre que muda o número de destino ou o quanto a pessoa assistiu do vídeo
   function atualizarLinksWa(){
+    if(!LIC) return;
     $("#float-wa").href = waLink(msgFlutuante());
     var cond = $("#wa-condicao");
     if(cond) cond.href = waLink(msgCondicao());
@@ -2058,6 +2097,9 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
   var RAZAO = {"16:9": 1.7778, "9:16": 0.5625, "1:1": 1};
   var CTA_VIDEO = null;   // {texto, url, segundos} — vem do painel
+  // a animação de abertura, para a janela de contato poder abri-la (27/12/2026); voltaContato
+  // marca que, fechado o vídeo, a pessoa volta para a janela
+  var ABERTURA = null, voltaContato = false, reabrirContato = function(){}, aoSaberAbertura = function(){};
 
   var scripts = {};
   function carregarScript(src, pronto){
@@ -2140,9 +2182,13 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     }
     // vídeo de abertura: mede o quanto tocou e, perto do fim, oferece o caminho até o valor
     if(slot === "v-hero" && ehVimeo){
-      caixa.innerHTML = '<button type="button" data-ev="video_ver_licenca">Ver quanto custa a licença</button>';
+      caixa.innerHTML = voltaContato
+        ? '<button type="button">Continuar</button>'
+        : '<button type="button" data-ev="video_ver_licenca">Ver quanto custa a licença</button>';
       caixa.firstChild.addEventListener("click", function(){
+        var volta = voltaContato;
         fecharVideo();
+        if(volta) return;   // fecharVideo devolve a pessoa à janela de contato
         var alvo = document.getElementById("licenca");
         if(alvo) alvo.scrollIntoView({behavior: reduce ? "auto" : "smooth"});
       });
@@ -2157,6 +2203,8 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     document.getElementById("vmodal-cta").className = "vmodal__cta";
     m.hidden = true;
     document.body.style.overflow = "";
+    // depois do evento atual: o Esc que fechou o vídeo não pode fechar também a janela
+    if(voltaContato){ voltaContato = false; setTimeout(reabrirContato, 0); }
   }
   document.addEventListener("click", function(e){
     if(e.target.id === "vmodal" || e.target.closest(".vmodal__x")) fecharVideo();
@@ -2187,6 +2235,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     var el = document.getElementById(id), v = embutir(url);
     if(!el || !v) return;   // sem link válido, o espaço reservado continua como está
     var ar = RAZAO[formato] || RAZAO["16:9"];
+    if(id === "v-hero"){ ABERTURA = {src: v.src, ar: ar}; aoSaberAbertura(); }
     el.classList.add("vslot--pronto");
     if(ar < 1) el.classList.add("vslot--vertical");
     el.innerHTML =
@@ -2344,8 +2393,29 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
      banco grava, a janela mostra quem vai chamar (QUEM_CHAMA: o Jimmy, ou o licenciado no
      espelho) e um botão para a pessoa chamar primeiro; quem chama faz o pré-cadastro se
      ela não fizer. Antes a janela só ligava depois de ler o site_config; agora liga na hora.
-     O botão do vídeo de apresentação também abre esta janela (abrirCadastroDireto). */
+     O botão do vídeo de apresentação também abre esta janela (abrirCadastroDireto).
+     Desde 27/12/2026 os botões de WhatsApp da home (data-contato) também abrem esta janela,
+     com a etapa #cd-antes na frente: a animação de abertura, opcional, e a marca de ciente
+     da licença, obrigatória. Quem veio por "Já decidi" segue direto para os campos. */
   var abrirCadastroDireto = function(){};
+  /* depois:inicio */
+  // o que a tela "Recebido" diz e a mensagem que o botão leva ao WhatsApp, conforme o que a pessoa pediu
+  function depoisDoCadastro(contato, quem, nome){
+    var oi = "Oi, " + quem + "! Sou " + nome;
+    if(contato === "condicao") return {
+      texto: "Agora é só conversar. Você vai receber uma mensagem no WhatsApp; se preferir, faça a pergunta primeiro pelo botão abaixo.",
+      botao: "Perguntar a condição especial",
+      msg: oi + ". Acabei de deixar meus dados no site A Nova Profissão. Qual é a condição especial que você tem para mim?" };
+    if(contato === "flutuante") return {
+      texto: "Agora é só conversar. Você vai receber uma mensagem no WhatsApp; se preferir, chame primeiro pelo botão abaixo.",
+      botao: "Quero chamar primeiro",
+      msg: oi + ". Acabei de deixar meus dados no site A Nova Profissão e gostaria de entender melhor a oportunidade." };
+    return {
+      texto: "Você vai receber uma mensagem no WhatsApp para concluir o seu cadastro na iGreen Energy.",
+      botao: "Quero chamar primeiro",
+      msg: oi + " e acabei de enviar meus dados para o cadastro de licenciado na iGreen Energy, pelo site A Nova Profissão." };
+  }
+  /* depois:fim */
   (function(){
     var modal = $("#cdmodal");
     if(!modal) return;
@@ -2358,17 +2428,57 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     var focoAnterior = null, enviando = false;
     DadosCadastro.ligar(f);
 
+    // contato: null = "já decidi"; "flutuante" ou "condicao" = tocou num botão de WhatsApp
+    var antes = $("#cd-antes"), ciente = $("#cd-ciente"), seguir = $("#cd-seguir"), erro1 = $("#cd-erro-1"),
+        ver = $("#cd-ver"), verNota = $("#cd-ver-nota"), titulo = $("#cd-titulo"), sub = $(".cdbox__sub", caixaForm);
+    var contato = null, cienteOk = false, tituloDecidido = null, subDecidido = null;
+    var CIENTE = "Ciente da licença de R$ 1.997 por ano";
+    function pintarVer(){
+      ver.hidden = !ABERTURA;
+      var p = pctAbertura();
+      ver.classList.toggle("visto", !!p);
+      if(p) verNota.textContent = p >= 90 ? "Você já assistiu. Toque para rever." : "Você assistiu a " + p + "%. Toque para continuar.";
+    }
+    aoSaberAbertura = pintarVer;
+    // qual parte da janela aparece: a etapa de antes, os campos ou o "recebido"
+    function arrumar(){
+      if(tituloDecidido === null){ tituloDecidido = titulo.textContent; subDecidido = sub.textContent; }
+      if(!caixaOk.hidden){ antes.hidden = true; return; }
+      var etapa1 = !!contato && !cienteOk;
+      antes.hidden = !etapa1;
+      caixaForm.hidden = etapa1;
+      modal.setAttribute("aria-labelledby", etapa1 ? "cd-antes-titulo" : "cd-titulo");
+      titulo.textContent = contato ? "Agora, os seus dados." : tituloDecidido;
+      sub.textContent = contato
+        ? "São os dados que a iGreen Energy pede no cadastro de licenciado. Com eles o seu pré-cadastro já fica encaminhado, e a conversa segue no WhatsApp. Nada é cobrado aqui: a licença só é paga se você decidir entrar."
+        : subDecidido;
+      if(etapa1) pintarVer();
+    }
+
     function abrir(e, semFoco){
+      var alvo = e && e.currentTarget && e.currentTarget.getAttribute ? e.currentTarget : null;
+      var c = alvo ? alvo.getAttribute("data-contato") : null;
       focoAnterior = document.activeElement;
+      contato = (c === "flutuante" || c === "condicao") ? c : null;
+      arrumar();
       modal.hidden = false;
       document.body.style.overflow = "hidden";
       modal.scrollTop = 0;
       // aberta sozinha (cadastronaigreen): sem foco no campo, senão o teclado do celular sobe por cima do título
-      if(!semFoco) setTimeout(function(){ try{ (caixaOk.hidden ? f.nome : $("#cd-ok-titulo")).focus(); }catch(x){} }, 40);
-      var de = e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute("data-ev") || "") : "";
+      if(!semFoco) setTimeout(function(){
+        try{ (!caixaOk.hidden ? $("#cd-ok-titulo") : !antes.hidden ? $("#cd-antes-titulo") : f.nome).focus(); }catch(x){}
+      }, 40);
+      var de = alvo ? (alvo.getAttribute("data-ev") || "") : "";
       track("cadastro_direto_abriu", { botao: de });
     }
     abrirCadastroDireto = abrir;
+    // fechou o vídeo aberto pela etapa de antes: a janela volta como estava
+    reabrirContato = function(){
+      arrumar();
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      try{ (ver.hidden ? $("#cd-antes-titulo") : ver).focus(); }catch(x){}
+    };
     function fechar(){
       if(enviando) return;
       modal.hidden = true;
@@ -2382,6 +2492,36 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     }
 
     $$("[data-cadastro-direto]").forEach(function(b){ b.addEventListener("click", abrir); });
+    // botões de WhatsApp da home: abrem esta janela em vez do WhatsApp (no espelho, não)
+    if(!LIC) $$("[data-contato]").forEach(function(b){
+      b.removeAttribute("target");   // não é mais link para fora: nada de aba nova
+      b.addEventListener("click", function(e){ e.preventDefault(); abrir(e); });
+    });
+    ver.addEventListener("click", function(){
+      if(!ABERTURA) return;
+      voltaContato = true;
+      modal.hidden = true;
+      track("video_start", {slot: "v-hero"});
+      track("video_play", {video: "abertura"});
+      abrirVideo(ABERTURA.src, ABERTURA.ar, false, "v-hero");
+    });
+    ciente.addEventListener("change", function(){
+      $("#cd-ciente-box").classList.toggle("marcado", ciente.checked);
+      if(ciente.checked) erro1.classList.remove("on");
+    });
+    seguir.addEventListener("click", function(){
+      if(!ciente.checked){
+        erro1.textContent = "Para seguir, marque que você sabe o valor da licença: R$\u00a01.997 por ano.";
+        erro1.classList.add("on");
+        try{ ciente.focus(); }catch(x){}
+        return;
+      }
+      cienteOk = true;
+      track("cadastro_direto_ciente");
+      arrumar();
+      modal.scrollTop = 0;
+      try{ f.nome.focus(); }catch(x){}
+    });
     $("#cd-x").addEventListener("click", fechar);
     modal.addEventListener("click", function(e){ if(e.target === modal) fechar(); });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) fechar(); });
@@ -2395,6 +2535,10 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       conhecer.hidden = false;
       $("button", conhecer).addEventListener("click", fechar);   // o data-ev do botão já conta o clique
       abrir({ currentTarget: { getAttribute: function(){ return "dominio_cadastronaigreen"; } } }, true);
+    }
+    // ?falar=1: link de "falar" vindo de outra página (a de transição energética); abre a janela de contato
+    else if(!LIC && /[?&]falar=1(&|$)/.test(location.search)){
+      abrir({ currentTarget: { getAttribute: function(k){ return k === "data-contato" ? "flutuante" : "link_falar"; } } }, true);
     }
 
     botao.addEventListener("click", function(){
@@ -2434,20 +2578,23 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         device: origem.device || null
       };
       if(LIC) lead.licenciado = LIC.slug;
+      // quem passou pela etapa de antes leva a confirmação da licença e o que pediu (o aviso
+      // do lead mostra a linha inteira depois de "✅")
+      if(cienteOk) lead.investimento = CIENTE + (contato === "condicao" ? " · quer saber a condição especial"
+        : contato === "flutuante" ? " · pediu para conversar pelo botão do WhatsApp" : "");
 
       function pronto(){
         enviando = false;
         track("cadastro_direto_enviou");
         var principal = QUEM_CHAMA.numeros[0];
-        var msg = "Oi, " + QUEM_CHAMA.curto + "! Sou " + nome + " e acabei de enviar meus dados para o " +
-          "cadastro de licenciado na iGreen Energy, pelo site A Nova Profissão.";
+        var depois = depoisDoCadastro(contato, QUEM_CHAMA.curto, nome);
         caixaOk.innerHTML =
           '<p class="eyebrow" style="margin:0">Recebido</p>' +
           '<h3 id="cd-ok-titulo" tabindex="-1">Pronto, ' + esc(nome.split(" ")[0]) + '. Seus dados chegaram.</h3>' +
-          '<p>Você vai receber uma mensagem no WhatsApp para concluir o seu cadastro na iGreen Energy.</p>' +
+          '<p>' + depois.texto + '</p>' +
           avisoQuemChama("Quem vai te chamar é",
-            '<a class="btn btn--primary btn--block" href="https://wa.me/' + principal + '?text=' + encodeURIComponent(msg) +
-            '" target="_blank" rel="noopener" data-ev="cadastro_direto_whatsapp">Quero chamar primeiro</a>');
+            '<a class="btn btn--primary btn--block" href="https://wa.me/' + principal + '?text=' + encodeURIComponent(depois.msg) +
+            '" target="_blank" rel="noopener" data-ev="cadastro_direto_whatsapp">' + depois.botao + '</a>');
         caixaForm.hidden = true;
         caixaOk.hidden = false;
         modal.scrollTop = 0;
