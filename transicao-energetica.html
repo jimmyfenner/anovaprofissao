@@ -1048,7 +1048,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         num.textContent = String(k + 1);
         un.textContent = k === 0 ? "comissão" : "comissões";
         fio.style.setProperty("--p", k / (total - 1));
-        pulso(num, 1.28);
+        pulso(num, b.classList.contains("rc--grande") ? 1.07 : 1.28); // no quadro grande, mais que isso cobre a palavra ao lado
         if(mais.animate){
           mais.style.left = (no.offsetLeft + no.offsetWidth / 2) + "px";
           mais.style.top = no.offsetTop + "px";
