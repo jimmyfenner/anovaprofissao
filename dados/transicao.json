@@ -1,6 +1,6 @@
 {
   "_leia": "Números da página transicao-energetica.html. Só entram dados de fonte primária oficial (EPE, ANEEL, MME, CCEE, Planalto, ABSOLAR, ABVE), com url e referência. Arredondar só para baixo. Se um dado não for encontrado, manter o anterior. Os campos usados pela página são valor, rotulo, texto, faq, fonte, fonte_curta, ano e referencia; apagar ou renomear um deles trava o build de propósito.",
-  "atualizado_em": "2026-10-19",
+  "atualizado_em": "2026-12-27",
   "itens": {
     "renovaveis_eletrica": {
       "rotulo": "Eletricidade de fontes renováveis",
@@ -14,16 +14,16 @@
     },
     "gd_potencia": {
       "rotulo": "Potência em micro e minigeração distribuída",
-      "valor": "54,2 GW",
+      "valor": "57,0 GW",
       "fonte": "ANEEL · Painel de Geração Distribuída",
-      "referencia": "conexões até 31/08/2026",
+      "referencia": "conexões até 09/12/2026",
       "url": "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/micro-e-minigeracao-distribuida"
     },
     "gd_unidades": {
-      "valor": "9,1 milhões",
-      "texto": "de unidades consumidoras já recebem créditos de geração distribuída (ANEEL, conexões até 31/08/2026).",
+      "valor": "10,3 milhões",
+      "texto": "de unidades consumidoras já recebem créditos de geração distribuída (ANEEL, conexões até 09/12/2026).",
       "fonte": "ANEEL · Painel de Geração Distribuída",
-      "referencia": "conexões até 31/08/2026",
+      "referencia": "conexões até 09/12/2026",
       "url": "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/micro-e-minigeracao-distribuida"
     },
     "lei_gd": {
@@ -63,11 +63,11 @@
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D13097.htm"
     },
     "ve_vendas": {
-      "rotulo": "Veículos leves eletrificados vendidos em 2026 (jan–set)",
-      "valor": "381.609",
+      "rotulo": "Veículos leves eletrificados vendidos em 2026 (jan–nov)",
+      "valor": "492.889",
       "fonte": "ABVE · vendas de veículos eletrificados",
-      "referencia": "jan–set/2026",
-      "url": "https://abve.org.br/eletrificados-leves-ultrapassam-a-marca-de-1-milhao-de-unidades-vendidas-no-brasil/"
+      "referencia": "jan–nov/2026",
+      "url": "https://abve.org.br/producao-nacionalizada-de-eletrificados-ja-chega-a-41-do-total-em-novembro/"
     },
     "ve_pontos": {
       "valor": "29.866",

@@ -1299,13 +1299,24 @@ troca de servidores no Registro.br foi publicada no .br em 19/10/2026 às 17:31.
 
 Conteúdo: a transição em números, os quatro movimentos (fonte, quem gera, quem
 escolhe, o que consome), o cronograma da abertura do mercado, as perguntas do
-consumidor, a **órbita das 5 frentes** (Conexão Green, Conexão Livre, Conexão
-Placas, Licença Mob = ter um eletroposto, Conexão Mob = vender eletropostos e
-conectar motoristas) e 3 cortes do **Carlos Evangelista** (fundador e
+consumidor, quem paga e quem recebe (o mesmo trio da home), a **recarga de carro
+elétrico em destaque**, a **órbita das 5 frentes** (assinatura de energia mais
+barata, Mercado Livre de Energia, venda de energia solar, ter um eletroposto e
+recarga de carro elétrico = vender eletropostos e conectar motoristas) e 3 cortes do **Carlos Evangelista** (fundador e
 ex-presidente da ABGD, licenciado iGreen, sócio da Vértice), usados com
 autorização. Não tem formulário: os botões levam à avaliação da home com
 `utm_source=transicaoenergetica`, e é por essa origem que o lead é atribuído à
 página no painel (`lead_pagina()`, migração `db/12-visitas-transicao.sql`).
+
+Visual e mensagem da home ("faróis") desde 27/12/2026: mesmas fontes, tokens, pílula
+do topo, papéis, quadro de recorrência (`.rc`, CSS e JS copiados da home) e FAQ. Mudou
+um desses na home, mude aqui também. A cena dos faróis é só da home. Valem as regras da
+home: o ganho vem das contas dos clientes, nunca do consumo do licenciado; nomes de
+produto simples, com os oficiais (Conexão Green, Livre, Placas, Mob e Licença Mob) só
+na pergunta própria do FAQ; a venda de energia solar é a única sem quadro de
+recorrência. A imagem de compartilhamento (`media/og/transicao.jpg`) sai de
+`anovaprofissao-remodelagem/og/og-transicao.html`, com números que não envelhecem
+("+10 milhões").
 
 Regras específicas:
 
@@ -1319,7 +1330,11 @@ Regras específicas:
   concorrente (ex.: rede de recarga) não aparece nem como crédito.
 - **Revisão quinzenal automática** (tarefa agendada `revisar-dados-transicao`,
   dias 1 e 16, 9h): pesquisa as fontes, atualiza o JSON quando houver dado
-  oficial mais novo, roda o build, publica e avisa o Jimmy.
+  oficial mais novo, roda o build, publica e avisa o Jimmy. **Nunca chegou a
+  atualizar nada** (visto em 27/12/2026): as 5 execuções pararam no primeiro
+  comando, provavelmente esperando uma permissão. Por isso o FAQ diz só a data da
+  última revisão, sem prometer a quinzena. Os números de 27/12/2026 foram postos à
+  mão: GD no painel Power BI da ANEEL e veículos na nota da ABVE de 04/12/2026.
 - **Datas oficiais da abertura**: 25/11/2027 (industriais e comerciais) e
   25/11/2028 (demais consumidores), Decreto nº 13.097/2026, com base na Lei
   nº 15.269/2025 (conversão da MP 1.304, não da 1.300). No corte 34 o Carlos
@@ -1998,6 +2013,18 @@ pedir ao Claude. /admin > **Licenciados** > **Novo licenciado** (ou Editar).
   "Licenciado desde" e "Qualificação" somem quando vazios.
 - Migração `db/20-licenciados-no-admin.sql` (colunas da ficha, bucket,
   `licenciados_publicos()`, índice único do WhatsApp e a ficha do Mario).
+
+## Cadastrar o lead no iGreen Mob, pelo favorito (27/12/2026)
+
+Botão "Cadastrar no iGreen Mob" no detalhe do lead do /admin (não aparece no lead do espelho
+de licenciado). Abre `igreenmob.com.br/pre-cadastro` no link do Jimmy, em aba nova, e o favorito
+"Cadastrar no Mob", tocado nessa aba, pede o lead por `postMessage` e preenche os campos. O
+favorito é o do querocarregador (`querocarregador.com.br/favorito-mob.js`; instalação em
+`/favorito-mob.html`; detalhes no README de lá). O painel só responde à origem da iGreen Mob e à
+aba que ele abriu (`cadastrarNoMob` no `admin.html`, `tests/favorito-mob.test.mjs`); nada vai no
+endereço. Ele não envia sozinho e deixa a autorização de contato desmarcada: a Política de
+Privacidade daqui cobre o cadastro de licenciado na iGreen Energy, não o da Mob, então o pré-cadastro
+depende do sim da pessoa. Página com "Pré-cadastro feito" vira uma linha nas anotações do lead.
 
 ## Diário de reuniões — anovaprofissao.com.br/reunioes (nov/2026)
 

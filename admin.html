@@ -1547,6 +1547,9 @@ function render(){
       } else { prompt("Copie os dados:", txt); }
     });
   });
+  $$("[data-mob]").forEach(function(b){
+    b.addEventListener("click", function(){ cadastrarNoMob(b.getAttribute("data-mob")); });
+  });
   $$("[data-reenv]").forEach(function(b){
     b.addEventListener("click", function(){
       var rot = b.textContent; b.disabled = true; b.textContent = "Enviando…";
@@ -1627,9 +1630,11 @@ function detalhe(l){
         (l.agenda_meet ? '<a class="btn btn--sm" target="_blank" rel="noopener" href="'+esc(l.agenda_meet)+'">Abrir o Meet</a>' : '')+
         '<button class="btn btn--sm" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(l.whatsapp||"")+')">Copiar telefone</button>'+
         (l.cpf ? '<button class="btn btn--sm" type="button" data-copiacad="'+l.id+'">Copiar dados do cadastro</button>' : '')+
+        (l.licenciado ? '' : '<button class="btn btn--sm" type="button" data-mob="'+l.id+'">Cadastrar no iGreen Mob</button>')+
         '<button class="btn btn--sm" type="button" data-reenv="'+l.id+'">Reenviar aviso</button>'+
         '<button class="btn btn--sm btn--perigo" type="button" data-excluir="'+l.id+'">Excluir</button>'+
       '</div>'+
+      (l.licenciado ? '' : '<p class="apaga-nota">Cadastrar no iGreen Mob abre o pré-cadastro oficial no seu link; na página, toque no favorito para preencher. Primeira vez? <a href="https://querocarregador.com.br/favorito-mob.html" target="_blank" rel="noopener">Instale o favorito</a>.</p>')+
       (l.licenciado ? '<p class="apaga-nota">Enviar mensagem fica desligado: este lead veio do espelho de ' + esc(LICS[l.licenciado] || l.licenciado) + ', e a página disse que quem chama é ele.</p>' : '')+
       '<p class="apaga-nota">'+(l.agenda_evento ? 'Excluir apaga o contato, a reunião na sua agenda e as mensagens enviadas a este número, sem desfazer. Se a reunião ainda não aconteceu, o convidado recebe o cancelamento do Google.' : 'Excluir apaga o contato, as respostas e as mensagens enviadas a este número na hora, sem desfazer.')+'</p>'+
     '</div>'+
@@ -1740,6 +1745,36 @@ function excluirLeadDeVez(id, lead, botao){
     render();
   });
 }
+/* Pré-cadastro no site da iGreen Mob (27/12/2026): abre a página no link do Jimmy e entrega os dados do lead ao
+   favorito (querocarregador.com.br/favorito-mob.js) por postMessage, só para a página da iGreen Mob e só para a aba
+   aberta aqui. Nada vai no endereço. O /admin do querocarregador tem a mesma conversa (src/lib/cadastroMob.ts):
+   mudou uma, muda a outra. */
+var MOB_ORIGEM = "https://igreenmob.com.br";
+var MOB_PAGINA = MOB_ORIGEM + "/pre-cadastro?ref=7d5d9d46-76c7-4815-b452-913a2369a43d";
+var mobAbertas = [];   // {janela, id}
+function cadastrarNoMob(id){
+  var janela = window.open(MOB_PAGINA, "mob-" + id);
+  if(!janela){ alert("O navegador bloqueou a aba nova. Libere os pop-ups deste site e toque de novo."); return; }
+  mobAbertas = mobAbertas.filter(function(a){ return a.janela !== janela; }).concat({janela:janela, id:id});
+}
+window.addEventListener("message", function(e){
+  if(e.origin !== MOB_ORIGEM || !e.data) return;
+  var aba = mobAbertas.find(function(a){ return a.janela === e.source; });
+  var l = aba && leads.find(function(x){ return x.id === aba.id; });
+  if(!l) return;
+  if(e.data.tipo === "mob-pronto"){
+    aba.janela.postMessage({tipo:"mob-lead", lead:{nome:l.nome, cpf:l.cpf, nascimento:l.nascimento, whatsapp:l.whatsapp_e164 || l.whatsapp, email:l.email, interesse:"novo"}}, MOB_ORIGEM);
+  }
+  if(e.data.tipo === "mob-feito"){
+    mobAbertas = mobAbertas.filter(function(a){ return a !== aba; });
+    var campo = $('[data-nota="' + l.id + '"]');
+    var nota = (campo ? campo.value : l.anotacoes) || "";
+    var linha = "Pré-cadastro iGreen Mob feito em " + new Date().toLocaleDateString("pt-BR");
+    if(nota.indexOf(linha) < 0) nota = (nota.trim() ? nota.trim() + "\n" : "") + linha;
+    if(campo) campo.value = nota;
+    salvarNota(l.id, nota);
+  }
+});
 function salvarNota(id, texto){
   var l = leads.find(function(x){return x.id===id}); if(!l || l.anotacoes===texto) return;
   l.anotacoes = texto;
