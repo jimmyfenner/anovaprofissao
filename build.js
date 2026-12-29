@@ -20,7 +20,7 @@ const SITE = {
 
 /* Data de revisão dos textos jurídicos. É fixa de propósito: ela diz quando o
    texto mudou, não quando o site foi publicado. Atualize ao alterar legal/*. */
-const ATUALIZADO = '21 de dezembro de 2026';
+const ATUALIZADO = '28 de dezembro de 2026';
 /* Idem para as páginas do Publicador (publicador/*). */
 const ATUALIZADO_PUBLICADOR = '25 de outubro de 2026';
 
@@ -294,6 +294,47 @@ function colarCadastro(body, arquivo) {
 
 const home = separaCabeca(fs.readFileSync(path.join(__dirname, 'home.html'), 'utf8'));
 home.body = colarCadastro(home.body, 'home.html');
+
+const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ---------------- Vídeos do canal na home (28/12/2026) ----------------
+   dados/videos.json: vídeos do YouTube escolhidos para quem pensa em ser licenciado, o mais
+   novo em cima. A página mostra os 5 primeiros já no ar. "desde" (ISO com fuso) segura o vídeo
+   programado no YouTube: ele vai no HTML escondido e o script da página o solta na hora. Quem
+   sai da vista continua no arquivo, porque o /admin usa os títulos daqui. Capas em
+   media/canal/<chave>.webp (960 px) e <chave>-m.webp (352 px). Vídeo novo:
+   studio/tools/video_no_site.py. */
+const CANAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados', 'videos.json'), 'utf8'));
+const CANAL_MAX = 5;
+const CANAL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function listaDoCanal(videos, agora = Date.now()) {
+  const chaves = new Set();
+  let noAr = 0;
+  const itens = [];
+  for (const v of videos) {
+    const erro = !/^[a-z0-9_]{2,28}$/.test(v.chave || '') || chaves.has(v.chave) ? 'chave inválida ou repetida'
+      : !/^[\w-]{11}$/.test(v.youtubeId || '') ? 'youtubeId inválido'
+      : !v.titulo || !v.resumo || !/^(\d+:)?\d{1,2}:\d{2}$/.test(v.duracao || '') || !/^\d{4}-\d{2}-\d{2}$/.test(v.publicado || '') ? 'falta título, resumo, duração ou data'
+      : v.desde && isNaN(Date.parse(v.desde)) ? 'data "desde" inválida'
+      : ['', '-m'].some(s => !fs.existsSync(path.join(__dirname, 'media', 'canal', `${v.chave}${s}.webp`))) ? 'falta a capa em media/canal/' : '';
+    if (erro) { console.error(`ERRO em dados/videos.json (${v.chave || v.youtubeId}): ${erro}`); process.exit(1); }
+    chaves.add(v.chave);
+    if (noAr >= CANAL_MAX) continue;
+    const futuro = !!v.desde && Date.parse(v.desde) > agora;
+    const destaque = !futuro && !noAr;
+    if (!futuro) noAr++;
+    const mes = `${CANAL_MESES[+v.publicado.slice(5, 7) - 1]} de ${v.publicado.slice(0, 4)}`;
+    itens.push(`<li class="canal__item${destaque ? ' canal__item--dest' : ''}" data-chave="${v.chave}" data-yt="${v.youtubeId}"${v.desde ? ` data-desde="${escHtml(v.desde)}"` : ''}${futuro ? ' hidden' : ''}>
+        <button class="canal__btn" type="button" aria-label="Assistir: ${escHtml(v.titulo)}">
+          <span class="canal__capa"><img src="/media/canal/${v.chave}-m.webp" srcset="/media/canal/${v.chave}-m.webp 352w, /media/canal/${v.chave}.webp 960w" sizes="${destaque || futuro ? '(min-width:960px) 640px, 92vw' : '176px'}" alt="" width="960" height="540" loading="lazy" decoding="async"><span class="canal__play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span></span>
+          <span class="canal__txt"><span class="canal__t">${escHtml(v.titulo)}</span><span class="canal__r">${escHtml(v.resumo)}</span><span class="canal__m">${v.duracao} · ${mes}</span></span>
+        </button>
+      </li>`);
+  }
+  return itens.join('\n      ');
+}
+if (!home.body.includes('<!--canal:lista-->')) { console.error('ERRO: marcador <!--canal:lista--> não encontrado na home.html'); process.exit(1); }
+home.body = home.body.replace('<!--canal:lista-->', () => '\n      ' + listaDoCanal(CANAL) + '\n    ');
 mkdir(out('home'));
 fs.writeFileSync(out('home', 'index.html'), documento({
   body: home.body, links: home.links, fontes: FONTES_HOME,
@@ -339,6 +380,9 @@ for (const c of COLAGENS) {
   }
   admin.body = admin.body.replace(c.marca, () => js);
 }
+// títulos dos vídeos do canal, para a tabela "À parte" de Resultados
+if (admin.body.split('/*@@CANAL@@*/[]').length !== 2) { console.error('ERRO: admin.html precisa ter /*@@CANAL@@*/[] uma vez só'); process.exit(1); }
+admin.body = admin.body.replace('/*@@CANAL@@*/[]', () => JSON.stringify(CANAL.map(v => [v.chave, v.titulo])).replace(/</g, '\\u003c'));
 fs.writeFileSync(out('admin', 'index.html'), documento({
   body: admin.body, links: admin.links,
   title: 'Painel de Leads | ' + SITE.nome,
@@ -503,7 +547,6 @@ fs.writeFileSync(out('grupos', 'index.html'), documento({
 const TE = 'https://transicaoenergetica.com.br';
 const teDados = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados', 'transicao.json'), 'utf8'));
 const dataBR = iso => iso.split('-').reverse().join('/');
-const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function renderTransicao(src) {
   const itens = teDados.itens;
   const fontes = [];
@@ -709,6 +752,9 @@ function homeDoLicenciado(src, lic) {
   h = trocaBloco(h, 'cidade', `${esc(lic.cidade)}, ${esc(lic.uf)}`);
   // agenda é a do Jimmy: no espelho, os botões de agendar somem (o do resultado do quiz já some pelo LIC)
   h = trocaBloco(h, 'agenda', '');
+  // os vídeos do canal chamam para os links do Jimmy: a seção e o atalho do rodapé somem no espelho
+  h = trocaBloco(h, 'canal', '');
+  h = trocaBloco(h, 'canal-rodape', '');
   h = trocaExato(h, '"Jimmy, isso é pirâmide?"', `"${nc}, isso é pirâmide?"`);
   h = trocaExato(h, '<span>Falar com Jimmy</span>', `<span>Falar com ${nc}</span>`);
   h = h.replace(/vídeo do Jimmy/g, `vídeo do ${nc}`);

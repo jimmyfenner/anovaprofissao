@@ -964,6 +964,30 @@ o link `eco_integradores` leva ao querovendercarregador.com.br.
 Aparece também: quadro 03 da abertura, lista do fechamento, opção do quiz
 (`solucao`) e FAQ.
 
+## Vídeos do canal na home (28/12/2026)
+
+Pedido do Jimmy: "embeddar os últimos vídeos relevantes do meu canal", aqui com os
+"focados em licenciamento". Seção `#videos`, entre os depoimentos e as perguntas.
+
+- **Lista escolhida, em `dados/videos.json`**, montada no build (`listaDoCanal`): a home
+  mostra os cinco primeiros já no ar, um grande e quatro em linhas. Capas em
+  `media/canal/<chave>.webp` (960 px) e `<chave>-m.webp` (352 px). Vídeo novo entra em
+  cima com `studio/tools/video_no_site.py anovaprofissao …`; `desde` segura o vídeo
+  programado no YouTube (vai escondido no HTML e o script solta na hora). Não apagar os
+  antigos: o /admin usa os títulos.
+- **O que não entra:** valor de ganho no título, no resumo ou na capa (a capa de
+  `vendareal` teve a caixa da comissão retirada), treinamento interno com conversa de
+  bastidor, concorrente, CredMiner/LQX e cripto. A "Apresentação completa" (56 min) já
+  tem lugar próprio na seção `#apresentacao`.
+- **Toca no `#vmodal`** da página. Depois de um minuto assistido aparece "Ver quanto
+  custa a licença". A contagem conversa com o player por mensagens, sem baixar código do
+  youtube.com, para o modo sem cookies da Política continuar valendo.
+- **Medição:** `canal_play_<chave>`, `canal_viu_<chave>` (metade) e `canal_ver_licenca`,
+  em /admin › Resultados › À parte. Os títulos entram no painel pelo marcador
+  `/*@@CANAL@@*/[]`.
+- **Espelhos dos licenciados:** a seção e o atalho do rodapé saem (`lic:canal` e
+  `lic:canal-rodape`), porque os vídeos chamam para os links do Jimmy.
+
 ## Página de integradores — querovendercarregador.com.br (out/2026)
 
 Fonte `integradores.html` (mesmo formato da home: só o corpo, `<title>` e

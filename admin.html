@@ -1242,6 +1242,12 @@ var A_PARTE = {
   integradores: [["cadastro_direto_abriu","Abriram o cadastro direto"],["animacao_play","Deram play na animação da iGreen (cadastro)"],["animacao_90","Assistiram 90% da animação da iGreen"],["cadastro_direto_ciente","Confirmaram o valor da licença no cadastro"],["cadastro_direto_enviou","Enviaram os dados do cadastro"],["cadastro_direto_whatsapp","Chamaram você depois do cadastro"],["whatsapp_click","Clicaram no WhatsApp"],["momento_somar","Cartão: somar ao que já vende"],["momento_vendas","Cartão: as vendas caíram"],["momento_mudar","Cartão: mudar de ramo"],["video_fundador_abgd","Viram o corte do Carlos"]],
   transicao: [["whatsapp_click","Clicaram no WhatsApp"],["orbita_integradores","Foram para integradores"],["orbita_querocarregador","Foram para o QueroCarregador"]]
 };
+// Vídeos do canal na home (28/12/2026): o build.js cola aqui a lista de dados/videos.json
+var CANAL_VIDEOS = /*@@CANAL@@*/[];
+CANAL_VIDEOS.forEach(function(v){
+  A_PARTE.home.push(["canal_play_" + v[0], "Vídeo do canal: deram play em “" + v[1] + "”"], ["canal_viu_" + v[0], "Vídeo do canal: viram metade de “" + v[1] + "”"]);
+});
+A_PARTE.home.push(["canal_ver_licenca", "Vídeo do canal: foram ver o valor da licença"]);
 // no espelho do licenciado o botão verde do valor só chama para conversar (não fala em condição)
 A_PARTE.licenciados = A_PARTE.home.map(function(e){ return e[0] === "condicao_click" ? [e[0], "Clicaram no WhatsApp do valor da licença"] : e; });
 

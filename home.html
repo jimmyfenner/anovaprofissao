@@ -397,6 +397,40 @@ p{margin:0}
 @keyframes pulsoPlay{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.vslot--cine.vslot--pronto .vslot__btn::after{animation:none;opacity:.5}}
 
+/* ---------- vídeos do canal (28/12/2026): um grande e os outros em linhas ---------- */
+.canal{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.canal__item[hidden]{display:none}
+.canal__btn{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;border-radius:18px;padding:.6rem;
+  display:grid;grid-template-columns:7.6rem minmax(0,1fr);gap:.95rem;align-items:center;
+  background:var(--vidro);box-shadow:var(--vidro-borda);transition:box-shadow .3s}
+.canal__btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(190,216,255,.45)}
+.canal__capa{position:relative;display:block;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#0B0D10}
+.canal__capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-suave)}
+.canal__btn:hover .canal__capa img{transform:scale(1.04)}
+.canal__capa::after{content:"";position:absolute;inset:0;background:rgba(5,6,7,.22)}
+.canal__play{position:absolute;z-index:1;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#fff,#DCE7F5);color:#06090C;box-shadow:0 6px 24px -6px rgba(170,205,255,.9)}
+.canal__play svg{width:13px;height:13px;margin-left:1px}
+.canal__txt{display:block;min-width:0}
+.canal__t{display:block;font-weight:600;font-size:.98rem;line-height:1.3;color:var(--text)}
+.canal__r{display:none}
+.canal__m{display:block;margin-top:.3rem;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.canal__item--dest .canal__btn{grid-template-columns:minmax(0,1fr);gap:0;padding:.5rem .5rem 1.15rem}
+.canal__item--dest .canal__capa{border-radius:13px}
+.canal__item--dest .canal__play{width:64px;height:64px;margin:-32px 0 0 -32px;box-shadow:0 0 0 8px rgba(255,255,255,.13),0 14px 46px -6px rgba(170,205,255,.9)}
+.canal__item--dest .canal__play svg{width:20px;height:20px;margin-left:2px}
+.canal__item--dest .canal__txt{padding:1.1rem .75rem 0}
+.canal__item--dest .canal__t{font-family:var(--display);font-size:clamp(1.18rem,2.2vw,1.5rem);line-height:1.2}
+.canal__item--dest .canal__r{display:block;margin-top:.5rem;color:var(--muted);font-size:.96rem;line-height:1.5}
+.canal__item--dest .canal__m{margin-top:.65rem}
+.canal__pe{display:flex;flex-direction:column;gap:1.2rem;align-items:flex-start;margin-top:1.6rem}
+@media(min-width:960px){
+  /* o grande ocupa a coluna da esquerda inteira; as linhas repartem a da direita */
+  .canal{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8rem 1.6rem;align-items:start}
+  .canal__item--dest{grid-column:1;grid-row:1/span 4}
+  .canal__item:not(.canal__item--dest){grid-column:2}
+}
+
 /* ---------- apresentação: completa + resumo ---------- */
 .apres-grid{display:grid;gap:1.8rem;margin-top:2.4rem;align-items:start}
 /* width:100% porque, numa coluna flex, o margin-inline:auto do vertical encolheria o cartão a zero */
@@ -1597,6 +1631,26 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   </div>
 </section>
 
+<!-- VÍDEOS DO CANAL (28/12/2026, pedido do Jimmy): para quem está fuçando. A lista vem de
+     dados/videos.json (build.js, listaDoCanal). No espelho de um licenciado a seção sai inteira:
+     os vídeos chamam para os links do Jimmy. -->
+<!--lic:canal--><section id="videos">
+  <div class="wrap">
+    <div class="head reveal" style="max-width:700px">
+      <p class="eyebrow">Vídeos do canal</p>
+      <h2>Quer se aprofundar antes de decidir?</h2>
+      <p class="lede">Separei os vídeos que mostram a licença e o trabalho por dentro. Escolha um e assista aqui mesmo.</p>
+    </div>
+    <ul class="canal reveal" id="canal"><!--canal:lista--></ul>
+    <div class="canal__pe reveal">
+      <a class="btn btn--ghost" href="https://youtube.com/@jimmyfenner" target="_blank" rel="noopener" data-ev="youtube_canal">Ver o canal no YouTube</a>
+      <p class="faq-note" style="margin:0">Cada vídeo é da data em que saiu. Valores, campanhas e exemplos de ganho citados neles são casos individuais e podem ter mudado: não são média, projeção nem promessa de resultado.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule"><!--/lic:canal-->
+
 <!-- FAQ -->
 <section id="perguntas">
   <div class="wrap">
@@ -1675,6 +1729,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
           <a href="#piramide">Isso é pirâmide?</a>
           <a href="#licenca">O valor da licença</a>
           <a href="#nao-indicada">Para quem não é indicada</a>
+          <!--lic:canal-rodape--><a href="#videos">Vídeos do canal</a><!--/lic:canal-rodape-->
           <a href="#perguntas">Perguntas frequentes</a>
         </div>
       </div>
@@ -1935,7 +1990,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
 
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_ciente:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_click:1, video_start:1, video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_ver_licenca:1, condicao_click:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
+  var ETAPAS_FUNIL = {quiz_start:1, quiz_step:1, quiz_complete:1, quiz_complete_sem_investimento:1, cadastro_direto_abriu:1, cadastro_direto_ciente:1, cadastro_direto_enviou:1, cadastro_direto_whatsapp:1, cadastro_click:1, video_start:1, video_play:1, video_25:1, video_50:1, video_75:1, video_90:1, video_fim:1, video_ver_licenca:1, condicao_click:1, canal_ver_licenca:1, whatsapp_click:1, agendar_click:1, agendar_click_final:1, agendar_click_quiz:1};
   function marcarFunil(evento){
     try{
       if(/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -2194,6 +2249,46 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       });
       medirAbertura(document.getElementById("vplayer"), function(){ caixa.classList.add("ativo"); });
     }
+    // vídeo do canal: conta quem viu metade e, depois de um minuto, oferece o caminho até o valor
+    if(slot && slot.indexOf("canal:") === 0){
+      caixa.innerHTML = '<button type="button" data-ev="canal_ver_licenca">Ver quanto custa a licença</button>';
+      caixa.firstChild.addEventListener("click", function(){
+        fecharVideo();
+        var alvo = document.getElementById("licenca");
+        if(alvo) alvo.scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+      });
+      medirCanal(document.getElementById("vplayer"), slot.slice(6), function(){ caixa.classList.add("ativo"); });
+    }
+  }
+  /* Segundos que tocaram de verdade: pular para a frente não conta, e fechar o player encerra a
+     conta. A conversa é direta com o player do youtube-nocookie.com, por mensagens, sem baixar o
+     código do youtube.com: assim o modo sem cookies, prometido na Política, continua valendo. Se o
+     YouTube mudar esse formato, o vídeo toca igual e só a contagem para. */
+  function medirCanal(iframe, chave, umMinuto){
+    var SITE = "https://www.youtube-nocookie.com", visto = {}, quantos = 0, dur = 0, ouviu = false, metade = false;
+    function chamar(){
+      if(!iframe.isConnected || ouviu) return clearInterval(t);
+      try{ iframe.contentWindow.postMessage(JSON.stringify({event: "listening", id: "vplayer", channel: "widget"}), SITE); }catch(e){}
+    }
+    var t = setInterval(chamar, 400);
+    window.addEventListener("message", function ouvir(e){
+      if(!iframe.isConnected) return window.removeEventListener("message", ouvir);
+      if(e.origin !== SITE || e.source !== iframe.contentWindow) return;
+      var info;
+      try{ info = JSON.parse(e.data).info; }catch(x){ return; }
+      ouviu = true;
+      if(!info) return;
+      if(info.duration) dur = info.duration;
+      if(typeof info.currentTime !== "number" || info.currentTime <= 0) return;
+      var s = Math.floor(info.currentTime);
+      if(!visto[s]){ visto[s] = 1; quantos++; }
+      if(quantos >= 60) umMinuto();
+      if(!metade && dur > 0 && quantos >= Math.floor(dur / 2)){
+        metade = true;
+        track("canal_metade", {video: chave});
+        marcarFunil("canal_viu_" + chave);
+      }
+    });
   }
   function fecharVideo(){
     var m = document.getElementById("vmodal");
@@ -2279,6 +2374,29 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         }).catch(function(){});
     }
   }
+
+  /* ---- vídeos do canal (28/12/2026) ----
+     A lista já vem pronta do build. Aqui: abrir no player da página, soltar o vídeo programado
+     quando chega a hora dele e contar quem deu play e quem viu metade. */
+  (function(){
+    var itens = $$("#canal .canal__item");
+    if(!itens.length) return;
+    var noAr = 0;
+    itens.forEach(function(li){
+      var desde = li.getAttribute("data-desde");
+      var ok = (!desde || Date.parse(desde) <= Date.now()) && noAr < 5;
+      li.hidden = !ok;
+      li.classList.toggle("canal__item--dest", ok && !noAr);
+      if(ok) noAr++;
+      li.querySelector("button").addEventListener("click", function(){
+        var chave = li.getAttribute("data-chave");
+        track("video_start", {slot: "canal"});
+        track("canal_play", {video: chave});
+        marcarFunil("canal_play_" + chave);
+        abrirVideo(embutir("https://youtu.be/" + li.getAttribute("data-yt")).src + "&enablejsapi=1", RAZAO["16:9"], false, "canal:" + chave);
+      });
+    });
+  })();
 
   var DEPO_MODO = "fixo", DEPO_QTD = 3;
 
