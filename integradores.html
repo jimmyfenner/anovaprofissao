@@ -329,6 +329,25 @@ a.card{color:inherit;text-decoration:none}
 .prova a:hover{border-bottom-color:var(--credit-hi)}
 .prova strong{color:var(--text);font-weight:600}
 .prova .note{padding-top:1rem;border-top:1px solid var(--line-soft)}
+/* nota da Vibra na S&P: a lista vem de dados/notas-sp.json pelo build */
+.sp{margin-top:1.25rem}
+.sp__n{white-space:nowrap}
+.sp__topo{display:grid;gap:1.1rem}
+.sp__selo{margin:0;display:flex;align-items:baseline;gap:.9rem}
+.sp__selo strong{font-family:var(--display);font-weight:800;font-size:clamp(3.1rem,14vw,4.3rem);line-height:.9;letter-spacing:-.02em;color:var(--credit-hi)}
+.sp__selo small{font-size:.86rem;color:var(--muted);line-height:1.35}
+.sp h3{font-size:1.25rem;line-height:1.22;margin-bottom:.55rem;color:var(--text)}
+.sp__sub{margin:0;color:var(--text);font-weight:500}
+.sp__lista{margin:0;border-top:1px solid var(--line-soft)}
+.sp__linha{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;padding:.8rem 0 .8rem 4.4rem;position:relative;border-bottom:1px solid var(--line-soft)}
+.sp__linha dt{position:absolute;left:0;top:1rem;font-family:var(--display);font-weight:800;font-size:1.02rem;color:var(--credit-hi);white-space:nowrap}
+.sp__linha dd{margin:0;font-size:.9rem;color:var(--text);padding:.36em .85em;border-radius:999px;background:var(--vidro);box-shadow:var(--vidro-borda)}
+.sp__linha .sp__vibra{background:var(--credit);color:#04150C;font-weight:600;box-shadow:none}
+.prova.sp .note{border-top:0;padding-top:0}
+@media(min-width:680px){
+  .sp__topo{grid-template-columns:auto 1fr;gap:1.9rem;align-items:center}
+  .sp__selo{flex-direction:column;align-items:flex-start;gap:.65rem}
+}
 
 /* ---------- formulário ---------- */
 .form-wrap{display:grid;gap:clamp(2rem,5vw,3.6rem)}
@@ -921,6 +940,20 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(48px,7vw,7
         <li>Em janeiro de 2025, a <strong>Vibra Energia</strong> concluiu a aquisição integral da Comerc. <a href="https://ri.vibraenergia.com.br" target="_blank" rel="noopener" data-ev="prova_vibra">Ver as informações públicas da Vibra</a></li>
       </ol>
       <p class="note">Nenhum documento prova que uma oportunidade é boa para você — essa avaliação continua sendo sua. Mas a estrutura é verificável e não depende da palavra de quem está te convidando.</p>
+    </div>
+    <div class="prova sp reveal" id="nota-vibra">
+      <div class="sp__topo">
+        <p class="sp__selo"><strong><!--sp:nota--></strong><small>Vibra Energia na S&amp;P</small></p>
+        <div>
+          <h3>A Vibra tem nota de boa pagadora na S&amp;P, acima da nota do Brasil.</h3>
+          <p>A S&amp;P Global Ratings avalia se uma empresa consegue honrar os próprios compromissos. A nota da Vibra é <!--sp:nota-->, dentro da faixa BBB, com perspectiva <!--sp:perspectiva-->. A nota do Brasil é <!--sp:brasil-->.</p>
+        </div>
+      </div>
+      <p class="sp__sub">Das <!--sp:avaliadas--> empresas e bancos do Brasil que estão na lista da S&amp;P, só <!--sp:total--> têm essa nota ou uma maior:</p>
+      <dl class="sp__lista">
+          <!--sp:lista-->
+      </dl>
+      <p class="note">Fonte: S&amp;P Global Ratings, notas em escala global da América Latina, lista de <!--sp:data-->. As notas podem mudar. Esta é da Vibra, não da iGreen Energy nem do eletroposto.</p>
     </div>
   </div>
 </section>

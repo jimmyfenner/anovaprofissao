@@ -20,7 +20,7 @@ const SITE = {
 
 /* Data de revisão dos textos jurídicos. É fixa de propósito: ela diz quando o
    texto mudou, não quando o site foi publicado. Atualize ao alterar legal/*. */
-const ATUALIZADO = '28 de dezembro de 2026';
+const ATUALIZADO = '29 de dezembro de 2026';
 /* Idem para as páginas do Publicador (publicador/*). */
 const ATUALIZADO_PUBLICADOR = '25 de outubro de 2026';
 
@@ -335,6 +335,34 @@ function listaDoCanal(videos, agora = Date.now()) {
 }
 if (!home.body.includes('<!--canal:lista-->')) { console.error('ERRO: marcador <!--canal:lista--> não encontrado na home.html'); process.exit(1); }
 home.body = home.body.replace('<!--canal:lista-->', () => '\n      ' + listaDoCanal(CANAL) + '\n    ');
+/* ---------------- A nota da Vibra na S&P (29/12/2026) ----------------
+   dados/notas-sp.json: as empresas brasileiras com BBB- ou mais na lista pública da S&P Global
+   Ratings (escala global). Preenche os marcadores <!--sp:...--> da home (#piramide, vale também
+   para os espelhos) e da página de integradores (#quem). A nota sai sempre como a S&P publica:
+   a da Vibra é BBB-, com o sinal de menos. Lista nova da S&P: trocar o JSON inteiro, com a data. */
+const NOTAS_SP = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados', 'notas-sp.json'), 'utf8'));
+const DEGRAUS_SP = ['AAA', 'AA+', 'AA', 'AA-', 'A+', 'A', 'A-', 'BBB+', 'BBB', 'BBB-'];
+function colarNotaSP(html, arquivo) {
+  const { empresas, data, avaliadas, brasil, perspectivaVibra } = NOTAS_SP;
+  const vibra = empresas.find(e => e.nome === 'Vibra Energia');
+  const erro = !vibra ? 'falta a Vibra Energia'
+    : empresas.some(e => !e.nome || !DEGRAUS_SP.includes(e.nota)) ? 'empresa sem nome ou com nota abaixo de BBB-'
+    : !/^\d{4}-\d{2}-\d{2}$/.test(data || '') || !(avaliadas > empresas.length) || !brasil || !perspectivaVibra ? 'falta data, total de avaliadas, nota do Brasil ou perspectiva' : '';
+  if (erro) { console.error('ERRO em dados/notas-sp.json: ' + erro); process.exit(1); }
+  const nota = n => `<span class="sp__n">${n}</span>`;
+  const lista = DEGRAUS_SP.filter(d => empresas.some(e => e.nota === d)).map(d => `<div class="sp__linha"><dt>${d}</dt>${
+    empresas.filter(e => e.nota === d).map(e => `<dd${e === vibra ? ' class="sp__vibra"' : ''}>${escHtml(e.nome)}</dd>`).join('')}</div>`).join('\n          ');
+  const valores = {
+    lista, nota: nota(vibra.nota), perspectiva: perspectivaVibra, brasil: nota(brasil),
+    avaliadas: String(avaliadas), total: String(empresas.length), data: data.split('-').reverse().join('/'),
+  };
+  const usados = new Set();
+  const pronto = html.replace(/<!--sp:(\w+)-->/g, (m, k) => { usados.add(k); return valores[k] ?? m; });
+  const falta = Object.keys(valores).filter(k => !usados.has(k));
+  if (falta.length || pronto.includes('<!--sp:')) { console.error(`ERRO: marcadores <!--sp:...--> de ${arquivo} não batem com o build (faltou: ${falta.join(', ') || 'nenhum'})`); process.exit(1); }
+  return pronto;
+}
+home.body = colarNotaSP(home.body, 'home.html');
 mkdir(out('home'));
 fs.writeFileSync(out('home', 'index.html'), documento({
   body: home.body, links: home.links, fontes: FONTES_HOME,
@@ -424,6 +452,7 @@ function videoInteg(html) {
 }
 const integ = separaCabeca(fs.readFileSync(path.join(__dirname, 'integradores.html'), 'utf8'));
 integ.body = colarLicenciado(colarCadastro(integ.body, 'integradores.html'), 'integradores.html');
+integ.body = colarNotaSP(integ.body, 'integradores.html');
 mkdir(out('integradores'));
 fs.writeFileSync(out('integradores', 'index.html'), documento({
   body: integ.body, links: integ.links,

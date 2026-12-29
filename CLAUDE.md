@@ -988,6 +988,27 @@ Pedido do Jimmy: "embeddar os últimos vídeos relevantes do meu canal", aqui co
 - **Espelhos dos licenciados:** a seção e o atalho do rodapé saem (`lic:canal` e
   `lic:canal-rodape`), porque os vídeos chamam para os links do Jimmy.
 
+## A nota da Vibra na S&P (29/12/2026)
+
+Pedido do Jimmy: nos três sites (anovaprofissao, querovendercarregador e querocarregador) tem que
+constar a nota da Vibra na S&P e a lista das empresas brasileiras com a mesma nota ou maior.
+
+- **Fonte:** PDF que ele mandou, "S&P Global Ratings Latin America Global Scale Ratings List", de
+  27/12/2026. No trecho do Brasil há 58 empresas e 20 instituições financeiras (78); 11 têm BBB- ou mais.
+- **A nota da Vibra é BBB-, com o sinal de menos.** Ele falou "BBB"; o site mostra BBB- e diz "dentro da
+  faixa BBB". Não escrever só "BBB" como se fosse a nota: a S&P separa BBB de BBB-.
+- **Onde aparece:** `#nota-vibra`, logo depois da caixa que mostra a Comerc e a Vibra, em `#piramide` da
+  home (e nos espelhos) e em `#quem` da página de integradores.
+- **Como atualizar:** `dados/notas-sp.json` (lista inteira e data). O build (`colarNotaSP`) preenche os
+  marcadores `<!--sp:...-->` das duas páginas e para se faltar algo. Testes em `tests/notas-sp.test.mjs`.
+  O querocarregador tem a mesma lista em `src/data/notasSP.ts`: mudar nos dois.
+- **A nota é da Vibra**, não da iGreen Energy, e o texto embaixo da lista diz isso. Não tirar.
+- **Página de integradores:** o bloco foi escrito sem investimento, crédito, juros, dívida, ações e B3,
+  por causa do Google Ads (ver "Termos com cara de serviço financeiro"). Mesmo assim, nota de agência
+  tem cara de serviço financeiro: se um anúncio voltar a ser limitado por isso, este é o primeiro
+  bloco a olhar.
+- O Aviso Legal cita a nota em "Informações de terceiros".
+
 ## Página de integradores — querovendercarregador.com.br (out/2026)
 
 Fonte `integradores.html` (mesmo formato da home: só o corpo, `<title>` e

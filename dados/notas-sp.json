@@ -1,0 +1,20 @@
+{
+  "fonte": "S&P Global Ratings Latin America Global Scale Ratings List",
+  "data": "2026-12-27",
+  "avaliadas": 78,
+  "brasil": "BB",
+  "perspectivaVibra": "estável",
+  "empresas": [
+    { "nome": "Ambev", "nota": "BBB+" },
+    { "nome": "Embraer", "nota": "BBB" },
+    { "nome": "Gerdau", "nota": "BBB" },
+    { "nome": "Vale", "nota": "BBB" },
+    { "nome": "Votorantim", "nota": "BBB" },
+    { "nome": "Votorantim Cimentos", "nota": "BBB" },
+    { "nome": "Vibra Energia", "nota": "BBB-" },
+    { "nome": "Localiza", "nota": "BBB-" },
+    { "nome": "São Martinho", "nota": "BBB-" },
+    { "nome": "Suzano", "nota": "BBB-" },
+    { "nome": "Ultrapar", "nota": "BBB-" }
+  ]
+}

@@ -533,6 +533,27 @@ p{margin:0}
 .prova a{color:var(--luz-2);text-decoration:none;border-bottom:1px solid rgba(190,216,255,.4)}
 .prova a:hover{border-bottom-color:var(--luz-2)}
 .prova__nota{font-size:.82rem;color:var(--muted-dim);margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line-soft);line-height:1.55}
+/* nota da Vibra na S&P: a lista vem de dados/notas-sp.json pelo build */
+.sp{margin-top:1.25rem}
+.sp__n{white-space:nowrap}
+.sp__topo{display:grid;gap:1.2rem}
+.sp__selo{margin:0;display:flex;align-items:baseline;gap:.9rem}
+.sp__selo strong{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:clamp(3rem,13vw,4.1rem);line-height:.9;letter-spacing:-.02em;color:var(--luz);text-shadow:0 0 34px var(--luz-halo)}
+.sp__selo small{font-size:.82rem;color:var(--muted);line-height:1.35}
+.sp h3{font-size:1.22rem;line-height:1.2;margin-bottom:.6rem}
+.sp__topo div p{font-size:.93rem;color:var(--muted);line-height:1.6}
+.sp__sub{margin-top:1.4rem}
+.prova.sp>.sp__sub{color:var(--text);font-weight:500}
+.sp__lista{margin:.9rem 0 0;border-top:1px solid var(--line-soft)}
+.sp__linha{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;padding:.8rem 0 .8rem 4.4rem;position:relative;border-bottom:1px solid var(--line-soft)}
+.sp__linha dt{position:absolute;left:0;top:1.02rem;font-family:var(--display);font-weight:700;font-size:1rem;color:var(--luz-2);white-space:nowrap}
+.sp__linha dd{margin:0;font-size:.88rem;color:var(--text);padding:.36em .85em;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}
+.sp__linha .sp__vibra{background:linear-gradient(180deg,#fff,#DCE7F5);color:#06090C;font-weight:600;box-shadow:0 8px 26px -10px var(--luz-halo)}
+.sp .prova__nota{border-top:0;padding-top:0;margin-top:1.1rem}
+@media(min-width:680px){
+  .sp__topo{grid-template-columns:auto 1fr;gap:1.9rem;align-items:center}
+  .sp__selo{flex-direction:column;align-items:flex-start;gap:.65rem}
+}
 
 /* ---------- quem paga, o que você faz, quem recebe (19/12/2026) ----------
    A comissão vem das contas dos clientes, e dos clientes da equipe comercial; nunca
@@ -1369,6 +1390,21 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
         <li>Em janeiro de 2025, a <strong style="color:var(--text);font-weight:600">Vibra Energia</strong> concluiu a aquisição integral da Comerc. A Vibra é empresa de capital aberto, listada na B3 sob o código VBBR3, auditada e com obrigação de prestar contas ao mercado. <a href="https://ri.vibraenergia.com.br" target="_blank" rel="noopener" data-ev="prova_vibra">Ver relações com investidores da Vibra</a></li>
       </ol>
       <p class="prova__nota">Nenhum documento prova que uma oportunidade é boa para você — isso continua sendo a sua avaliação. Mas vale saber que a estrutura por trás dela é verificável, e não depende da palavra de quem está te convidando.</p>
+    </div>
+
+    <div class="prova sp reveal" id="nota-vibra">
+      <div class="sp__topo">
+        <p class="sp__selo"><strong><!--sp:nota--></strong><small>Vibra Energia na S&amp;P</small></p>
+        <div>
+          <h3>A Vibra tem grau de investimento na S&amp;P.</h3>
+          <p>A S&amp;P Global Ratings avalia se uma empresa consegue pagar as próprias dívidas. A nota da Vibra é <!--sp:nota-->, dentro da faixa BBB, com perspectiva <!--sp:perspectiva-->. É o que o mercado chama de grau de investimento, ou selo de bom pagador, e fica acima da nota do próprio Brasil, que é <!--sp:brasil-->.</p>
+        </div>
+      </div>
+      <p class="sp__sub">Das <!--sp:avaliadas--> empresas e bancos do Brasil que estão na lista da S&amp;P, só <!--sp:total--> têm essa nota ou uma maior:</p>
+      <dl class="sp__lista">
+          <!--sp:lista-->
+      </dl>
+      <p class="prova__nota">Fonte: S&amp;P Global Ratings, notas em escala global da América Latina, lista de <!--sp:data-->. As notas podem mudar. Esta é da Vibra, não da iGreen Energy, e não é recomendação de investimento.</p>
     </div>
 
     <div class="vslot reveal" id="v-piramide" style="max-width:760px;margin-inline:auto">
