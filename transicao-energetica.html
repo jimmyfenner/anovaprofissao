@@ -327,7 +327,7 @@ p{margin:0}
 
 /* ---------- vídeos (cortes verticais) ---------- */
 .cortes{display:grid;grid-auto-flow:column;grid-auto-columns:min(74vw,300px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);padding-bottom:.6rem;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scrollbar-width:thin;scrollbar-color:rgba(190,216,255,.3) transparent}
-@media(min-width:900px){.cortes{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;overflow:visible;margin-inline:0;padding-inline:0}}
+@media(min-width:900px){.cortes{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;gap:18px;overflow:visible;margin-inline:0;padding-inline:0}}
 .corte{scroll-snap-align:start;display:flex;flex-direction:column;gap:.7rem}
 .corte__vid{
   position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;
@@ -342,9 +342,51 @@ p{margin:0}
 .corte__vid:hover .corte__play{transform:translate(-50%,-50%) scale(1.08)}
 .corte__dur{position:absolute;right:.8rem;bottom:.8rem;z-index:1;font-size:.82rem;font-weight:600;color:var(--text);background:rgba(5,6,7,.7);padding:.15em .6em;border-radius:999px}
 .corte__vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000}
-.corte h3{font-size:1.06rem;line-height:1.3;margin-top:.25rem}
-.corte p{color:var(--muted-dim);font-size:.88rem;line-height:1.45}
+.corte h4{margin:.25rem 0 0;font-family:var(--display);font-weight:700;font-size:1.04rem;line-height:1.3;letter-spacing:-.005em}
+.corte p{color:var(--muted);font-size:.88rem;line-height:1.45}
 .corte p.corte__nota{border-left:2px solid rgba(190,216,255,.35);padding-left:.75rem}
+
+/* três assuntos, quatro cortes em cada */
+.cgrupo{margin-top:clamp(2.8rem,6vw,4.4rem)}
+.cgrupo__t{font-size:clamp(1.2rem,3.4vw,1.5rem);line-height:1.2}
+.cgrupo__p{color:var(--muted);font-size:1rem;line-height:1.5;margin:.45rem 0 1.4rem;max-width:62ch}
+.vfim{margin-top:clamp(2.8rem,6vw,4.4rem);padding:1.5rem 1.4rem;border-radius:var(--r);background:var(--vidro);box-shadow:var(--vidro-borda);display:flex;flex-direction:column;gap:1.1rem;align-items:flex-start}
+.vfim p{font-size:1.06rem;line-height:1.5;color:var(--text);max-width:52ch}
+@media(min-width:820px){.vfim{flex-direction:row;align-items:center;justify-content:space-between;padding:1.7rem 2rem}.vfim .btn{flex:none}}
+
+/* ---------- episódio completo ---------- */
+.epi{border-radius:var(--r);overflow:hidden;background:var(--vidro);box-shadow:var(--vidro-borda),0 40px 110px -60px rgba(150,190,255,.55)}
+.epi__tela{position:relative;aspect-ratio:16/9;background:#0B0E11}
+.epi__vid{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;color:var(--text);font:inherit;text-align:left;background:#0B0E11 center/cover no-repeat}
+.epi__vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,7,0) 48%,rgba(5,6,7,.88))}
+.epi__pe{position:absolute;left:clamp(14px,2.4vw,26px);bottom:clamp(14px,2.4vw,24px);z-index:1;display:flex;align-items:center;gap:.95rem}
+.epi__pe .corte__play{position:static;transform:none;flex:none}
+.epi__vid:hover .corte__play{transform:scale(1.08)}
+.epi__rot{display:flex;flex-direction:column;line-height:1.3}
+.epi__rot b{font-family:var(--display);font-weight:700;font-size:1.12rem}
+.epi__rot span{color:#DCE2E8;font-size:.92rem}
+.epi__tela video{position:absolute;inset:0;width:100%;height:100%;background:#000;z-index:2}
+.epi__lado{padding:1.4rem 1.25rem 1.2rem;min-width:0}
+.epi__lado h3{font-size:1.24rem;line-height:1.25}
+.epi__gente{list-style:none;margin:.9rem 0 0;padding:0;display:grid;gap:.4rem;font-size:.94rem;line-height:1.4;color:var(--muted)}
+.epi__gente b{color:var(--text);font-weight:600;margin-right:.35em}
+.epi__h{margin:1.35rem 0 .4rem;font-size:.9rem;font-weight:600;color:var(--luz-2)}
+.epi__caps{list-style:none;margin:0;padding:0;max-height:19rem;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:rgba(190,216,255,.3) transparent}
+.epi__caps button{display:grid;grid-template-columns:4.1rem 1fr;gap:.3rem;width:100%;min-height:44px;align-items:center;text-align:left;padding:.45rem .55rem;border:0;border-radius:9px;background:none;color:#DCE2E8;font:inherit;font-size:.96rem;line-height:1.35;cursor:pointer}
+.epi__caps button span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem}
+.epi__caps button:hover{background:rgba(190,216,255,.08)}
+.epi__caps button[aria-current=true]{background:rgba(190,216,255,.13);color:var(--text)}
+.epi__caps button[aria-current=true] span{color:var(--luz)}
+@media(min-width:1000px){
+  .epi{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .epi__tela{align-self:start}
+  .epi__lado{position:relative}
+  .epi__rolo{position:absolute;inset:0;padding:1.35rem 1.2rem .8rem 1.5rem;display:flex;flex-direction:column}
+  .epi__caps{max-height:none;flex:1;min-height:0}
+  .epi__gente{font-size:.88rem;gap:.22rem;margin-top:.6rem}
+  .epi__h{margin-top:.9rem}
+  .epi__caps button{min-height:36px;padding-block:.3rem;font-size:.92rem;grid-template-columns:3.7rem 1fr}
+}
 
 /* ---------- perguntas ---------- */
 .faq{display:grid;gap:0;border-top:1px solid var(--line-soft)}
@@ -701,34 +743,169 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="head reveal">
       <p class="eyebrow">Quem ajudou a construir o setor</p>
       <h2>O que diz o fundador da ABGD.</h2>
-      <p class="lede">Carlos Evangelista fundou e presidiu a ABGD, a Associação Brasileira de Geração Distribuída. Hoje é licenciado da iGreen Energy. Três trechos da nossa conversa sobre para onde a energia do Brasil está indo.</p>
+      <p class="lede">Se você já trabalha com energia, é provável que conheça Carlos Evangelista. Ele fundou e presidiu a ABGD, a Associação Brasileira de Geração Distribuída, e hoje é licenciado da iGreen Energy. Nesta conversa, com Evandro Martinez e Jimmy Fenner, ele conta o que viu no setor e o que o fez entrar.</p>
     </div>
-    <div class="cortes reveal">
-      <article class="corte">
-        <button class="corte__vid" type="button" data-src="/media/transicao/te-34-fundador-abgd.mp4" data-poster="/media/transicao/te-34-fundador-abgd.jpg" data-ev="video_fundador_abgd" aria-label="Assistir: por que o fundador da ABGD virou licenciado iGreen">
-          <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
-          <span class="corte__dur">2:02</span>
+
+    <article class="epi reveal" id="episodio">
+      <div class="epi__tela">
+        <button class="epi__vid" type="button" id="epi-vid" data-src="https://midia.sistemaigreen.com.br/transicao/episodio-evangelista-martinez-1080.mp4" data-src-leve="https://midia.sistemaigreen.com.br/transicao/episodio-evangelista-martinez-720.mp4" data-poster="/media/transicao/episodio.jpg" data-ev="video_episodio" aria-label="Assistir ao episódio completo com Carlos Evangelista, Evandro Martinez e Jimmy Fenner">
+          <span class="epi__pe">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="epi__rot"><b>Episódio completo</b><span>1h13 de conversa</span></span>
+          </span>
         </button>
-        <h3>Por que o fundador da ABGD virou licenciado iGreen</h3>
-        <p>Carlos Evangelista · a abertura do mercado</p>
-        <p class="corte__nota">Na conversa, as datas citadas são 15 de novembro. As datas oficiais, fixadas pelo Decreto nº 13.097/2026, são {{ml_comercio.valor}} e {{ml_residencial.valor}}.</p>
-      </article>
-      <article class="corte">
-        <button class="corte__vid" type="button" data-src="/media/transicao/te-03-portabilidade.mp4" data-poster="/media/transicao/te-03-portabilidade.jpg" data-ev="video_portabilidade" aria-label="Assistir: você vai trocar de fornecedor de luz como trocou de operadora">
-          <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
-          <span class="corte__dur">1:53</span>
-        </button>
-        <h3>Você vai trocar de fornecedor de luz como trocou de operadora</h3>
-        <p>Carlos Evangelista · a portabilidade da energia</p>
-      </article>
-      <article class="corte">
-        <button class="corte__vid" type="button" data-src="/media/transicao/te-11-eletrico.mp4" data-poster="/media/transicao/te-11-eletrico.jpg" data-ev="video_eletrico" aria-label="Assistir: o carro elétrico e a transição energética">
-          <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
-          <span class="corte__dur">1:45</span>
-        </button>
-        <h3>O carro elétrico e a transição energética</h3>
-        <p>Carlos Evangelista · mobilidade elétrica</p>
-      </article>
+      </div>
+      <div class="epi__lado"><div class="epi__rolo">
+        <h3>A conversa inteira, sem pressa</h3>
+        <ul class="epi__gente">
+          <li><b>Carlos Evangelista</b> Fundador e ex‑presidente da ABGD</li>
+          <li><b>Evandro Martinez</b> Royal iGreen</li>
+          <li><b>Jimmy Fenner</b> Licenciado iGreen Energy</li>
+        </ul>
+        <p class="epi__h" id="epi-caps">Vá direto ao assunto</p>
+        <ol class="epi__caps" aria-labelledby="epi-caps">
+          <li><button type="button" data-t="0"><span>0:00</span>Abertura</button></li>
+          <li><button type="button" data-t="58"><span>0:58</span>Quem está na mesa</button></li>
+          <li><button type="button" data-t="245"><span>4:05</span>Do telecom à energia</button></li>
+          <li><button type="button" data-t="431"><span>7:11</span>O consumidor vira protagonista</button></li>
+          <li><button type="button" data-t="776"><span>12:56</span>O cliente quer desconto</button></li>
+          <li><button type="button" data-t="1193"><span>19:53</span>Baterias, carros e um mercado que nem começou</button></li>
+          <li><button type="button" data-t="1760"><span>29:20</span>Como o Carlos conheceu a iGreen</button></li>
+          <li><button type="button" data-t="2173"><span>36:13</span>700 licenciados e só 2 mil clientes</button></li>
+          <li><button type="button" data-t="2568"><span>42:48</span>Indústria, empresa e time</button></li>
+          <li><button type="button" data-t="2770"><span>46:10</span>Placa solar ou energia por assinatura?</button></li>
+          <li><button type="button" data-t="3168"><span>52:48</span>Por que tanta gente desiste</button></li>
+          <li><button type="button" data-t="3456"><span>57:36</span>A ferramenta e a decisão do Carlos</button></li>
+          <li><button type="button" data-t="3736"><span>1:02:16</span>A nova profissão</button></li>
+          <li><button type="button" data-t="4022"><span>1:07:02</span>O que a V3 faz por quem entra</button></li>
+          <li><button type="button" data-t="4146"><span>1:09:06</span>Considerações finais</button></li>
+        </ol>
+      </div></div>
+    </article>
+
+    <div class="cgrupo reveal">
+      <h3 class="cgrupo__t">Quem é e por que entrou</h3>
+      <p class="cgrupo__p">Do telecom à fundação da ABGD, e o que ele viu na iGreen Energy antes de virar licenciado.</p>
+      <div class="cortes">
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-45-telecom-a-abgd.mp4" data-poster="/media/transicao/te-45-telecom-a-abgd.jpg" data-ev="video_telecom_abgd" aria-label="Assistir: Do telecom à fundação da ABGD">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:28</span>
+          </button>
+          <h4>Do telecom à fundação da ABGD</h4>
+          <p>Carlos Evangelista · a trajetória no setor</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-34-fundador-abgd.mp4" data-poster="/media/transicao/te-34-fundador-abgd.jpg" data-ev="video_fundador_abgd" aria-label="Assistir: Por que o fundador da ABGD virou licenciado iGreen">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">2:02</span>
+          </button>
+          <h4>Por que o fundador da ABGD virou licenciado iGreen</h4>
+          <p>Carlos Evangelista · a abertura do mercado</p>
+          <p class="corte__nota">Na conversa, as datas citadas são 15 de novembro. As datas oficiais, fixadas pelo Decreto nº 13.097/2026, são {{ml_comercio.valor}} e {{ml_residencial.valor}}.</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-17-roadshow-comerc.mp4" data-poster="/media/transicao/te-17-roadshow-comerc.jpg" data-ev="video_roadshow_comerc" aria-label="Assistir: Teu plano é interessante, mas você precisa de energia">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:35</span>
+          </button>
+          <h4>“Teu plano é interessante, mas você precisa de energia”</h4>
+          <p>Carlos Evangelista · como a Comerc conheceu a iGreen</p>
+          <p class="corte__nota">Carlos conta a conversa que teve com Thiago Alexander, fundador da iGreen Energy. A Comerc, hoje do grupo Vibra, é sócia da iGreen.</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-28-modelo-eficiente.mp4" data-poster="/media/transicao/te-28-modelo-eficiente.jpg" data-ev="video_modelo_eficiente" aria-label="Assistir: Um dos modelos mais eficientes que o setor viu surgir em 20 anos">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">0:54</span>
+          </button>
+          <h4>Um dos modelos mais eficientes que o setor viu surgir em 20 anos</h4>
+          <p>Carlos Evangelista · o que é preciso para começar</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="cgrupo reveal">
+      <h3 class="cgrupo__t">Para onde o setor está indo</h3>
+      <p class="cgrupo__p">Conta de luz, portabilidade, carro elétrico e a demanda que ainda vem pela frente.</p>
+      <div class="cortes">
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-06-energia-barata-conta-cara.mp4" data-poster="/media/transicao/te-06-energia-barata-conta-cara.jpg" data-ev="video_conta_cara" aria-label="Assistir: A energia é barata. A conta é que é cara.">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:27</span>
+          </button>
+          <h4>A energia é barata. A conta é que é cara.</h4>
+          <p>Carlos Evangelista · o que você paga na conta de luz</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-03-portabilidade.mp4" data-poster="/media/transicao/te-03-portabilidade.jpg" data-ev="video_portabilidade" aria-label="Assistir: Você vai trocar de fornecedor de luz como trocou de operadora">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:53</span>
+          </button>
+          <h4>Você vai trocar de fornecedor de luz como trocou de operadora</h4>
+          <p>Carlos Evangelista · a portabilidade da energia</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-11-eletrico.mp4" data-poster="/media/transicao/te-11-eletrico.jpg" data-ev="video_eletrico" aria-label="Assistir: O carro elétrico e a transição energética">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:45</span>
+          </button>
+          <h4>O carro elétrico e a transição energética</h4>
+          <p>Carlos Evangelista · mobilidade elétrica</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-46-demanda-que-vem.mp4" data-poster="/media/transicao/te-46-demanda-que-vem.jpg" data-ev="video_demanda" aria-label="Assistir: O mercado de energia nem começou">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">0:52</span>
+          </button>
+          <h4>“O mercado de energia nem começou”</h4>
+          <p>Carlos Evangelista · data centers, frota elétrica e demanda</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="cgrupo reveal">
+      <h3 class="cgrupo__t">O que isso abre para quem já é do setor</h3>
+      <p class="cgrupo__p">Barreira de entrada, cliente e confiança: a parte do negócio que não se resolve com capital.</p>
+      <div class="cortes">
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-35-barreiras-de-entrada.mp4" data-poster="/media/transicao/te-35-barreiras-de-entrada.jpg" data-ev="video_barreiras" aria-label="Assistir: Quem já está, fica: as barreiras de entrada">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:25</span>
+          </button>
+          <h4>“Quem já está, fica”: as barreiras de entrada</h4>
+          <p>Carlos Evangelista · estrutura e regulação</p>
+          <p class="corte__nota">A pergunta é sobre uma empresa nova tentar repetir hoje a estrutura da iGreen Energy, não sobre novos licenciados.</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-27-empresa-precisa-de-cliente.mp4" data-poster="/media/transicao/te-27-empresa-precisa-de-cliente.jpg" data-ev="video_cliente" aria-label="Assistir: O que nenhuma empresa consegue substituir: cliente">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:01</span>
+          </button>
+          <h4>O que nenhuma empresa consegue substituir: cliente</h4>
+          <p>Carlos Evangelista · o que faz uma empresa crescer</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-18-transferencia-de-confianca.mp4" data-poster="/media/transicao/te-18-transferencia-de-confianca.jpg" data-ev="video_confianca" aria-label="Assistir: Venda é transferência de confiança">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">1:44</span>
+          </button>
+          <h4>“Venda é transferência de confiança”</h4>
+          <p>Evandro Martinez · a conversa que mudou a estratégia</p>
+        </article>
+        <article class="corte">
+          <button class="corte__vid" type="button" data-src="/media/transicao/te-42-setor-que-mais-cresce.mp4" data-poster="/media/transicao/te-42-setor-que-mais-cresce.jpg" data-ev="video_setor_cresce" aria-label="Assistir: Eu nunca vi um setor crescer tanto">
+            <span class="corte__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l8-4.5-8-4.5z"/></svg></span>
+            <span class="corte__dur">0:33</span>
+          </button>
+          <h4>“Eu nunca vi um setor crescer tanto”</h4>
+          <p>Carlos Evangelista · o momento da energia no Brasil</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="vfim reveal">
+      <p>Já trabalha com energia? A avaliação de perfil mostra se faz sentido somar isso ao que você já faz.</p>
+      <a class="btn btn--primary cta-avaliacao" href="https://anovaprofissao.com.br/#avaliacao" data-ev="videos_avaliacao">Fazer a avaliação de perfil</a>
     </div>
   </div>
 </section>
@@ -813,7 +990,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
     <div class="disc">
       <p><b>Site independente.</b> Esta página é mantida por Jimmy Fenner, licenciado independente da iGreen Energy. Não é o site oficial da iGreen Energy e não representa a empresa. Marcas e nomes de produtos citados pertencem aos seus respectivos titulares.</p>
       <p><b>Resultados.</b> Não existe garantia de renda. Os resultados dependem de desempenho individual, dedicação, mercado, produtos comercializados, regras comerciais vigentes e demais circunstâncias aplicáveis. Nenhuma informação desta página constitui promessa, projeção ou garantia de remuneração ou de rentabilidade.</p>
-      <p><b>Vídeos.</b> Trechos de conversa com Carlos Evangelista, usados com autorização. As opiniões são do entrevistado.</p>
+      <p><b>Vídeos.</b> Episódio e trechos de conversa com Carlos Evangelista e Evandro Martinez, usados com autorização. As opiniões são de quem fala.</p>
       <p style="padding-top:.4rem">© <span id="yr">2026</span> Jimmy Fenner · Balneário Camboriú, SC</p>
     </div>
   </div>
@@ -924,7 +1101,7 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
   }
   /* ---- etapas do funil no banco (painel: "Onde as pessoas param") ----
      Uma linha por etapa por sessão, com o mesmo código anônimo das visitas. */
-  var ETAPAS_FUNIL = {hero_frentes:1, hero_videos:1, nav_cta:1, closing_avaliacao:1, closing_profissao:1, orbita_integradores:1, orbita_querocarregador:1, video_fundador_abgd:1, video_portabilidade:1, video_eletrico:1, whatsapp_click:1};
+  var ETAPAS_FUNIL = {hero_frentes:1, hero_videos:1, nav_cta:1, closing_avaliacao:1, closing_profissao:1, orbita_integradores:1, orbita_querocarregador:1, video_episodio:1, video_telecom_abgd:1, video_roadshow_comerc:1, video_modelo_eficiente:1, video_conta_cara:1, video_demanda:1, video_barreiras:1, video_cliente:1, video_confianca:1, video_setor_cresce:1, videos_avaliacao:1, video_fundador_abgd:1, video_portabilidade:1, video_eletrico:1, whatsapp_click:1};
   function marcarFunil(evento){
     try{
       if(!REAL || localStorage.getItem("anp_admin") || navigator.webdriver) return;
@@ -1083,12 +1260,64 @@ footer{border-top:1px solid rgba(255,255,255,.07);padding-block:clamp(3rem,6vw,4
       v.controls = true; v.autoplay = true; v.playsInline = true;
       v.setAttribute("playsinline", "");
       v.addEventListener("play", function(){
-        $$(".corte__vid video").forEach(function(o){ if(o !== v) o.pause(); });
+        $$("#videos video").forEach(function(o){ if(o !== v) o.pause(); });
       });
       v.addEventListener("ended", function(){ track("video_fim", {video: btn.getAttribute("data-ev")}); });
       btn.appendChild(v);
       var p = v.play(); if(p && p.catch) p.catch(function(){});
     });
   });
+  /* ---- episódio completo: mora no R2 (não cabe no projeto da Vercel) e só carrega no toque ----
+     1080p na tela grande; 720p no celular ou com economia de dados. Os capítulos abrem o vídeo
+     já no ponto e acompanham o que está tocando. */
+  (function(){
+    var btn = $("#epi-vid");
+    if(!btn) return;
+    var caps = $$(".epi__caps button"), lista = $(".epi__caps"), v = null, agora = -1;
+    btn.style.backgroundImage = "url(" + btn.getAttribute("data-poster") + ")";
+    function marca(){
+      var i = -1;
+      caps.forEach(function(c, k){ if(v.currentTime + .3 >= +c.getAttribute("data-t")) i = k; });
+      if(i === agora) return;
+      agora = i;
+      caps.forEach(function(c, k){ if(k === i) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
+      // rola só a lista, nunca a página
+      if(i >= 0) lista.scrollTop = caps[i].offsetTop - lista.offsetTop - 60;
+    }
+    function abrir(t){
+      if(!v){
+        var con = navigator.connection || {}, leve = innerWidth < 900 || con.saveData;
+        v = document.createElement("video");
+        v.src = btn.getAttribute(leve ? "data-src-leve" : "data-src");
+        v.poster = btn.getAttribute("data-poster");
+        v.controls = true; v.playsInline = true;
+        v.setAttribute("playsinline", "");
+        v.setAttribute("aria-label", "Episódio completo");
+        v.addEventListener("play", function(){
+          $$("#videos video").forEach(function(o){ if(o !== v) o.pause(); });
+        });
+        v.addEventListener("timeupdate", marca);
+        v.addEventListener("seeked", marca);
+        v.addEventListener("ended", function(){ track("video_fim", {video: "video_episodio"}); });
+        btn.parentNode.appendChild(v);
+        btn.hidden = true;
+      }
+      if(t != null){
+        if(v.readyState) v.currentTime = t;
+        else v.addEventListener("loadedmetadata", function(){ v.currentTime = t; }, {once: true});
+      }
+      var p = v.play(); if(p && p.catch) p.catch(function(){});
+    }
+    btn.addEventListener("click", function(){ abrir(null); v.focus(); });
+    caps.forEach(function(c){
+      c.addEventListener("click", function(){
+        track("video_episodio", {capitulo: c.textContent});
+        abrir(+c.getAttribute("data-t"));
+        // no celular a lista fica embaixo do vídeo: leva a pessoa até ele
+        var r = btn.parentNode.getBoundingClientRect();
+        if(r.top < 70) btn.parentNode.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"});
+      });
+    });
+  })();
 })();
 </script>

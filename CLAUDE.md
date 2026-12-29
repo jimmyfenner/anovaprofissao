@@ -1347,9 +1347,9 @@ escolhe, o que consome), o cronograma da abertura do mercado, as perguntas do
 consumidor, quem paga e quem recebe (o mesmo trio da home), a **recarga de carro
 elétrico em destaque**, a **órbita das 5 frentes** (assinatura de energia mais
 barata, Mercado Livre de Energia, venda de energia solar, ter um eletroposto e
-recarga de carro elétrico = vender eletropostos e conectar motoristas) e 3 cortes do **Carlos Evangelista** (fundador e
-ex-presidente da ABGD, licenciado iGreen, sócio da Vértice), usados com
-autorização. Não tem formulário: os botões levam à avaliação da home com
+recarga de carro elétrico = vender eletropostos e conectar motoristas) e a seção `#videos`: o **episódio
+completo do podcast** com **Carlos Evangelista** (fundador e ex-presidente da ABGD, licenciado iGreen, sócio da
+Vértice) e **Evandro Martinez**, mais 12 cortes, usados com autorização. Não tem formulário: os botões levam à avaliação da home com
 `utm_source=transicaoenergetica`, e é por essa origem que o lead é atribuído à
 página no painel (`lead_pagina()`, migração `db/12-visitas-transicao.sql`).
 
@@ -1384,10 +1384,25 @@ Regras específicas:
   25/11/2028 (demais consumidores), Decreto nº 13.097/2026, com base na Lei
   nº 15.269/2025 (conversão da MP 1.304, não da 1.300). No corte 34 o Carlos
   diz "15 de novembro": a página tem uma nota de correção embaixo do vídeo.
-  O corte 42 ("nunca vi setor crescer") ficou de fora por dizer "pessoas que
-  estão mudando a sua vida".
-- Vídeos em `media/transicao/` (720p, ~10 MB cada, capa .jpg), copiados para
-  `dist/media/` pelo build e tocados com `<video>` só no toque.
+  O corte 42 ("nunca vi setor crescer") foi refeito em 29/12/2026 e termina antes
+  de "pessoas que estão mudando a sua vida", que continua fora.
+- **Seção `#videos` (29/12/2026)**: fala com quem já trabalha com energia, pelo respeito
+  ao Carlos. O episódio vem primeiro, com capítulos clicáveis; depois, três assuntos com
+  quatro cortes cada: quem é e por que entrou, para onde o setor vai, o que isso abre para
+  quem já é do setor. No fim, um convite só, para a avaliação. O texto embaixo do corte 17
+  (Comerc) e do 35 (barreiras de entrada) existe para ninguém entender errado: a barreira é
+  para empresa nova que tentasse copiar a iGreen, não para licenciado.
+- **Episódio no Cloudflare R2**, não no repositório:
+  `midia.sistemaigreen.com.br/transicao/episodio-evangelista-martinez-1080.mp4` e `-720.mp4`
+  (celular e economia de dados). O navegador guarda por 1 ano: **versão nova = nome novo**.
+  Cada arquivo tem de ficar **abaixo de 512 MB**: acima disso o Cloudflare não guarda e às
+  vezes devolve o arquivo inteiro quando o navegador pede um pedaço, o que trava o iPhone.
+  Termina antes do cartão final do original, que manda ao v3energia.com.br.
+- Cortes em `media/transicao/` (720p, 4 a 16 MB cada, capa .jpg sem legenda), copiados
+  para `dist/media/` pelo build e tocados com `<video>` só no toque.
+- Como os vídeos são feitos: `/Volumes/Sandisk/Claude/Podcast/site-transicao/` (trechos em
+  `cortes.json`, legendas revisadas, `renderizar.sh`, `web.sh`, `enviar.mjs`).
+- Cada vídeo grava uma etapa `video_*` no funil: vídeo novo entra também em `ETAPAS_FUNIL`.
 
 ## cadastronaigreen.com.br — o link do cadastro (10/12/2026)
 
