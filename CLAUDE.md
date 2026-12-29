@@ -1530,7 +1530,7 @@ contador nessas páginas: a política diz que não há cookies.
 
 ## Apresentação para integradores — querovendercarregador.com.br/apresentacao (nov/2026)
 
-Pedido do Jimmy em 23/11/2026. Deck HTML animado de 20 slides (etapas, lista com G,
+Pedido do Jimmy em 23/11/2026. Deck HTML animado de 21 slides (20 até 29/12/2026, quando entrou o slide 5 com a nota da Vibra na S&P; etapas, lista com G,
 `?static`), gerado em `/Volumes/Sandisk/Claude/apresentacao-integradores/` (`build.py` +
 `gerar_pdf.sh`; LEIA-ME de lá manda). Aqui ficam só as cópias em
 `apresentacao-integradores/` (index.html = `dist/integradores.html`, integradores.pdf);
@@ -1547,7 +1547,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (45 slides desde 22/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (46 slides desde 29/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1616,6 +1616,12 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   recorrente; Livre "Bônus imediato" + antecipação de até 70%; Início Rápido ganhou a faixa "só com o Green" (Investimento de
   Volta Turbo: 10/20/30 clientes em 10 dias); slide 26 trocou Executor/Top Executor (sem regulamento em dezembro) por
   Turbinado e Presente de Natal. Fonte: `fontes/patch_2026-12-04-campanhas-dezembro.py`.
+- **Nota da Vibra na S&P (29/12/2026, pedido do Jimmy)**: slide novo 7, logo depois do foguete: nota BBB-, as 11 empresas
+  brasileiras com essa nota ou mais e o Brasil (BB) abaixo da linha do grau de investimento. **Tudo do antigo 7 em diante
+  andou uma casa** (mapa 15, Bônus Extra 18). O mesmo slide está no deck dos integradores (slide 5, sem termos financeiros)
+  e em querocarregador.com.br/apresentacao (slide 7). Lista nova da S&P: trocar `dados/notas-sp.json` e refazer os três
+  slides; `tests/notas-sp.test.mjs` e o `notaVibraDeck.test.ts` do querocarregador acusam se um ficar para trás. Fonte:
+  `apresentacao-igreen-2026/fontes/patch_2026-12-29-nota-vibra.py`.
 - **Quem apresenta (04/12/2026, pedido do Jimmy: "que todos possam usar estes slides para recrutamento")**: na abertura o deck
   pergunta "Quem vai apresentar?": Jimmy Fenner (ID 1971) ou outro licenciado. Outro digita o ID; o deck consulta
   `https://sistemaigreen.com.br/api/public/rede/verificar?id=` (rota do imparaveisigreen, lê `rede_licenciados`; CORS para

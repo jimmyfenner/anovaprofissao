@@ -34,3 +34,26 @@ for (const [nome, arquivo] of [["home", "dist/home/index.html"], ["integradores"
 test("integradores: o bloco não traz palavra de serviço financeiro (Google Ads, ver CLAUDE.md)", () => {
   assert.doesNotMatch(bloco(ler("dist/integradores/index.html")), /investiment|crédito|juros|ações|B3|dívida/i);
 });
+
+// As duas apresentações são cópias de decks que moram fora do repositório: se alguém copiar um deck antigo, ou
+// trocar a lista em dados/notas-sp.json sem refazer o slide, o teste avisa.
+for (const [nome, arquivo, abre] of [
+  ["Plano de Negócios", "apresentacao/index.html", '<section class="slide vb-sl">'],
+  ["integradores", "apresentacao-integradores/index.html", '<section class="s" id="s4b"'],
+]) {
+  test(`apresentação (${nome}): o slide da Vibra traz a nota, a data e as mesmas empresas da lista`, () => {
+    const html = ler(arquivo);
+    const ini = html.indexOf(abre);
+    assert.ok(ini > 0, "o slide existe");
+    const slide = html.slice(ini, html.indexOf("</section>", ini));
+    for (const nota of new Set(empresas.map((e) => e.nota))) {
+      const linha = slide.match(new RegExp(`<b>${nota.replace("+", "\\+")}</b><ul>(.*?)</ul>`));
+      assert.ok(linha, "linha " + nota);
+      assert.deepEqual([...linha[1].matchAll(/>([^<>]+)<\/li>/g)].map((m) => m[1]), empresas.filter((e) => e.nota === nota).map((e) => e.nome));
+    }
+    assert.match(slide, /BBB<span>-<\/span>/);
+    assert.ok(slide.includes(data.split("-").reverse().join("/")));
+    assert.ok(slide.includes("A nota é da Vibra, não da iGreen."));
+    if (nome === "integradores") assert.doesNotMatch(slide, /investiment|crédito|juros|ações|B3|dívida/i);
+  });
+}

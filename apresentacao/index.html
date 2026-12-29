@@ -1287,6 +1287,26 @@ body.static .cp-m{animation:none!important;opacity:1;transform:none}
 .card.bs-gan{display:flex;align-items:center;gap:22px}
 .bs-gan .big{font-size:68px;margin-top:0;color:var(--g)}
 .bs-gan p{margin-top:0}
+/* ===== 29/12/2026: nota da Vibra na S&P (slide depois do foguete) ===== */
+.vb{display:grid;grid-template-columns:520px 1fr;gap:32px;margin-top:44px;height:520px}
+.vb .card{display:flex;flex-direction:column;padding:36px 40px}
+.vb-n{font-size:156px;font-weight:900;letter-spacing:-.05em;line-height:1;white-space:nowrap;margin-top:36px}
+.vb-n span{display:inline-block;margin-left:.09em;transform:scaleX(1.25);transform-origin:0 50%;color:var(--g)}
+.vb-nota .vb-p{font-size:28px;font-weight:700;color:#fff;margin-top:10px}
+.vb-nota .vb-s{font-size:25px;line-height:1.4;margin:0}
+.vb-nota .vb-s b{color:var(--g)}
+.vb-regua .vb-t{font-size:25px;line-height:1.35;margin:0 0 12px;color:var(--mut)}
+.vb-t b{font-size:34px;font-weight:900}
+.vb-l{display:grid;grid-template-columns:138px 1fr;align-items:center;padding:21px 0;border-top:1px solid var(--line)}
+.vb-l>b{font-size:36px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.vb-l ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px}
+.vb-l li{font-size:23px;font-weight:700;line-height:1;padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);white-space:nowrap}
+.vb-l li.vb-v{background:var(--g);border-color:var(--g);color:#04120a;font-weight:800;box-shadow:0 0 34px rgba(0,226,107,.45)}
+.vb-corte{display:flex;align-items:center;gap:18px;margin:4px 0 2px;color:var(--g);font-size:18px;font-weight:700;letter-spacing:.04em}
+.vb-corte::before,.vb-corte::after{content:"";height:2px;background:var(--g);opacity:.7;width:120px}
+.vb-corte::after{flex:1;width:auto}
+.vb-br{border-top:0}
+.vb-br>b,.vb-br li{color:var(--mut)}
 /* slide 5 com dez conexões: grade 4 × 3 mais baixa */
 .raio-sl .rg{gap:12px;margin-top:20px}
 .raio-sl .rt{min-height:88px;padding:12px 14px;gap:12px}
@@ -1484,6 +1504,31 @@ body.static .cp-m{animation:none!important;opacity:1;transform:none}
         <div style="position:absolute;inset:auto 0 0 0;padding:16px 22px;background:linear-gradient(transparent,rgba(5,8,10,.85));font-size:18px;font-weight:800;letter-spacing:.18em;text-transform:uppercase">Vibra <span class="hl">×</span> Comerc <span class="hl">×</span> iGreen</div>
       </div>
     </div>
+  </section>
+
+  <!-- NOTA DA VIBRA NA S&P (29/12/2026) -->
+  <section class="slide vb-sl">
+    <div class="k r">Quem está por trás</div>
+    <h2 class="r" style="--i:1">A Vibra tem <span class="hl">grau de investimento.</span></h2>
+    <p class="lead r" style="--i:2">A S&amp;P avalia se uma empresa consegue pagar as próprias dívidas. A nota da Vibra fica dentro da faixa BBB, acima da nota do próprio Brasil.</p>
+    <div class="vb">
+      <div class="card hot vb-nota r left" style="--i:3">
+        <div class="tag">Vibra Energia na S&amp;P</div>
+        <div class="vb-n grad">BBB<span>-</span></div>
+        <p class="vb-p">perspectiva estável</p>
+        <div class="fill"></div>
+        <p class="vb-s">A Vibra é dona da Comerc, sócia da iGreen com <b>50%</b>.</p>
+      </div>
+      <div class="card vb-regua r right" style="--i:4">
+        <p class="vb-t"><b class="hl">11</b> das 78 empresas e bancos do Brasil na lista da S&amp;P têm essa nota ou mais:</p>
+        <div class="vb-l"><b>BBB+</b><ul><li class="r" style="--i:6">Ambev</li></ul></div>
+        <div class="vb-l"><b>BBB</b><ul><li class="r" style="--i:7">Embraer</li><li class="r" style="--i:8">Gerdau</li><li class="r" style="--i:9">Vale</li><li class="r" style="--i:10">Votorantim</li><li class="r" style="--i:11">Votorantim Cimentos</li></ul></div>
+        <div class="vb-l"><b>BBB-</b><ul><li class="vb-v r" style="--i:12">Vibra Energia</li><li class="r" style="--i:13">Localiza</li><li class="r" style="--i:14">São Martinho</li><li class="r" style="--i:15">Suzano</li><li class="r" style="--i:16">Ultrapar</li></ul></div>
+        <div class="vb-corte r" style="--i:17"><span>daqui para cima, grau de investimento</span></div>
+        <div class="vb-l vb-br r" style="--i:18"><b>BB</b><ul><li>Brasil</li></ul></div>
+      </div>
+    </div>
+    <div class="disc">S&amp;P Global Ratings, lista de notas da América Latina em escala global, 27/12/2026. A nota é da Vibra, não da iGreen.</div>
   </section>
 
   <!-- 06 MERCADOS -->
@@ -1777,7 +1822,7 @@ body.static .cp-m{animation:none!important;opacity:1;transform:none}
     </div>
     <div class="fill"></div>
     <div class="r" style="--i:9">
-      <div class="small" style="color:var(--mut);font-weight:700">Distribuidoras participantes · ⚡ marcadas no mapa do slide 14 · *com troca de titularidade</div>
+      <div class="small" style="color:var(--mut);font-weight:700">Distribuidoras participantes · ⚡ marcadas no mapa do slide 15 · *com troca de titularidade</div>
       <div class="dists"><span><b>AL</b> Equatorial</span><span><b>BA</b> Coelba</span><span><b>CE</b> Enel</span><span><b>GO</b> Equatorial</span><span><b>MG</b> Cemig</span><span><b>MS</b> Energisa</span><span><b>MT</b> Energisa</span><span><b>PE</b> Neoenergia</span><span><b>PI</b> Equatorial</span><span><b>PR</b> Copel*</span><span><b>RN</b> Cosern</span><span><b>SP</b> CPFL Paulista</span><span><b>SP/MG</b> Energisa Sul Sudeste</span><span><b>SP/MS</b> Elektro</span><span><b>TO</b> Energisa</span><span><b>RJ-MG</b> Energisa Minas Rio</span></div>
     </div>
     <div class="disc" style="bottom:70px">Dez/26 · cadastro e validação de 01 a 31/12 · maior faixa, complementar ao já pago · *com troca de titularidade · Turbinado e Natal: CEMIG, Coelba, Enel CE, Equatorial GO, Energisa MT e Neoenergia PE.</div>
@@ -2291,7 +2336,7 @@ body.static .cp-m{animation:none!important;opacity:1;transform:none}
       <span class="pill" style="font-size:17px;white-space:nowrap">🤝 Livre · 2 reuniões com a Comerc = PRO + R$ 300</span>
       <span class="pill" style="font-size:17px;white-space:nowrap">🟢 Green Friday · 1ª mensalidade do seguro com 100% de cashback</span>
     </div>
-    <div class="disc">Válidas em dez/26, cadastro e validação de 01 a 31/12 (Início Rápido até aviso oficial; Natal de 15/11 a 24/12, pago em 25/12, até R$ 90 mil com o Bônus Extra de nov e dez) · Turbinado e Natal nas 6 distribuidoras do slide 17 · Seguros 300%: 2º e 3º boleto com 70% dos clientes em dia · regras no Academy.</div>
+    <div class="disc">Válidas em dez/26, cadastro e validação de 01 a 31/12 (Início Rápido até aviso oficial; Natal de 15/11 a 24/12, pago em 25/12, até R$ 90 mil com o Bônus Extra de nov e dez) · Turbinado e Natal nas 6 distribuidoras do slide 18 · Seguros 300%: 2º e 3º boleto com 70% dos clientes em dia · regras no Academy.</div>
   </section>
 
   <!-- 23 FAQ -->

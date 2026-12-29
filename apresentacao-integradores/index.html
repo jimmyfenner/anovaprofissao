@@ -132,6 +132,24 @@ body.clean .bar,body.clean .prog{display:none}
 #s4 .ano p{font:500 22px/1.45 var(--f-txt);color:var(--t2);margin-top:10px}
 
 /* ---------- slide 5 · mercado ---------- */
+#s4b .vb{display:grid;grid-template-columns:500px 1fr;gap:28px;margin-top:54px;height:600px}
+#s4b .card{display:flex;flex-direction:column}
+#s4b .vn{border-color:rgba(52,219,139,.45)}
+#s4b .vn .num{font-size:158px;line-height:1;color:var(--ac);white-space:nowrap;margin:34px 0 26px}
+#s4b .vn .num span{margin-left:.06em}
+#s4b .tx{font:500 26px/1.42 var(--f-txt);color:var(--t2)}
+#s4b .tx.fim{margin-top:auto;color:var(--tx)}
+#s4b .tt{font:500 26px/1.35 var(--f-txt);color:var(--t2);margin-bottom:16px}
+#s4b .tt b{font:900 36px/1 var(--f-dis)}
+#s4b .vl{display:grid;grid-template-columns:140px 1fr;align-items:center;padding:27px 0;border-top:1px solid var(--ln)}
+#s4b .vl>b{font:800 38px/1 var(--f-dis);white-space:nowrap}
+#s4b .vl ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#s4b .vl li{font:600 23px/1 var(--f-txt);padding:13px 18px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);white-space:nowrap}
+#s4b .vl li.v{background:var(--ac);border-color:var(--ac);color:var(--ink);font-weight:700}
+#s4b .corte{display:flex;align-items:center;gap:18px;font:600 21px/1.2 var(--f-txt);color:var(--ac);padding:4px 0}
+#s4b .corte::after{content:"";flex:1;height:2px;background:currentColor;opacity:.7}
+#s4b .br{border-top:0}
+#s4b .br>b,#s4b .br li{color:var(--t2)}
 #s5 .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:70px}
 #s5 .card{min-height:390px;display:flex;flex-direction:column;justify-content:space-between}
 #s5 .card .num{font-size:110px;line-height:.95;color:var(--ac)}
@@ -430,6 +448,29 @@ body.static #s10 .ficha{animation:none;offset-distance:55%}
       <div class="ano" data-step="5"><p class="y">2026</p><div class="pt"></div><h3>+1 milhão</h3><p>Seguros, Conexão Mob e Conexão Gerador no ecossistema.</p></div>
     </div>
   </div>
+</section>
+
+<!-- NOTA DA VIBRA NA S&P (29/12/2026) · dados: anovaprofissao/dados/notas-sp.json · sem termos financeiros (ver CLAUDE.md do anovaprofissao) -->
+<section class="s" id="s4b" data-title="A nota da Vibra na S&amp;P">
+  <p class="eb in">Quem está por trás · Vibra Energia</p>
+  <h2 class="h2 in" style="--d:120">A Vibra tem nota de boa pagadora na S&amp;P.</h2>
+  <div class="vb">
+    <div class="card vn in" style="--d:220">
+      <p class="k">Nota da Vibra</p>
+      <p class="num">BBB<span>-</span></p>
+      <p class="tx">Dentro da faixa BBB, com perspectiva estável. A S&amp;P avalia se uma empresa consegue honrar os próprios compromissos.</p>
+      <p class="tx fim">A Vibra é dona da Comerc, sócia da iGreen com <b class="g">50%</b>.</p>
+    </div>
+    <div class="card in" style="--d:300">
+      <p class="tt"><b class="g">11</b> das 78 empresas e bancos do Brasil na lista da S&amp;P têm essa nota ou mais:</p>
+      <div class="vl"><b>BBB+</b><ul><li class="in" style="--d:370">Ambev</li></ul></div>
+      <div class="vl"><b>BBB</b><ul><li class="in" style="--d:440">Embraer</li><li class="in" style="--d:510">Gerdau</li><li class="in" style="--d:580">Vale</li><li class="in" style="--d:650">Votorantim</li><li class="in" style="--d:720">Votorantim Cimentos</li></ul></div>
+      <div class="vl"><b>BBB-</b><ul><li class="in v" style="--d:790">Vibra Energia</li><li class="in" style="--d:860">Localiza</li><li class="in" style="--d:930">São Martinho</li><li class="in" style="--d:1000">Suzano</li><li class="in" style="--d:1070">Ultrapar</li></ul></div>
+      <p class="corte in" style="--d:1190">daqui para cima, a faixa das boas pagadoras</p>
+      <div class="vl br"><b>BB</b><ul><li class="in" style="--d:1270">Brasil</li></ul></div>
+    </div>
+  </div>
+  <p class="note">S&amp;P Global Ratings, lista de notas da América Latina em escala global, 27/12/2026. A nota é da Vibra, não da iGreen.</p>
 </section>
 
 <!-- 5 · MERCADO -->
