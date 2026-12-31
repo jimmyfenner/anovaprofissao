@@ -1562,7 +1562,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (46 slides desde 29/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (47 slides desde 31/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1621,7 +1621,24 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   Tecla G abre/fecha; no painel, setas escolhem, Enter vai, Esc fecha. Com o painel fechado, número + Enter vai direto
   (como no PowerPoint), Esc cancela. Os pontinhos da barra têm o título no hover. Indo por aqui, slide com etapas começa
   do início (`go(i, 1)` força a direção). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-11-23-navegador.py`.
-- **Campanhas de dezembro/2026 (04/12/2026, pedido do Jimmy)**: fonte = regulamentos de dezembro no Academy (Promoções do Mês ›
+- **Campanhas de janeiro/2027 (31/12/2026, pedido do Jimmy: "Baseado na live CONNECT que foi feita ontem")**: fonte = regulamentos
+  de janeiro no Academy (publicados em 30 e 31/12; cópia em `apresentacao-igreen-2026/fontes/academy-promocoes-2027-01/`) e a live
+  iGreen Connect de 30/12/2026. Onde os dois falam, vale o Academy. **Só da live, sem regulamento em 31/12**: o desafio trimestral
+  da Green e o "cartão: pontos em dobro + 5% no próximo boleto" (o rodapé diz isso; conferir quando sair).
+  - **Slide novo 44 "Três meses na meta. Um extra no fim."** (`section.dt-sl`): bônus dos três meses + extra do trimestre, Green
+    (6 distribuidoras do Turbinado, até R$ 180 mil) e Telecom (até R$ 108 mil). Só FAQ 45, rota 46 e CTA 47 andaram. Vence em 31/03/2027
+    (a Bonificação Progressiva da Telecom vale o ano todo, por trimestre).
+  - Telecom (22): bônus por portabilidade virou valor fechado por faixa (R$ 30 a R$ 65 por linha, de 10 a 300; voucher e MultiRede
+    contam para a faixa e não pagam). MultiRede (23): 1 ativação = PRO Telecom; equiparação até R$ 0,60 (antes dizia R$ 2, a soma dos níveis).
+  - Seguros e Proteção (24 a 27) somam na mesma faixa de 50% a 300%; no cartão ou Pix Automático, 180 Green Points e pontos em triplo.
+    O slide 27 trocou o cartão "Plano de carreira" pela escada do Bônus Extra Proteção.
+  - Livre (28, 29): saíram Green Points em dobro e 70% adiantado (não estão no texto de janeiro); entrou 2 reuniões = PRO + R$ 300.
+    Mob (37): 5ª etapa com a migração, R$ 10 por kW. Início Rápido (42): "Qualifique-se Sênior" e licença de volta só com Green, 20
+    MultiRede ou 10 seguros/proteções. Campanhas (43): saíram Natal e Green Friday.
+  - **Club+ agora se chama iGreen+** (Academy, 30/12/2026): trocado nos slides 5, 9, 13 e 14. O iGreen Club grátis segue com o mesmo nome.
+  - Fonte: `fontes/patch_2026-12-31-campanhas-janeiro.py`; deck anterior em `fontes/deck-antes-das-campanhas-de-janeiro.html`.
+    O `gerar_pdf.sh` passou a renderizar 4 slides por vez.
+- **Campanhas de dezembro/2026 (04/12/2026, pedido do Jimmy; trocadas pelas de janeiro em 31/12/2026)**: fonte = regulamentos de dezembro no Academy (Promoções do Mês ›
   Promoções para licenciados; a API `/api/conteudos/by-path/newsletter-e-promocoes/promocoes-para-licenciados/<slug>` é pública,
   cópia em `apresentacao-igreen-2026/fontes/academy-promocoes-2026-12/`); a newsletter publicada ainda era a de novembro.
   Mudou: Cashback "na hora" de Seguros virou "até R$ 300 de um boleto de luz por seguro no link especial" (Cashback Especial);
@@ -1724,9 +1741,9 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   **Numeração desde 22/12/2026 (45)**: Club 10, Cashback 11, Club+ 12/13, mapa 14, Green 15, Carteira 16, Bônus Extra 17,
   Aqua 18/19, Telecom 20/21, MultiRede 22, Seguros 23/24, Proteção 25/26, Livre 27/28, BESS 29/30, Placas 31/32, Solar 33,
   Mob 34–37 (Simular), simulação 38, carreira 39, licenças 40, início rápido 41, campanhas 42, FAQ 43, rota 44, CTA 45.
-- Slides de campanha (15 "Bônus Extra Garantido", 35 "Campanhas do mês" e a coluna "Na hora · Nov/26" do 11 "Cashback",
-  mais as etiquetas "Nov/26" em Seguros e Livre e a legenda ⚡ do mapa)
-  vencem em 31/12/2026 (dezembro aplicado em 04/12/2026). Desde 03/11/2026 a fonte é a newsletter do mês
+- Slides de campanha (numeração de 31/12/2026: 12 Cashback "Na hora", 15 legenda ⚡ do mapa, 18 Bônus Extra, 22 Telecom, 24 e 25
+  Seguros, 27 Proteção, 28 e 29 Livre, 37 migração no Mob, 42 Início Rápido, 43 Campanhas do mês e 44 desafio trimestral)
+  vencem em 31/01/2027 (o 44, em 31/03/2027). Desde 03/11/2026 a fonte é a newsletter do mês
   (`~/Downloads/Newsletter_<Mês>-2026.pdf`, a de novembro tem 81 páginas);
   o Academy completa os regulamentos. Os valores de GP são de licenciado PRO
   (regra por vertical). Pendências e histórico do deck: memória
