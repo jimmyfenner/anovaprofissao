@@ -620,7 +620,8 @@ vai chamar e **de que número**, e manda desconsiderar qualquer outro contato.
 - `home.html`: `QUEM_CHAMA` na configuração editável ({nome, curto, papel,
   numeros}); `avisoQuemChama()` monta o bloco `.quem` e entra nos dois
   resultados do quiz (apto e sem investimento), depois dos botões. Jimmy:
-  (48) 99106-7007 principal e (47) 98809-2413 como "também pode vir". Nos
+  só o (48) 99106-7007 desde 01/01/2027 ("quero receber tudo no final 7007";
+  antes o (47) 98809-2413 aparecia como "também pode vir"). Nos
   espelhos (`ANP_LIC`, que agora leva `nome_completo`) o bloco nomeia o
   licenciado e só o número dele; os números do Jimmy ficam na linha
   `var QUEM_CHAMA_NUMEROS = [...]`, que o build esvazia no espelho (senão a
@@ -631,8 +632,8 @@ vai chamar e **de que número**, e manda desconsiderar qualquer outro contato.
   texto e números do Jimmy. `hidden` quando o lead **não** foi gravado
   (`ok` falso): sem gravação não há quem chamar, e o título já pede para a
   pessoa chamar.
-- Mesmo padrão no querocarregador (`src/components/QuemChama.tsx`), com o
-  (47) 98809-2413 como principal lá.
+- Mesmo padrão no querocarregador (`src/components/QuemChama.tsx`) e no
+  tinderdocarregador, também só com o 7007.
 
 ## Painel de resultados (30/out/2026)
 
