@@ -1562,7 +1562,7 @@ arquivos de novo e dar push.
 
 ## Apresentação do Plano de Negócios — anovaprofissao.com.br/apresentacao (out/2026)
 
-Deck HTML animado (47 slides desde 31/12/2026, 16:9, setas/passador) que o Jimmy usa ao vivo
+Deck HTML animado (48 slides desde 01/01/2027, 16:9, setas/passador) que o Jimmy usa ao vivo
 e manda por link. Pedido dele em 27/10/2026. A fonte **não é deste repo**: o
 original fica em `/Volumes/Sandisk/Claude/apresentacao-igreen-2026/` (HTML de
 arquivo único, com fonte Montserrat e imagens embutidas, e o PDF gerado por
@@ -1621,6 +1621,15 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   Tecla G abre/fecha; no painel, setas escolhem, Enter vai, Esc fecha. Com o painel fechado, número + Enter vai direto
   (como no PowerPoint), Esc cancela. Os pontinhos da barra têm o título no hover. Indo por aqui, slide com etapas começa
   do início (`go(i, 1)` força a direção). Fonte: `apresentacao-igreen-2026/fontes/patch_2026-11-23-navegador.py`.
+- **Slide 19 "Bônus Extra Turbinado." (01/01/2027, pedido do Jimmy: "Após o slide 18 faça um apenas com os bônus extra turbinados,
+  junte com a informação dos bônus trimestrais e faça pra um só, já que vale pras mesmas concessionárias")**: tabela única de 8 faixas
+  com bônus do mês (Academy), extra do trimestre (só na live de 30/12/2026) e total em 3 meses, mais as 6 distribuidoras. O desafio
+  trimestral ficou **só com a Telecom**, no mesmo desenho (`section.dt-sl`: `.dt-tb` Green, `.dt-te` Telecom), no slide 45.
+  **Tudo do antigo 19 em diante andou uma casa**; nos itens abaixo, escritos antes, some 1 a partir do 19. **Numeração atual (48)**:
+  Bônus Extra 18, Turbinado 19, Aqua 20/21, Telecom 22/23, MultiRede 24, Seguros 25/26, Proteção 27/28, Livre 29/30, BESS 31/32,
+  Placas 33/34, Solar 35, Mob 36–39 (Simular), simulação 40, carreira 41, licenças 42, início rápido 43, campanhas 44, trimestre
+  Telecom 45, FAQ 46, rota 47, CTA 48. Fonte: `fontes/patch_2027-01-01-slide-turbinado.py`; deck anterior em
+  `fontes/deck-antes-do-slide-turbinado.html`. O `gerar_pdf.sh` agora usa um navegador só (`render_slides.mjs`): 45 s em vez de 6 min.
 - **Campanhas de janeiro/2027 (31/12/2026, pedido do Jimmy: "Baseado na live CONNECT que foi feita ontem")**: fonte = regulamentos
   de janeiro no Academy (publicados em 30 e 31/12; cópia em `apresentacao-igreen-2026/fontes/academy-promocoes-2027-01/`) e a live
   iGreen Connect de 30/12/2026. Onde os dois falam, vale o Academy. **Só da live, sem regulamento em 31/12**: o desafio trimestral
@@ -1741,9 +1750,9 @@ são cópias idênticas; para atualizar, copiar os dois de novo e dar push.
   **Numeração desde 22/12/2026 (45)**: Club 10, Cashback 11, Club+ 12/13, mapa 14, Green 15, Carteira 16, Bônus Extra 17,
   Aqua 18/19, Telecom 20/21, MultiRede 22, Seguros 23/24, Proteção 25/26, Livre 27/28, BESS 29/30, Placas 31/32, Solar 33,
   Mob 34–37 (Simular), simulação 38, carreira 39, licenças 40, início rápido 41, campanhas 42, FAQ 43, rota 44, CTA 45.
-- Slides de campanha (numeração de 31/12/2026: 12 Cashback "Na hora", 15 legenda ⚡ do mapa, 18 Bônus Extra, 22 Telecom, 24 e 25
-  Seguros, 27 Proteção, 28 e 29 Livre, 37 migração no Mob, 42 Início Rápido, 43 Campanhas do mês e 44 desafio trimestral)
-  vencem em 31/01/2027 (o 44, em 31/03/2027). Desde 03/11/2026 a fonte é a newsletter do mês
+- Slides de campanha (numeração de 01/01/2027: 12 Cashback "Na hora", 15 legenda ⚡ do mapa, 18 Bônus Extra, 19 Turbinado, 23 Telecom,
+  25 e 26 Seguros, 28 Proteção, 29 e 30 Livre, 38 migração no Mob, 43 Início Rápido, 44 Campanhas do mês e 45 trimestre Telecom)
+  vencem em 31/01/2027 (o extra do trimestre do 19 e o 45, em 31/03/2027). Desde 03/11/2026 a fonte é a newsletter do mês
   (`~/Downloads/Newsletter_<Mês>-2026.pdf`, a de novembro tem 81 páginas);
   o Academy completa os regulamentos. Os valores de GP são de licenciado PRO
   (regra por vertical). Pendências e histórico do deck: memória
